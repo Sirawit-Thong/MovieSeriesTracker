@@ -416,6 +416,7 @@ model TvSeries {
   crewCredits CrewCredit[]
 
   // Relations — new
+  episodeWatches EpisodeWatch[]
   contentRatings TvContentRating[]
   episodeGroups  EpisodeGroup[]
   altTitles      TvAlternativeTitle[]
@@ -881,6 +882,22 @@ model UserAnnotation {
   @@map("user_annotations")
 }
 
+model EpisodeWatch {
+  id            Int      @id @default(autoincrement())
+  userId        String   @map("user_id")
+  tvSeriesId    Int      @map("tv_series_id")
+  seasonNumber  Int      @map("season_number")
+  episodeNumber Int      @map("episode_number")
+  watchedAt     DateTime @default(now()) @map("watched_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tvSeries TvSeries @relation(fields: [tvSeriesId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tvSeriesId, seasonNumber, episodeNumber])
+  @@index([userId, tvSeriesId])
+  @@map("episode_watches")
+}
+
 model Watchlist {
   id          Int     @id @default(autoincrement())
   name        String
@@ -1066,6 +1083,25 @@ model LoginLog {
   @@map("login_logs")
 }
 
+model AdminAuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    String?  @map("actor_id")
+  action     String
+  targetType String?  @map("target_type")
+  // String (not Int) so cuid user ids and int media/annotation ids both fit;
+  // callers stringify int ids.
+  targetId   String?  @map("target_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([actorId])
+  @@map("admin_audit_logs")
+}
+
 // ============================================================
 // Authentication & Authorization
 // ============================================================
@@ -1087,6 +1123,8 @@ model User {
   loginLogs LoginLog[]
   watchlists Watchlist[]
   userAnnotations UserAnnotation[]
+  episodeWatches EpisodeWatch[]
+  adminAuditLogs AdminAuditLog[]
 
   @@map("users")
 }

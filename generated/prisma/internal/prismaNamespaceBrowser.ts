@@ -99,6 +99,7 @@ export const ModelName = {
   Recommendation: 'Recommendation',
   Review: 'Review',
   UserAnnotation: 'UserAnnotation',
+  EpisodeWatch: 'EpisodeWatch',
   Watchlist: 'Watchlist',
   WatchlistItem: 'WatchlistItem',
   TmdbAccount: 'TmdbAccount',
@@ -110,6 +111,7 @@ export const ModelName = {
   TvSeriesWatchProvider: 'TvSeriesWatchProvider',
   SyncLog: 'SyncLog',
   LoginLog: 'LoginLog',
+  AdminAuditLog: 'AdminAuditLog',
   User: 'User',
   Account: 'Account',
   Session: 'Session',
@@ -766,6 +768,18 @@ export const UserAnnotationScalarFieldEnum = {
 export type UserAnnotationScalarFieldEnum = (typeof UserAnnotationScalarFieldEnum)[keyof typeof UserAnnotationScalarFieldEnum]
 
 
+export const EpisodeWatchScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tvSeriesId: 'tvSeriesId',
+  seasonNumber: 'seasonNumber',
+  episodeNumber: 'episodeNumber',
+  watchedAt: 'watchedAt'
+} as const
+
+export type EpisodeWatchScalarFieldEnum = (typeof EpisodeWatchScalarFieldEnum)[keyof typeof EpisodeWatchScalarFieldEnum]
+
+
 export const WatchlistScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -910,6 +924,19 @@ export const LoginLogScalarFieldEnum = {
 export type LoginLogScalarFieldEnum = (typeof LoginLogScalarFieldEnum)[keyof typeof LoginLogScalarFieldEnum]
 
 
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -971,6 +998,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -985,4 +1020,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

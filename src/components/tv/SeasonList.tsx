@@ -4,6 +4,7 @@ import {useState} from 'react';
 import TmdbImage from '@/components/ui/TmdbImage';
 import {useTranslations} from 'next-intl';
 import EpisodeList, {type Episode} from './EpisodeList';
+import {useAnnotationContext, type AnnotationData} from '@/components/user/AnnotationProvider';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
@@ -22,10 +23,84 @@ export type Season = {
 
 type SeasonListProps = {
   seasons: Season[];
+  tvSeriesId: number;
+  watchedKeys?: string[];
+  isLoggedIn?: boolean;
 };
 
-export default function SeasonList({seasons}: SeasonListProps) {
+export default function SeasonList({seasons, tvSeriesId, watchedKeys = [], isLoggedIn = false}: SeasonListProps) {
   const t = useTranslations('Tv');
+  const [watchedKeySet, setWatchedKeySet] = useState<ReadonlySet<string>>(() => new Set(watchedKeys));
+  const [pendingKeys, setPendingKeys] = useState<ReadonlySet<string>>(new Set());
+  const [errorSeason, setErrorSeason] = useState<number | null>(null);
+  const annotationCtx = useAnnotationContext();
+
+  // Render-time resync when navigating to another series (React-sanctioned
+  // pattern, mirroring AnnotationProvider): watched keys are only ever
+  // meaningful for the series they were fetched for.
+  const syncKey = `${tvSeriesId}:${watchedKeys.join(',')}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
+  if (prevSyncKey !== syncKey) {
+    setPrevSyncKey(syncKey);
+    setWatchedKeySet(new Set(watchedKeys));
+    setErrorSeason(null);
+  }
+
+  async function handleToggleEpisode(episode: Episode) {
+    const key = `${episode.seasonNumber}:${episode.episodeNumber}`;
+    if (pendingKeys.has(key)) return;
+    const next = !watchedKeySet.has(key);
+
+    setPendingKeys((prev) => new Set(prev).add(key));
+    setWatchedKeySet((prev) => {
+      const nextSet = new Set(prev);
+      if (next) nextSet.add(key);
+      else nextSet.delete(key);
+      return nextSet;
+    });
+    setErrorSeason(null);
+
+    try {
+      const res = await fetch('/api/episode-watch/toggle', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          tvSeriesId,
+          seasonNumber: episode.seasonNumber,
+          episodeNumber: episode.episodeNumber,
+          watched: next,
+        }),
+      });
+      if (!res.ok) throw new Error('Failed to toggle episode');
+      const data = await res.json().catch(() => null);
+      if (data && 'annotation' in data && data.annotation) {
+        annotationCtx?.setAnnotationData(data.annotation as AnnotationData);
+      }
+      if (data && typeof data.watched === 'boolean' && data.watched !== next) {
+        setWatchedKeySet((prev) => {
+          const nextSet = new Set(prev);
+          if (data.watched) nextSet.add(key);
+          else nextSet.delete(key);
+          return nextSet;
+        });
+      }
+    } catch {
+      // Revert the optimistic flip; the alert in EpisodeList stays honest.
+      setWatchedKeySet((prev) => {
+        const nextSet = new Set(prev);
+        if (next) nextSet.delete(key);
+        else nextSet.add(key);
+        return nextSet;
+      });
+      setErrorSeason(episode.seasonNumber);
+    } finally {
+      setPendingKeys((prev) => {
+        const nextSet = new Set(prev);
+        nextSet.delete(key);
+        return nextSet;
+      });
+    }
+  }
 
   // Filter out "Specials" (season 0) unless it has episodes
   const displaySeasons = seasons.filter(
@@ -46,7 +121,16 @@ export default function SeasonList({seasons}: SeasonListProps) {
         {t('seasons')} ({displaySeasons.length})
       </h2>
       {displaySeasons.map((season) => (
-        <SeasonCard key={season.id} season={season} t={t} />
+        <SeasonCard
+          key={season.id}
+          season={season}
+          t={t}
+          watchedKeys={watchedKeySet}
+          pendingKeys={pendingKeys}
+          isLoggedIn={isLoggedIn}
+          toggleError={errorSeason === season.seasonNumber}
+          onToggleEpisode={handleToggleEpisode}
+        />
       ))}
     </div>
   );
@@ -55,9 +139,19 @@ export default function SeasonList({seasons}: SeasonListProps) {
 function SeasonCard({
   season,
   t,
+  watchedKeys,
+  pendingKeys,
+  isLoggedIn,
+  toggleError,
+  onToggleEpisode,
 }: {
   season: Season;
   t: ReturnType<typeof useTranslations>;
+  watchedKeys: ReadonlySet<string>;
+  pendingKeys: ReadonlySet<string>;
+  isLoggedIn: boolean;
+  toggleError: boolean;
+  onToggleEpisode: (episode: Episode) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -69,6 +163,10 @@ function SeasonCard({
     season.voteAverage !== null && season.voteAverage > 0
       ? season.voteAverage.toFixed(1)
       : null;
+
+  const watchedInSeason = season.episodes.filter((ep) =>
+    watchedKeys.has(`${ep.seasonNumber}:${ep.episodeNumber}`),
+  ).length;
 
   return (
     <div className="bg-surface rounded-lg border border-border overflow-hidden">
@@ -100,6 +198,9 @@ function SeasonCard({
             <span>
               {season.episodeCount} {t('episodes').toLowerCase()}
             </span>
+            {watchedInSeason > 0 && (
+              <span>{t('seasonEpisodeProgress', {watched: watchedInSeason, total: season.episodes.length})}</span>
+            )}
             {season.airDate && <span>{season.airDate}</span>}
             {rating && (
               <span className="flex items-center gap-1 text-yellow-400 font-semibold">
@@ -132,7 +233,14 @@ function SeasonCard({
               {season.overview}
             </p>
           )}
-          <EpisodeList episodes={season.episodes} />
+          <EpisodeList
+            episodes={season.episodes}
+            watchedKeys={watchedKeys}
+            pendingKeys={pendingKeys}
+            showWatchToggle={isLoggedIn}
+            toggleError={toggleError}
+            onToggleEpisode={onToggleEpisode}
+          />
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@ import type {Metadata} from 'next';
 import {cache} from 'react';
 import {setRequestLocale, getTranslations} from 'next-intl/server';
 import {prisma} from '@/lib/db';
+import {auth} from '@/lib/auth/config';
 import TvDetail from '@/components/tv/TvDetail';
 import AnnotationProvider from '@/components/user/AnnotationProvider';
 import {getLocalizedField} from '@/lib/ingestion/translation-sync';
@@ -243,9 +244,27 @@ export default async function TvPage({params}: TvPageProps) {
     notFound();
   }
 
+  const session = await auth();
+  const userId = session?.user?.id;
+  const isLoggedIn = !!userId;
+  let watchedKeys: string[] = [];
+  if (userId) {
+    try {
+      const rows = await prisma.episodeWatch.findMany({
+        where: {userId, tvSeriesId: series.id},
+        select: {seasonNumber: true, episodeNumber: true},
+      });
+      watchedKeys = rows.map((r) => `${r.seasonNumber}:${r.episodeNumber}`);
+    } catch {
+      // P2021 and any other read failure: episode tracking stays dormant
+      // (read-only display) instead of breaking the detail page.
+      watchedKeys = [];
+    }
+  }
+
   return (
     <AnnotationProvider entityType="TV" entityId={series.id}>
-      <TvDetail series={series} locale={locale} />
+      <TvDetail series={series} locale={locale} watchedKeys={watchedKeys} isLoggedIn={isLoggedIn} />
     </AnnotationProvider>
   );
 }

@@ -20,9 +20,23 @@ export type Episode = {
 
 type EpisodeListProps = {
   episodes: Episode[];
+  watchedKeys?: ReadonlySet<string>;
+  pendingKeys?: ReadonlySet<string>;
+  showWatchToggle?: boolean;
+  toggleError?: boolean;
+  onToggleEpisode?: (episode: Episode) => void;
 };
 
-export default function EpisodeList({episodes}: EpisodeListProps) {
+const EMPTY_KEYS: ReadonlySet<string> = new Set();
+
+export default function EpisodeList({
+  episodes,
+  watchedKeys = EMPTY_KEYS,
+  pendingKeys = EMPTY_KEYS,
+  showWatchToggle = false,
+  toggleError = false,
+  onToggleEpisode,
+}: EpisodeListProps) {
   const t = useTranslations('Tv');
 
   if (!episodes || episodes.length === 0) {
@@ -35,9 +49,24 @@ export default function EpisodeList({episodes}: EpisodeListProps) {
 
   return (
     <div className="space-y-3 py-2">
-      {episodes.map((ep) => (
-        <EpisodeCard key={ep.id} episode={ep} t={t} />
-      ))}
+      {toggleError && (
+        <p role="alert" className="text-sm text-red-400">
+          {t('episodeUpdateFailed')}
+        </p>
+      )}
+      {episodes.map((ep) => {
+        const key = `${ep.seasonNumber}:${ep.episodeNumber}`;
+        return (
+          <EpisodeCard
+            key={ep.id}
+            episode={ep}
+            t={t}
+            watched={watchedKeys.has(key)}
+            pending={pendingKeys.has(key)}
+            onToggleEpisode={showWatchToggle ? onToggleEpisode : undefined}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -45,9 +74,15 @@ export default function EpisodeList({episodes}: EpisodeListProps) {
 function EpisodeCard({
   episode,
   t,
+  watched = false,
+  pending = false,
+  onToggleEpisode,
 }: {
   episode: Episode;
   t: ReturnType<typeof useTranslations>;
+  watched?: boolean;
+  pending?: boolean;
+  onToggleEpisode?: (episode: Episode) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -82,7 +117,7 @@ function EpisodeCard({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
+          <div className="flex-1 min-w-0">
             <p className="text-xs text-foreground/50">
               {t('episode')} {episode.episodeNumber}
             </p>
@@ -97,6 +132,33 @@ function EpisodeCard({
               </svg>
               {rating}
             </span>
+          )}
+          {onToggleEpisode && (
+            <button
+              type="button"
+              aria-pressed={watched}
+              aria-label={t(watched ? 'unwatchEpisode' : 'watchEpisode', {
+                episode: episode.episodeNumber,
+                title: episode.name,
+              })}
+              disabled={pending}
+              onClick={() => onToggleEpisode(episode)}
+              className={`flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-full border transition-colors disabled:opacity-50 ${
+                watched
+                  ? 'bg-primary/20 border-primary/50 text-primary'
+                  : 'border-border text-foreground/50 hover:text-primary hover:border-primary/50'
+              }`}
+            >
+              {watched ? (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="8" strokeWidth={2} />
+                </svg>
+              )}
+            </button>
           )}
         </div>
 

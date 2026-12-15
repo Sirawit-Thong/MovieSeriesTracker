@@ -107,7 +107,11 @@
     "similarSeries": "ซีรีส์คล้ายกัน",
     "country": "ประเทศ",
     "rating": "คะแนน",
-    "title": "ชื่อ"
+    "title": "ชื่อ",
+    "watchEpisode": "ทำเครื่องหมายตอน {episode} ({title}) ว่าดูแล้ว",
+    "unwatchEpisode": "เลิกทำเครื่องหมายตอน {episode} ({title}) ว่าดูแล้ว",
+    "episodeUpdateFailed": "อัปเดตตอนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    "seasonEpisodeProgress": "ดูแล้ว {watched}/{total} ตอน"
   },
   "Movie": {
     "addToLibrary": "เพิ่มในคลังของฉัน",
@@ -529,6 +533,22 @@
       "allMethods": "ทุกวิธี",
       "loadingLogs": "กำลังโหลดประวัติการเข้าสู่ระบบ...",
       "noLogs": "ไม่พบประวัติการเข้าสู่ระบบ"
+    },
+    "auditPage": {
+      "title": "บันทึกการตรวจสอบ",
+      "subtitle": "ดูการกระทำของผู้ดูแลระบบที่บันทึกไว้",
+      "time": "เวลา",
+      "actor": "ผู้ดูแล",
+      "action": "การกระทำ",
+      "target": "เป้าหมาย",
+      "details": "รายละเอียด",
+      "hideDetails": "ซ่อนรายละเอียด",
+      "allActions": "ทุกการกระทำ",
+      "actorId": "รหัสผู้ดูแล",
+      "dateFrom": "จาก",
+      "dateTo": "ถึง",
+      "loadingLogs": "กำลังโหลดบันทึก...",
+      "noLogs": "ไม่พบบันทึกการตรวจสอบ"
     },
     "loadError": "โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่",
     "actionError": "ดำเนินการไม่สำเร็จ กรุณาลองใหม่",

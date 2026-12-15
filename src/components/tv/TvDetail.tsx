@@ -183,6 +183,8 @@ type TvDetailProps = {
     };
   };
   locale: string;
+  watchedKeys?: string[];
+  isLoggedIn?: boolean;
 };
 
 function formatDate(dateStr: string | null, locale: string = 'en'): string {
@@ -210,7 +212,7 @@ function InfoRow({label, value}: {label: string; value: string}) {
   );
 }
 
-export default function TvDetail({series, locale}: TvDetailProps) {
+export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn = false}: TvDetailProps) {
   const t = useTranslations('Tv');
 
   const displayName = series.localized?.name ?? series.name;
@@ -517,6 +519,10 @@ export default function TvDetail({series, locale}: TvDetailProps) {
             {series.seasons.length > 0 && (
               <div className="mb-8">
                 <SeasonList
+                  key={series.id}
+                  tvSeriesId={series.id}
+                  watchedKeys={watchedKeys}
+                  isLoggedIn={isLoggedIn}
                   seasons={series.seasons.map((s) => ({
                     ...s,
                     episodes: s.episodes ?? [],

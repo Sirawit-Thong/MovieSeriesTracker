@@ -451,6 +451,7 @@ export type TvSeriesWhereInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageListRelationFilter
   castCredits?: Prisma.CastCreditListRelationFilter
   crewCredits?: Prisma.CrewCreditListRelationFilter
+  episodeWatches?: Prisma.EpisodeWatchListRelationFilter
   contentRatings?: Prisma.TvContentRatingListRelationFilter
   episodeGroups?: Prisma.EpisodeGroupListRelationFilter
   altTitles?: Prisma.TvAlternativeTitleListRelationFilter
@@ -498,6 +499,7 @@ export type TvSeriesOrderByWithRelationInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageOrderByRelationAggregateInput
   castCredits?: Prisma.CastCreditOrderByRelationAggregateInput
   crewCredits?: Prisma.CrewCreditOrderByRelationAggregateInput
+  episodeWatches?: Prisma.EpisodeWatchOrderByRelationAggregateInput
   contentRatings?: Prisma.TvContentRatingOrderByRelationAggregateInput
   episodeGroups?: Prisma.EpisodeGroupOrderByRelationAggregateInput
   altTitles?: Prisma.TvAlternativeTitleOrderByRelationAggregateInput
@@ -548,6 +550,7 @@ export type TvSeriesWhereUniqueInput = Prisma.AtLeast<{
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageListRelationFilter
   castCredits?: Prisma.CastCreditListRelationFilter
   crewCredits?: Prisma.CrewCreditListRelationFilter
+  episodeWatches?: Prisma.EpisodeWatchListRelationFilter
   contentRatings?: Prisma.TvContentRatingListRelationFilter
   episodeGroups?: Prisma.EpisodeGroupListRelationFilter
   altTitles?: Prisma.TvAlternativeTitleListRelationFilter
@@ -664,6 +667,7 @@ export type TvSeriesCreateInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -709,6 +713,7 @@ export type TvSeriesUncheckedCreateInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -753,6 +758,7 @@ export type TvSeriesUpdateInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -798,6 +804,7 @@ export type TvSeriesUncheckedUpdateInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -1297,6 +1304,20 @@ export type TvSeriesUpdateOneWithoutCrewCreditsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TvSeriesUpdateToOneWithWhereWithoutCrewCreditsInput, Prisma.TvSeriesUpdateWithoutCrewCreditsInput>, Prisma.TvSeriesUncheckedUpdateWithoutCrewCreditsInput>
 }
 
+export type TvSeriesCreateNestedOneWithoutEpisodeWatchesInput = {
+  create?: Prisma.XOR<Prisma.TvSeriesCreateWithoutEpisodeWatchesInput, Prisma.TvSeriesUncheckedCreateWithoutEpisodeWatchesInput>
+  connectOrCreate?: Prisma.TvSeriesCreateOrConnectWithoutEpisodeWatchesInput
+  connect?: Prisma.TvSeriesWhereUniqueInput
+}
+
+export type TvSeriesUpdateOneRequiredWithoutEpisodeWatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.TvSeriesCreateWithoutEpisodeWatchesInput, Prisma.TvSeriesUncheckedCreateWithoutEpisodeWatchesInput>
+  connectOrCreate?: Prisma.TvSeriesCreateOrConnectWithoutEpisodeWatchesInput
+  upsert?: Prisma.TvSeriesUpsertWithoutEpisodeWatchesInput
+  connect?: Prisma.TvSeriesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TvSeriesUpdateToOneWithWhereWithoutEpisodeWatchesInput, Prisma.TvSeriesUpdateWithoutEpisodeWatchesInput>, Prisma.TvSeriesUncheckedUpdateWithoutEpisodeWatchesInput>
+}
+
 export type TvSeriesCreateNestedOneWithoutWatchProvidersInput = {
   create?: Prisma.XOR<Prisma.TvSeriesCreateWithoutWatchProvidersInput, Prisma.TvSeriesUncheckedCreateWithoutWatchProvidersInput>
   connectOrCreate?: Prisma.TvSeriesCreateOrConnectWithoutWatchProvidersInput
@@ -1348,6 +1369,7 @@ export type TvSeriesCreateWithoutCreatedByInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -1392,6 +1414,7 @@ export type TvSeriesUncheckedCreateWithoutCreatedByInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -1451,6 +1474,7 @@ export type TvSeriesUpdateWithoutCreatedByInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -1495,6 +1519,7 @@ export type TvSeriesUncheckedUpdateWithoutCreatedByInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -1538,6 +1563,7 @@ export type TvSeriesCreateWithoutSeasonsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -1582,6 +1608,7 @@ export type TvSeriesUncheckedCreateWithoutSeasonsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -1641,6 +1668,7 @@ export type TvSeriesUpdateWithoutSeasonsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -1685,6 +1713,7 @@ export type TvSeriesUncheckedUpdateWithoutSeasonsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -1728,6 +1757,7 @@ export type TvSeriesCreateWithoutLastEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -1772,6 +1802,7 @@ export type TvSeriesUncheckedCreateWithoutLastEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -1825,6 +1856,7 @@ export type TvSeriesCreateWithoutNextEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -1869,6 +1901,7 @@ export type TvSeriesUncheckedCreateWithoutNextEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -1989,6 +2022,7 @@ export type TvSeriesCreateWithoutGenresInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -2033,6 +2067,7 @@ export type TvSeriesUncheckedCreateWithoutGenresInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -2092,6 +2127,7 @@ export type TvSeriesUpdateWithoutGenresInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -2136,6 +2172,7 @@ export type TvSeriesUncheckedUpdateWithoutGenresInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -2179,6 +2216,7 @@ export type TvSeriesCreateWithoutNetworksInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -2223,6 +2261,7 @@ export type TvSeriesUncheckedCreateWithoutNetworksInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -2282,6 +2321,7 @@ export type TvSeriesUpdateWithoutNetworksInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -2326,6 +2366,7 @@ export type TvSeriesUncheckedUpdateWithoutNetworksInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -2369,6 +2410,7 @@ export type TvSeriesCreateWithoutProductionCompaniesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -2413,6 +2455,7 @@ export type TvSeriesUncheckedCreateWithoutProductionCompaniesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -2472,6 +2515,7 @@ export type TvSeriesUpdateWithoutProductionCompaniesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -2516,6 +2560,7 @@ export type TvSeriesUncheckedUpdateWithoutProductionCompaniesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -2559,6 +2604,7 @@ export type TvSeriesCreateWithoutProductionCountriesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -2603,6 +2649,7 @@ export type TvSeriesUncheckedCreateWithoutProductionCountriesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -2662,6 +2709,7 @@ export type TvSeriesUpdateWithoutProductionCountriesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -2706,6 +2754,7 @@ export type TvSeriesUncheckedUpdateWithoutProductionCountriesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -2749,6 +2798,7 @@ export type TvSeriesCreateWithoutSpokenLanguagesInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -2793,6 +2843,7 @@ export type TvSeriesUncheckedCreateWithoutSpokenLanguagesInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -2852,6 +2903,7 @@ export type TvSeriesUpdateWithoutSpokenLanguagesInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -2896,6 +2948,7 @@ export type TvSeriesUncheckedUpdateWithoutSpokenLanguagesInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -2940,6 +2993,7 @@ export type TvSeriesCreateWithoutContentRatingsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
   watchProviders?: Prisma.TvSeriesWatchProviderCreateNestedManyWithoutTvSeriesInput
@@ -2984,6 +3038,7 @@ export type TvSeriesUncheckedCreateWithoutContentRatingsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
   watchProviders?: Prisma.TvSeriesWatchProviderUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -3043,6 +3098,7 @@ export type TvSeriesUpdateWithoutContentRatingsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
   watchProviders?: Prisma.TvSeriesWatchProviderUpdateManyWithoutTvSeriesNestedInput
@@ -3087,6 +3143,7 @@ export type TvSeriesUncheckedUpdateWithoutContentRatingsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
   watchProviders?: Prisma.TvSeriesWatchProviderUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -3130,6 +3187,7 @@ export type TvSeriesCreateWithoutAltTitlesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   watchProviders?: Prisma.TvSeriesWatchProviderCreateNestedManyWithoutTvSeriesInput
@@ -3174,6 +3232,7 @@ export type TvSeriesUncheckedCreateWithoutAltTitlesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   watchProviders?: Prisma.TvSeriesWatchProviderUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -3233,6 +3292,7 @@ export type TvSeriesUpdateWithoutAltTitlesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   watchProviders?: Prisma.TvSeriesWatchProviderUpdateManyWithoutTvSeriesNestedInput
@@ -3277,6 +3337,7 @@ export type TvSeriesUncheckedUpdateWithoutAltTitlesInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   watchProviders?: Prisma.TvSeriesWatchProviderUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -3320,6 +3381,7 @@ export type TvSeriesCreateWithoutEpisodeGroupsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
   watchProviders?: Prisma.TvSeriesWatchProviderCreateNestedManyWithoutTvSeriesInput
@@ -3364,6 +3426,7 @@ export type TvSeriesUncheckedCreateWithoutEpisodeGroupsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
   watchProviders?: Prisma.TvSeriesWatchProviderUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -3423,6 +3486,7 @@ export type TvSeriesUpdateWithoutEpisodeGroupsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
   watchProviders?: Prisma.TvSeriesWatchProviderUpdateManyWithoutTvSeriesNestedInput
@@ -3467,6 +3531,7 @@ export type TvSeriesUncheckedUpdateWithoutEpisodeGroupsInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
   watchProviders?: Prisma.TvSeriesWatchProviderUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -3509,6 +3574,7 @@ export type TvSeriesCreateWithoutCastCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryCreateNestedManyWithoutTvSeriesInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -3553,6 +3619,7 @@ export type TvSeriesUncheckedCreateWithoutCastCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUncheckedCreateNestedManyWithoutTvSeriesInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -3612,6 +3679,7 @@ export type TvSeriesUpdateWithoutCastCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUpdateManyWithoutTvSeriesNestedInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -3656,6 +3724,7 @@ export type TvSeriesUncheckedUpdateWithoutCastCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUncheckedUpdateManyWithoutTvSeriesNestedInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -3699,6 +3768,7 @@ export type TvSeriesCreateWithoutCrewCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryCreateNestedManyWithoutTvSeriesInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -3743,6 +3813,7 @@ export type TvSeriesUncheckedCreateWithoutCrewCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUncheckedCreateNestedManyWithoutTvSeriesInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -3802,6 +3873,7 @@ export type TvSeriesUpdateWithoutCrewCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUpdateManyWithoutTvSeriesNestedInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -3846,6 +3918,201 @@ export type TvSeriesUncheckedUpdateWithoutCrewCreditsInput = {
   productionCountries?: Prisma.TvSeriesProductionCountryUncheckedUpdateManyWithoutTvSeriesNestedInput
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
+  contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
+  altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
+  watchProviders?: Prisma.TvSeriesWatchProviderUncheckedUpdateManyWithoutTvSeriesNestedInput
+}
+
+export type TvSeriesCreateWithoutEpisodeWatchesInput = {
+  tmdbId: number
+  adult?: boolean
+  backdropPath?: string | null
+  firstAirDate?: string | null
+  homepage?: string | null
+  inProduction?: boolean | null
+  languages?: string | null
+  episodeRunTime?: string | null
+  lastAirDate?: string | null
+  name: string
+  numberOfEpisodes?: number | null
+  numberOfSeasons?: number | null
+  originCountry?: string | null
+  originalLanguage: string
+  originalName: string
+  overview?: string | null
+  popularity?: number | null
+  posterPath?: string | null
+  status?: string | null
+  tagline?: string | null
+  type?: string | null
+  voteAverage?: number | null
+  voteCount?: number | null
+  lastFetchedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: Prisma.TvCreatedByCreateNestedManyWithoutTvSeriesInput
+  seasons?: Prisma.TvSeasonCreateNestedManyWithoutTvSeriesInput
+  lastEpisodeToAir?: Prisma.TvEpisodeCreateNestedOneWithoutLastEpisodeOfSeriesInput
+  nextEpisodeToAir?: Prisma.TvEpisodeCreateNestedOneWithoutNextEpisodeOfSeriesInput
+  genres?: Prisma.TvSeriesGenreCreateNestedManyWithoutTvSeriesInput
+  networks?: Prisma.TvSeriesNetworkCreateNestedManyWithoutTvSeriesInput
+  productionCompanies?: Prisma.TvSeriesProductionCompanyCreateNestedManyWithoutTvSeriesInput
+  productionCountries?: Prisma.TvSeriesProductionCountryCreateNestedManyWithoutTvSeriesInput
+  spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
+  castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
+  crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
+  episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
+  altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
+  watchProviders?: Prisma.TvSeriesWatchProviderCreateNestedManyWithoutTvSeriesInput
+}
+
+export type TvSeriesUncheckedCreateWithoutEpisodeWatchesInput = {
+  id?: number
+  tmdbId: number
+  adult?: boolean
+  backdropPath?: string | null
+  firstAirDate?: string | null
+  homepage?: string | null
+  inProduction?: boolean | null
+  languages?: string | null
+  episodeRunTime?: string | null
+  lastAirDate?: string | null
+  name: string
+  numberOfEpisodes?: number | null
+  numberOfSeasons?: number | null
+  originCountry?: string | null
+  originalLanguage: string
+  originalName: string
+  overview?: string | null
+  popularity?: number | null
+  posterPath?: string | null
+  status?: string | null
+  tagline?: string | null
+  type?: string | null
+  voteAverage?: number | null
+  voteCount?: number | null
+  lastFetchedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastEpisodeToAirId?: number | null
+  nextEpisodeToAirId?: number | null
+  createdBy?: Prisma.TvCreatedByUncheckedCreateNestedManyWithoutTvSeriesInput
+  seasons?: Prisma.TvSeasonUncheckedCreateNestedManyWithoutTvSeriesInput
+  genres?: Prisma.TvSeriesGenreUncheckedCreateNestedManyWithoutTvSeriesInput
+  networks?: Prisma.TvSeriesNetworkUncheckedCreateNestedManyWithoutTvSeriesInput
+  productionCompanies?: Prisma.TvSeriesProductionCompanyUncheckedCreateNestedManyWithoutTvSeriesInput
+  productionCountries?: Prisma.TvSeriesProductionCountryUncheckedCreateNestedManyWithoutTvSeriesInput
+  spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
+  castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
+  altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
+  watchProviders?: Prisma.TvSeriesWatchProviderUncheckedCreateNestedManyWithoutTvSeriesInput
+}
+
+export type TvSeriesCreateOrConnectWithoutEpisodeWatchesInput = {
+  where: Prisma.TvSeriesWhereUniqueInput
+  create: Prisma.XOR<Prisma.TvSeriesCreateWithoutEpisodeWatchesInput, Prisma.TvSeriesUncheckedCreateWithoutEpisodeWatchesInput>
+}
+
+export type TvSeriesUpsertWithoutEpisodeWatchesInput = {
+  update: Prisma.XOR<Prisma.TvSeriesUpdateWithoutEpisodeWatchesInput, Prisma.TvSeriesUncheckedUpdateWithoutEpisodeWatchesInput>
+  create: Prisma.XOR<Prisma.TvSeriesCreateWithoutEpisodeWatchesInput, Prisma.TvSeriesUncheckedCreateWithoutEpisodeWatchesInput>
+  where?: Prisma.TvSeriesWhereInput
+}
+
+export type TvSeriesUpdateToOneWithWhereWithoutEpisodeWatchesInput = {
+  where?: Prisma.TvSeriesWhereInput
+  data: Prisma.XOR<Prisma.TvSeriesUpdateWithoutEpisodeWatchesInput, Prisma.TvSeriesUncheckedUpdateWithoutEpisodeWatchesInput>
+}
+
+export type TvSeriesUpdateWithoutEpisodeWatchesInput = {
+  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  adult?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstAirDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProduction?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  episodeRunTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastAirDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  numberOfEpisodes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  numberOfSeasons?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  popularity?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tagline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voteAverage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  voteCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastFetchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.TvCreatedByUpdateManyWithoutTvSeriesNestedInput
+  seasons?: Prisma.TvSeasonUpdateManyWithoutTvSeriesNestedInput
+  lastEpisodeToAir?: Prisma.TvEpisodeUpdateOneWithoutLastEpisodeOfSeriesNestedInput
+  nextEpisodeToAir?: Prisma.TvEpisodeUpdateOneWithoutNextEpisodeOfSeriesNestedInput
+  genres?: Prisma.TvSeriesGenreUpdateManyWithoutTvSeriesNestedInput
+  networks?: Prisma.TvSeriesNetworkUpdateManyWithoutTvSeriesNestedInput
+  productionCompanies?: Prisma.TvSeriesProductionCompanyUpdateManyWithoutTvSeriesNestedInput
+  productionCountries?: Prisma.TvSeriesProductionCountryUpdateManyWithoutTvSeriesNestedInput
+  spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
+  castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
+  crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
+  episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
+  altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
+  watchProviders?: Prisma.TvSeriesWatchProviderUpdateManyWithoutTvSeriesNestedInput
+}
+
+export type TvSeriesUncheckedUpdateWithoutEpisodeWatchesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  adult?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstAirDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inProduction?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  episodeRunTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastAirDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  numberOfEpisodes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  numberOfSeasons?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  popularity?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tagline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voteAverage?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  voteCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lastFetchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEpisodeToAirId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextEpisodeToAirId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdBy?: Prisma.TvCreatedByUncheckedUpdateManyWithoutTvSeriesNestedInput
+  seasons?: Prisma.TvSeasonUncheckedUpdateManyWithoutTvSeriesNestedInput
+  genres?: Prisma.TvSeriesGenreUncheckedUpdateManyWithoutTvSeriesNestedInput
+  networks?: Prisma.TvSeriesNetworkUncheckedUpdateManyWithoutTvSeriesNestedInput
+  productionCompanies?: Prisma.TvSeriesProductionCompanyUncheckedUpdateManyWithoutTvSeriesNestedInput
+  productionCountries?: Prisma.TvSeriesProductionCountryUncheckedUpdateManyWithoutTvSeriesNestedInput
+  spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
+  castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -3890,6 +4157,7 @@ export type TvSeriesCreateWithoutWatchProvidersInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleCreateNestedManyWithoutTvSeriesInput
@@ -3934,6 +4202,7 @@ export type TvSeriesUncheckedCreateWithoutWatchProvidersInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedCreateNestedManyWithoutTvSeriesInput
   castCredits?: Prisma.CastCreditUncheckedCreateNestedManyWithoutTvSeriesInput
   crewCredits?: Prisma.CrewCreditUncheckedCreateNestedManyWithoutTvSeriesInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutTvSeriesInput
   contentRatings?: Prisma.TvContentRatingUncheckedCreateNestedManyWithoutTvSeriesInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedCreateNestedManyWithoutTvSeriesInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedCreateNestedManyWithoutTvSeriesInput
@@ -3993,6 +4262,7 @@ export type TvSeriesUpdateWithoutWatchProvidersInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -4037,6 +4307,7 @@ export type TvSeriesUncheckedUpdateWithoutWatchProvidersInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -4141,6 +4412,7 @@ export type TvSeriesUpdateWithoutLastEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -4185,6 +4457,7 @@ export type TvSeriesUncheckedUpdateWithoutLastEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -4259,6 +4532,7 @@ export type TvSeriesUpdateWithoutNextEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUpdateManyWithoutTvSeriesNestedInput
@@ -4303,6 +4577,7 @@ export type TvSeriesUncheckedUpdateWithoutNextEpisodeToAirInput = {
   spokenLanguages?: Prisma.TvSeriesSpokenLanguageUncheckedUpdateManyWithoutTvSeriesNestedInput
   castCredits?: Prisma.CastCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
   crewCredits?: Prisma.CrewCreditUncheckedUpdateManyWithoutTvSeriesNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutTvSeriesNestedInput
   contentRatings?: Prisma.TvContentRatingUncheckedUpdateManyWithoutTvSeriesNestedInput
   episodeGroups?: Prisma.EpisodeGroupUncheckedUpdateManyWithoutTvSeriesNestedInput
   altTitles?: Prisma.TvAlternativeTitleUncheckedUpdateManyWithoutTvSeriesNestedInput
@@ -4355,6 +4630,7 @@ export type TvSeriesCountOutputType = {
   spokenLanguages: number
   castCredits: number
   crewCredits: number
+  episodeWatches: number
   contentRatings: number
   episodeGroups: number
   altTitles: number
@@ -4371,6 +4647,7 @@ export type TvSeriesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   spokenLanguages?: boolean | TvSeriesCountOutputTypeCountSpokenLanguagesArgs
   castCredits?: boolean | TvSeriesCountOutputTypeCountCastCreditsArgs
   crewCredits?: boolean | TvSeriesCountOutputTypeCountCrewCreditsArgs
+  episodeWatches?: boolean | TvSeriesCountOutputTypeCountEpisodeWatchesArgs
   contentRatings?: boolean | TvSeriesCountOutputTypeCountContentRatingsArgs
   episodeGroups?: boolean | TvSeriesCountOutputTypeCountEpisodeGroupsArgs
   altTitles?: boolean | TvSeriesCountOutputTypeCountAltTitlesArgs
@@ -4453,6 +4730,13 @@ export type TvSeriesCountOutputTypeCountCrewCreditsArgs<ExtArgs extends runtime.
 /**
  * TvSeriesCountOutputType without action
  */
+export type TvSeriesCountOutputTypeCountEpisodeWatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EpisodeWatchWhereInput
+}
+
+/**
+ * TvSeriesCountOutputType without action
+ */
 export type TvSeriesCountOutputTypeCountContentRatingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TvContentRatingWhereInput
 }
@@ -4520,6 +4804,7 @@ export type TvSeriesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   spokenLanguages?: boolean | Prisma.TvSeries$spokenLanguagesArgs<ExtArgs>
   castCredits?: boolean | Prisma.TvSeries$castCreditsArgs<ExtArgs>
   crewCredits?: boolean | Prisma.TvSeries$crewCreditsArgs<ExtArgs>
+  episodeWatches?: boolean | Prisma.TvSeries$episodeWatchesArgs<ExtArgs>
   contentRatings?: boolean | Prisma.TvSeries$contentRatingsArgs<ExtArgs>
   episodeGroups?: boolean | Prisma.TvSeries$episodeGroupsArgs<ExtArgs>
   altTitles?: boolean | Prisma.TvSeries$altTitlesArgs<ExtArgs>
@@ -4640,6 +4925,7 @@ export type TvSeriesInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   spokenLanguages?: boolean | Prisma.TvSeries$spokenLanguagesArgs<ExtArgs>
   castCredits?: boolean | Prisma.TvSeries$castCreditsArgs<ExtArgs>
   crewCredits?: boolean | Prisma.TvSeries$crewCreditsArgs<ExtArgs>
+  episodeWatches?: boolean | Prisma.TvSeries$episodeWatchesArgs<ExtArgs>
   contentRatings?: boolean | Prisma.TvSeries$contentRatingsArgs<ExtArgs>
   episodeGroups?: boolean | Prisma.TvSeries$episodeGroupsArgs<ExtArgs>
   altTitles?: boolean | Prisma.TvSeries$altTitlesArgs<ExtArgs>
@@ -4669,6 +4955,7 @@ export type $TvSeriesPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     spokenLanguages: Prisma.$TvSeriesSpokenLanguagePayload<ExtArgs>[]
     castCredits: Prisma.$CastCreditPayload<ExtArgs>[]
     crewCredits: Prisma.$CrewCreditPayload<ExtArgs>[]
+    episodeWatches: Prisma.$EpisodeWatchPayload<ExtArgs>[]
     contentRatings: Prisma.$TvContentRatingPayload<ExtArgs>[]
     episodeGroups: Prisma.$EpisodeGroupPayload<ExtArgs>[]
     altTitles: Prisma.$TvAlternativeTitlePayload<ExtArgs>[]
@@ -5109,6 +5396,7 @@ export interface Prisma__TvSeriesClient<T, Null = never, ExtArgs extends runtime
   spokenLanguages<T extends Prisma.TvSeries$spokenLanguagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$spokenLanguagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TvSeriesSpokenLanguagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   castCredits<T extends Prisma.TvSeries$castCreditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$castCreditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CastCreditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   crewCredits<T extends Prisma.TvSeries$crewCreditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$crewCreditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CrewCreditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  episodeWatches<T extends Prisma.TvSeries$episodeWatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$episodeWatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EpisodeWatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contentRatings<T extends Prisma.TvSeries$contentRatingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$contentRatingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TvContentRatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   episodeGroups<T extends Prisma.TvSeries$episodeGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$episodeGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EpisodeGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   altTitles<T extends Prisma.TvSeries$altTitlesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TvSeries$altTitlesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TvAlternativeTitlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5823,6 +6111,30 @@ export type TvSeries$crewCreditsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.CrewCreditScalarFieldEnum | Prisma.CrewCreditScalarFieldEnum[]
+}
+
+/**
+ * TvSeries.episodeWatches
+ */
+export type TvSeries$episodeWatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EpisodeWatch
+   */
+  select?: Prisma.EpisodeWatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EpisodeWatch
+   */
+  omit?: Prisma.EpisodeWatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EpisodeWatchInclude<ExtArgs> | null
+  where?: Prisma.EpisodeWatchWhereInput
+  orderBy?: Prisma.EpisodeWatchOrderByWithRelationInput | Prisma.EpisodeWatchOrderByWithRelationInput[]
+  cursor?: Prisma.EpisodeWatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EpisodeWatchScalarFieldEnum | Prisma.EpisodeWatchScalarFieldEnum[]
 }
 
 /**

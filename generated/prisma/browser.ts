@@ -258,6 +258,11 @@ export type Review = Prisma.ReviewModel
  */
 export type UserAnnotation = Prisma.UserAnnotationModel
 /**
+ * Model EpisodeWatch
+ * 
+ */
+export type EpisodeWatch = Prisma.EpisodeWatchModel
+/**
  * Model Watchlist
  * 
  */
@@ -312,6 +317,11 @@ export type SyncLog = Prisma.SyncLogModel
  * 
  */
 export type LoginLog = Prisma.LoginLogModel
+/**
+ * Model AdminAuditLog
+ * 
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel
 /**
  * Model User
  * 

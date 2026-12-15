@@ -107,7 +107,11 @@
     "similarSeries": "Similar Series",
     "country": "Country",
     "rating": "Rating",
-    "title": "Title"
+    "title": "Title",
+    "watchEpisode": "Mark episode {episode} ({title}) as watched",
+    "unwatchEpisode": "Mark episode {episode} ({title}) as unwatched",
+    "episodeUpdateFailed": "Failed to update episode. Please try again.",
+    "seasonEpisodeProgress": "{watched}/{total} watched"
   },
   "Movie": {
     "addToLibrary": "Add to My Library",
@@ -529,6 +533,22 @@
       "allMethods": "All Methods",
       "loadingLogs": "Loading login logs...",
       "noLogs": "No login logs found."
+    },
+    "auditPage": {
+      "title": "Audit Log",
+      "subtitle": "View recorded administrator actions.",
+      "time": "Time",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "details": "Details",
+      "hideDetails": "Hide details",
+      "allActions": "All Actions",
+      "actorId": "Actor ID",
+      "dateFrom": "From",
+      "dateTo": "To",
+      "loadingLogs": "Loading audit logs...",
+      "noLogs": "No audit logs found."
     },
     "loadError": "Failed to load data. Please try again.",
     "actionError": "Action failed. Please try again.",

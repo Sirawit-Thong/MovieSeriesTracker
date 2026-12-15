@@ -227,6 +227,8 @@ export type UserWhereInput = {
   loginLogs?: Prisma.LoginLogListRelationFilter
   watchlists?: Prisma.WatchlistListRelationFilter
   userAnnotations?: Prisma.UserAnnotationListRelationFilter
+  episodeWatches?: Prisma.EpisodeWatchListRelationFilter
+  adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -245,6 +247,8 @@ export type UserOrderByWithRelationInput = {
   loginLogs?: Prisma.LoginLogOrderByRelationAggregateInput
   watchlists?: Prisma.WatchlistOrderByRelationAggregateInput
   userAnnotations?: Prisma.UserAnnotationOrderByRelationAggregateInput
+  episodeWatches?: Prisma.EpisodeWatchOrderByRelationAggregateInput
+  adminAuditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -266,6 +270,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   loginLogs?: Prisma.LoginLogListRelationFilter
   watchlists?: Prisma.WatchlistListRelationFilter
   userAnnotations?: Prisma.UserAnnotationListRelationFilter
+  episodeWatches?: Prisma.EpisodeWatchListRelationFilter
+  adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -316,6 +322,8 @@ export type UserCreateInput = {
   loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -334,6 +342,8 @@ export type UserUncheckedCreateInput = {
   loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserUpdateInput = {
@@ -352,6 +362,8 @@ export type UserUpdateInput = {
   loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -370,6 +382,8 @@ export type UserUncheckedUpdateInput = {
   loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -474,6 +488,20 @@ export type UserUpdateOneRequiredWithoutUserAnnotationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUserAnnotationsInput, Prisma.UserUpdateWithoutUserAnnotationsInput>, Prisma.UserUncheckedUpdateWithoutUserAnnotationsInput>
 }
 
+export type UserCreateNestedOneWithoutEpisodeWatchesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEpisodeWatchesInput, Prisma.UserUncheckedCreateWithoutEpisodeWatchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEpisodeWatchesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEpisodeWatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEpisodeWatchesInput, Prisma.UserUncheckedCreateWithoutEpisodeWatchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEpisodeWatchesInput
+  upsert?: Prisma.UserUpsertWithoutEpisodeWatchesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEpisodeWatchesInput, Prisma.UserUpdateWithoutEpisodeWatchesInput>, Prisma.UserUncheckedUpdateWithoutEpisodeWatchesInput>
+}
+
 export type UserCreateNestedOneWithoutWatchlistsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutWatchlistsInput, Prisma.UserUncheckedCreateWithoutWatchlistsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutWatchlistsInput
@@ -502,6 +530,22 @@ export type UserUpdateOneWithoutLoginLogsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLoginLogsInput, Prisma.UserUpdateWithoutLoginLogsInput>, Prisma.UserUncheckedUpdateWithoutLoginLogsInput>
+}
+
+export type UserCreateNestedOneWithoutAdminAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAdminAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAuditLogsInput
+  upsert?: Prisma.UserUpsertWithoutAdminAuditLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminAuditLogsInput, Prisma.UserUpdateWithoutAdminAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAdminAuditLogsInput>
 }
 
 export type UserCreateNestedOneWithoutAccountsInput = {
@@ -547,6 +591,8 @@ export type UserCreateWithoutUserAnnotationsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutUserAnnotationsInput = {
@@ -564,6 +610,8 @@ export type UserUncheckedCreateWithoutUserAnnotationsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutUserAnnotationsInput = {
@@ -597,6 +645,8 @@ export type UserUpdateWithoutUserAnnotationsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserAnnotationsInput = {
@@ -614,6 +664,100 @@ export type UserUncheckedUpdateWithoutUserAnnotationsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutEpisodeWatchesInput = {
+  id?: string
+  email: string
+  emailVerified?: Date | string | null
+  name?: string | null
+  passwordHash?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
+  watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
+  userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutEpisodeWatchesInput = {
+  id?: string
+  email: string
+  emailVerified?: Date | string | null
+  name?: string | null
+  passwordHash?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
+  watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
+  userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutEpisodeWatchesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEpisodeWatchesInput, Prisma.UserUncheckedCreateWithoutEpisodeWatchesInput>
+}
+
+export type UserUpsertWithoutEpisodeWatchesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEpisodeWatchesInput, Prisma.UserUncheckedUpdateWithoutEpisodeWatchesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEpisodeWatchesInput, Prisma.UserUncheckedCreateWithoutEpisodeWatchesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEpisodeWatchesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEpisodeWatchesInput, Prisma.UserUncheckedUpdateWithoutEpisodeWatchesInput>
+}
+
+export type UserUpdateWithoutEpisodeWatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
+  watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
+  userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEpisodeWatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
+  watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
+  userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutWatchlistsInput = {
@@ -631,6 +775,8 @@ export type UserCreateWithoutWatchlistsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutWatchlistsInput = {
@@ -648,6 +794,8 @@ export type UserUncheckedCreateWithoutWatchlistsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutWatchlistsInput = {
@@ -681,6 +829,8 @@ export type UserUpdateWithoutWatchlistsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWatchlistsInput = {
@@ -698,6 +848,8 @@ export type UserUncheckedUpdateWithoutWatchlistsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutLoginLogsInput = {
@@ -715,6 +867,8 @@ export type UserCreateWithoutLoginLogsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutLoginLogsInput = {
@@ -732,6 +886,8 @@ export type UserUncheckedCreateWithoutLoginLogsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutLoginLogsInput = {
@@ -765,6 +921,8 @@ export type UserUpdateWithoutLoginLogsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLoginLogsInput = {
@@ -782,6 +940,100 @@ export type UserUncheckedUpdateWithoutLoginLogsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutAdminAuditLogsInput = {
+  id?: string
+  email: string
+  emailVerified?: Date | string | null
+  name?: string | null
+  passwordHash?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
+  watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
+  userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
+  id?: string
+  email: string
+  emailVerified?: Date | string | null
+  name?: string | null
+  passwordHash?: string | null
+  image?: string | null
+  role?: string
+  banned?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
+  watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
+  userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAdminAuditLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+}
+
+export type UserUpsertWithoutAdminAuditLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAdminAuditLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAuditLogsInput, Prisma.UserUncheckedCreateWithoutAdminAuditLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminAuditLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAdminAuditLogsInput>
+}
+
+export type UserUpdateWithoutAdminAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
+  watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
+  userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
+  watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
+  userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -799,6 +1051,8 @@ export type UserCreateWithoutAccountsInput = {
   loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -816,6 +1070,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -849,6 +1105,8 @@ export type UserUpdateWithoutAccountsInput = {
   loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -866,6 +1124,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -883,6 +1143,8 @@ export type UserCreateWithoutSessionsInput = {
   loginLogs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -900,6 +1162,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   loginLogs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   watchlists?: Prisma.WatchlistUncheckedCreateNestedManyWithoutUserInput
   userAnnotations?: Prisma.UserAnnotationUncheckedCreateNestedManyWithoutUserInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -933,6 +1197,8 @@ export type UserUpdateWithoutSessionsInput = {
   loginLogs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -950,6 +1216,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   loginLogs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   watchlists?: Prisma.WatchlistUncheckedUpdateManyWithoutUserNestedInput
   userAnnotations?: Prisma.UserAnnotationUncheckedUpdateManyWithoutUserNestedInput
+  episodeWatches?: Prisma.EpisodeWatchUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 
@@ -963,6 +1231,8 @@ export type UserCountOutputType = {
   loginLogs: number
   watchlists: number
   userAnnotations: number
+  episodeWatches: number
+  adminAuditLogs: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -971,6 +1241,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   loginLogs?: boolean | UserCountOutputTypeCountLoginLogsArgs
   watchlists?: boolean | UserCountOutputTypeCountWatchlistsArgs
   userAnnotations?: boolean | UserCountOutputTypeCountUserAnnotationsArgs
+  episodeWatches?: boolean | UserCountOutputTypeCountEpisodeWatchesArgs
+  adminAuditLogs?: boolean | UserCountOutputTypeCountAdminAuditLogsArgs
 }
 
 /**
@@ -1018,6 +1290,20 @@ export type UserCountOutputTypeCountUserAnnotationsArgs<ExtArgs extends runtime.
   where?: Prisma.UserAnnotationWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEpisodeWatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EpisodeWatchWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminAuditLogWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1035,6 +1321,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   loginLogs?: boolean | Prisma.User$loginLogsArgs<ExtArgs>
   watchlists?: boolean | Prisma.User$watchlistsArgs<ExtArgs>
   userAnnotations?: boolean | Prisma.User$userAnnotationsArgs<ExtArgs>
+  episodeWatches?: boolean | Prisma.User$episodeWatchesArgs<ExtArgs>
+  adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1084,6 +1372,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   loginLogs?: boolean | Prisma.User$loginLogsArgs<ExtArgs>
   watchlists?: boolean | Prisma.User$watchlistsArgs<ExtArgs>
   userAnnotations?: boolean | Prisma.User$userAnnotationsArgs<ExtArgs>
+  episodeWatches?: boolean | Prisma.User$episodeWatchesArgs<ExtArgs>
+  adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1097,6 +1387,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     loginLogs: Prisma.$LoginLogPayload<ExtArgs>[]
     watchlists: Prisma.$WatchlistPayload<ExtArgs>[]
     userAnnotations: Prisma.$UserAnnotationPayload<ExtArgs>[]
+    episodeWatches: Prisma.$EpisodeWatchPayload<ExtArgs>[]
+    adminAuditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1508,6 +1800,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   loginLogs<T extends Prisma.User$loginLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$loginLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoginLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   watchlists<T extends Prisma.User$watchlistsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$watchlistsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userAnnotations<T extends Prisma.User$userAnnotationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userAnnotationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAnnotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  episodeWatches<T extends Prisma.User$episodeWatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$episodeWatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EpisodeWatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminAuditLogs<T extends Prisma.User$adminAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2057,6 +2351,54 @@ export type User$userAnnotationsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.UserAnnotationScalarFieldEnum | Prisma.UserAnnotationScalarFieldEnum[]
+}
+
+/**
+ * User.episodeWatches
+ */
+export type User$episodeWatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EpisodeWatch
+   */
+  select?: Prisma.EpisodeWatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EpisodeWatch
+   */
+  omit?: Prisma.EpisodeWatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EpisodeWatchInclude<ExtArgs> | null
+  where?: Prisma.EpisodeWatchWhereInput
+  orderBy?: Prisma.EpisodeWatchOrderByWithRelationInput | Prisma.EpisodeWatchOrderByWithRelationInput[]
+  cursor?: Prisma.EpisodeWatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EpisodeWatchScalarFieldEnum | Prisma.EpisodeWatchScalarFieldEnum[]
+}
+
+/**
+ * User.adminAuditLogs
+ */
+export type User$adminAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAuditLog
+   */
+  select?: Prisma.AdminAuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAuditLog
+   */
+  omit?: Prisma.AdminAuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminAuditLogInclude<ExtArgs> | null
+  where?: Prisma.AdminAuditLogWhereInput
+  orderBy?: Prisma.AdminAuditLogOrderByWithRelationInput | Prisma.AdminAuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.AdminAuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminAuditLogScalarFieldEnum | Prisma.AdminAuditLogScalarFieldEnum[]
 }
 
 /**

@@ -445,6 +445,7 @@ export const ModelName = {
   Recommendation: 'Recommendation',
   Review: 'Review',
   UserAnnotation: 'UserAnnotation',
+  EpisodeWatch: 'EpisodeWatch',
   Watchlist: 'Watchlist',
   WatchlistItem: 'WatchlistItem',
   TmdbAccount: 'TmdbAccount',
@@ -456,6 +457,7 @@ export const ModelName = {
   TvSeriesWatchProvider: 'TvSeriesWatchProvider',
   SyncLog: 'SyncLog',
   LoginLog: 'LoginLog',
+  AdminAuditLog: 'AdminAuditLog',
   User: 'User',
   Account: 'Account',
   Session: 'Session',
@@ -475,7 +477,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "genre" | "keyword" | "watchProvider" | "collection" | "productionCompany" | "productionCountry" | "spokenLanguage" | "configuration" | "country" | "language" | "timezone" | "certification" | "movie" | "movieGenre" | "movieKeyword" | "movieWatchProvider" | "movieProductionCompany" | "movieProductionCountry" | "movieSpokenLanguage" | "collectionMovie" | "movieReleaseDate" | "movieContentRating" | "movieAlternativeTitle" | "tvCreatedBy" | "tvNetwork" | "tvSeries" | "tvSeason" | "tvEpisode" | "tvSeriesGenre" | "tvSeriesNetwork" | "tvSeriesProductionCompany" | "tvSeriesProductionCountry" | "tvSeriesSpokenLanguage" | "tvContentRating" | "tvAlternativeTitle" | "episodeGroup" | "episodeGroupEpisode" | "person" | "castCredit" | "crewCredit" | "personCombinedCredit" | "externalId" | "mediaImage" | "mediaVideo" | "translation" | "recommendation" | "review" | "userAnnotation" | "watchlist" | "watchlistItem" | "tmdbAccount" | "tmdbFavorite" | "tmdbRating" | "tmdbWatchlist" | "tmdbList" | "trendingItem" | "tvSeriesWatchProvider" | "syncLog" | "loginLog" | "user" | "account" | "session" | "verificationToken"
+    modelProps: "genre" | "keyword" | "watchProvider" | "collection" | "productionCompany" | "productionCountry" | "spokenLanguage" | "configuration" | "country" | "language" | "timezone" | "certification" | "movie" | "movieGenre" | "movieKeyword" | "movieWatchProvider" | "movieProductionCompany" | "movieProductionCountry" | "movieSpokenLanguage" | "collectionMovie" | "movieReleaseDate" | "movieContentRating" | "movieAlternativeTitle" | "tvCreatedBy" | "tvNetwork" | "tvSeries" | "tvSeason" | "tvEpisode" | "tvSeriesGenre" | "tvSeriesNetwork" | "tvSeriesProductionCompany" | "tvSeriesProductionCountry" | "tvSeriesSpokenLanguage" | "tvContentRating" | "tvAlternativeTitle" | "episodeGroup" | "episodeGroupEpisode" | "person" | "castCredit" | "crewCredit" | "personCombinedCredit" | "externalId" | "mediaImage" | "mediaVideo" | "translation" | "recommendation" | "review" | "userAnnotation" | "episodeWatch" | "watchlist" | "watchlistItem" | "tmdbAccount" | "tmdbFavorite" | "tmdbRating" | "tmdbWatchlist" | "tmdbList" | "trendingItem" | "tvSeriesWatchProvider" | "syncLog" | "loginLog" | "adminAuditLog" | "user" | "account" | "session" | "verificationToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4031,6 +4033,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EpisodeWatch: {
+      payload: Prisma.$EpisodeWatchPayload<ExtArgs>
+      fields: Prisma.EpisodeWatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EpisodeWatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EpisodeWatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>
+        }
+        findFirst: {
+          args: Prisma.EpisodeWatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EpisodeWatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>
+        }
+        findMany: {
+          args: Prisma.EpisodeWatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>[]
+        }
+        create: {
+          args: Prisma.EpisodeWatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>
+        }
+        createMany: {
+          args: Prisma.EpisodeWatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EpisodeWatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>[]
+        }
+        delete: {
+          args: Prisma.EpisodeWatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>
+        }
+        update: {
+          args: Prisma.EpisodeWatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.EpisodeWatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EpisodeWatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EpisodeWatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.EpisodeWatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EpisodeWatchPayload>
+        }
+        aggregate: {
+          args: Prisma.EpisodeWatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEpisodeWatch>
+        }
+        groupBy: {
+          args: Prisma.EpisodeWatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EpisodeWatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EpisodeWatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EpisodeWatchCountAggregateOutputType> | number
+        }
+      }
+    }
     Watchlist: {
       payload: Prisma.$WatchlistPayload<ExtArgs>
       fields: Prisma.WatchlistFieldRefs
@@ -4842,6 +4918,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LoginLogCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LoginLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminAuditLog: {
+      payload: Prisma.$AdminAuditLogPayload<ExtArgs>
+      fields: Prisma.AdminAuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminAuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminAuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        update: {
+          args: Prisma.AdminAuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminAuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminAuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAuditLog>
+        }
+        groupBy: {
+          args: Prisma.AdminAuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogCountAggregateOutputType> | number
         }
       }
     }
@@ -5814,6 +5964,18 @@ export const UserAnnotationScalarFieldEnum = {
 export type UserAnnotationScalarFieldEnum = (typeof UserAnnotationScalarFieldEnum)[keyof typeof UserAnnotationScalarFieldEnum]
 
 
+export const EpisodeWatchScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tvSeriesId: 'tvSeriesId',
+  seasonNumber: 'seasonNumber',
+  episodeNumber: 'episodeNumber',
+  watchedAt: 'watchedAt'
+} as const
+
+export type EpisodeWatchScalarFieldEnum = (typeof EpisodeWatchScalarFieldEnum)[keyof typeof EpisodeWatchScalarFieldEnum]
+
+
 export const WatchlistScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -5958,6 +6120,19 @@ export const LoginLogScalarFieldEnum = {
 export type LoginLogScalarFieldEnum = (typeof LoginLogScalarFieldEnum)[keyof typeof LoginLogScalarFieldEnum]
 
 
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
@@ -6019,6 +6194,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -6033,6 +6216,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -6115,6 +6307,20 @@ export type EnumWatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'WatchStatus[]'
  */
 export type ListEnumWatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WatchStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 /**
@@ -6316,6 +6522,7 @@ export type GlobalOmitConfig = {
   recommendation?: Prisma.RecommendationOmit
   review?: Prisma.ReviewOmit
   userAnnotation?: Prisma.UserAnnotationOmit
+  episodeWatch?: Prisma.EpisodeWatchOmit
   watchlist?: Prisma.WatchlistOmit
   watchlistItem?: Prisma.WatchlistItemOmit
   tmdbAccount?: Prisma.TmdbAccountOmit
@@ -6327,6 +6534,7 @@ export type GlobalOmitConfig = {
   tvSeriesWatchProvider?: Prisma.TvSeriesWatchProviderOmit
   syncLog?: Prisma.SyncLogOmit
   loginLog?: Prisma.LoginLogOmit
+  adminAuditLog?: Prisma.AdminAuditLogOmit
   user?: Prisma.UserOmit
   account?: Prisma.AccountOmit
   session?: Prisma.SessionOmit
