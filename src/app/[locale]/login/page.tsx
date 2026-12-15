@@ -1,18 +1,31 @@
 'use client';
 
-import {useState, type FormEvent} from 'react';
-import {signIn} from 'next-auth/react';
+import {Suspense, useState, type FormEvent} from 'react';
+import {signIn, signOut, useSession} from 'next-auth/react';
+import {useSearchParams} from 'next/navigation';
 import {useRouter} from '@/i18n/navigation';
 import {Link} from '@/i18n/navigation';
 import {useTranslations} from 'next-intl';
 
-export default function LoginPage() {
+function LoginForm() {
   const t = useTranslations('Login');
+  const tProfile = useTranslations('Profile');
   const router = useRouter();
+  const {status} = useSession();
+  const searchParams = useSearchParams();
+  const urlError = searchParams.get('error');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  // ?error= arrives from the proxy's banned redirect and from OAuth
+  // callbacks (AccessDenied, OAuthAccountNotLinked, ...): banned gets its
+  // own copy, every other value falls back to the generic auth error.
+  const urlErrorMessage =
+    urlError === 'banned' ? t('errorBanned') : urlError ? t('errorGeneric') : '';
+  const bannerError = error || urlErrorMessage;
+  const showSignOut = urlError === 'banned' && status === 'authenticated';
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,9 +75,9 @@ export default function LoginPage() {
 
         <div className="bg-surface border border-border rounded-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
+            {bannerError && (
               <div className="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
-                {error}
+                {bannerError}
               </div>
             )}
 
@@ -139,6 +152,20 @@ export default function LoginPage() {
               {isLoading ? t('signingIn') : t('signIn')}
             </button>
           </form>
+
+          {showSignOut && (
+            <button
+              type="button"
+              onClick={() => signOut({callbackUrl: '/'})}
+              className="mt-4 w-full px-5 py-2.5 border border-red-500/30 text-red-400
+                hover:bg-red-500/10 font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              {tProfile('signOut')}
+            </button>
+          )}
         </div>
 
         {process.env.NEXT_PUBLIC_ALLOW_REGISTRATION !== 'false' && (
@@ -154,5 +181,15 @@ export default function LoginPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// useSearchParams in LoginForm needs a Suspense boundary (same pattern as
+// the search page), or the build bails out to client-side rendering.
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[calc(100vh-4rem)]" />}>
+      <LoginForm />
+    </Suspense>
   );
 }

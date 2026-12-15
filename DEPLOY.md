@@ -124,9 +124,9 @@ npx tsx prisma/seed.ts
 Wave 4 adds two additive tables (`episode_watches`, `admin_audit_logs`) with
 a committed migration at
 `prisma/migrations/20261215130511_episode_watch_admin_audit/`. The Vercel
-build command runs only `prisma generate` (no migrate-deploy-in-build), so
-after deploying, the owner applies the schema once against the production
-database:
+build command runs `prisma generate`, the Next build, and `serwist build`
+(see `vercel.json`) — no migrate-deploy-in-build — so after deploying, the
+owner applies the schema once against the production database:
 
 ```bash
 DATABASE_URL="<prod connection string>" npx prisma migrate deploy
@@ -151,14 +151,26 @@ renders its empty state.
 Before deploying, verify the build works locally:
 
 ```bash
+# Install dependencies (exact lockfile install, as Vercel does)
+npm ci --legacy-peer-deps
+
 # Generate Prisma client
 npx prisma generate
 
-# Build the project (`--webpack` is required so Serwist generates public/sw.js)
-next build --webpack
+# Build the project (Turbopack is the default);
+# `npm run build` = `next build && serwist build`
+npm run build
 ```
 
-The `vercel.json` configuration runs `npx prisma generate && next build --webpack` automatically during Vercel deployment.
+`serwist build` runs `serwist.config.js` (the Serwist configurator in the
+repo root) and generates the service worker at `public/sw.js` from
+`src/app/sw.ts` at build time — `public/sw.js` is gitignored and never
+committed.
+
+The `vercel.json` configuration is the source of truth for deployment
+commands: its `buildCommand` runs
+`npx prisma generate && next build && serwist build` automatically during
+Vercel deployment.
 
 ---
 
@@ -196,16 +208,15 @@ After deploying, verify the following:
 | Setting | Value | Purpose |
 |---|---|---|
 | `framework` | `nextjs` | Auto-detect Next.js build settings |
-| `buildCommand` | `npx prisma generate && next build --webpack` | Generate Prisma client before build; `--webpack` required for Serwist SW generation |
-| `installCommand` | `npm install` | Install dependencies |
+| `buildCommand` | `npx prisma generate && next build && serwist build` | Generate Prisma client, build (Turbopack), then generate the Serwist service worker |
+| `installCommand` | `npm ci --legacy-peer-deps` | Install dependencies from the lockfile exactly |
 | `regions` | `sin1` | Deploy to Singapore region |
-| `rewrites` | `/(.*) → /[locale]` | i18n locale routing fallback |
 
 ### How i18n Routing Works
 
-1. **Middleware** (`middleware.ts`) intercepts requests and detects the preferred locale from browser/cookies
+1. **Proxy** (`src/proxy.ts`, the Next.js proxy — formerly middleware) intercepts requests and detects the preferred locale from browser/cookies
 2. Requests without a locale prefix (e.g., `/`) are **redirected** to the locale-prefixed path (e.g., `/en`)
-3. The `next-intl` middleware handles all locale detection and routing
+3. The `next-intl` middleware inside the proxy handles all locale detection and routing
 4. Supported locales: `en` (English), `th` (Thai)
 
 ---
@@ -325,6 +336,6 @@ Error: Can't reach database server
 ### Locale Routing Not Working
 
 **Fix**: Ensure:
-- The `next-intl` middleware is configured in `middleware.ts`
+- The `next-intl` middleware is configured in the proxy at `src/proxy.ts`
 - The `[locale]` dynamic segment exists in `src/app/[locale]/`
-- Vercel's rewrite doesn't conflict with middleware (middleware runs first)
+- No Vercel rewrite in `vercel.json` conflicts with the proxy (the proxy runs first)

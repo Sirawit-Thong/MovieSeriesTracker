@@ -143,6 +143,7 @@ function BookmarkButton({
 
 export default function Filmography({combinedCredits, localizedTitles = {}}: FilmographyProps) {
   const t = useTranslations('Person');
+  const tLib = useTranslations('Library');
   const locale = useLocale();
 
   const actingCredits = combinedCredits.filter((c) => c.character);
@@ -301,7 +302,7 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                               ? 'bg-purple-500/20 text-purple-400'
                               : 'bg-blue-500/20 text-blue-400'
                           }`}>
-                            {isTv ? 'TV' : 'Movie'}
+                            {isTv ? tLib('tvSeries') : tLib('movies')}
                           </span>
                         </div>
                       </div>

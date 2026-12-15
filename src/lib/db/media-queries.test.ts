@@ -61,7 +61,7 @@ describe('getPopularMovies tiers', () => {
       voteAverage: { gte: 7 },
       voteCount: { gte: 500 },
     });
-    expect(arg.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }, { tmdbId: 'asc' }]);
+    expect(arg.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: { sort: 'desc', nulls: 'last' } }, { tmdbId: 'asc' }]);
     expect(arg.take).toBe(3);
     expect(ids(result)).toEqual([101, 102, 103]);
     expect(result[0]).toBe(rows[0]);
@@ -84,7 +84,7 @@ describe('getPopularMovies tiers', () => {
       voteAverage: { gte: 6 },
       voteCount: { gte: 100 },
     });
-    expect(t2.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }, { tmdbId: 'asc' }]);
+    expect(t2.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: { sort: 'desc', nulls: 'last' } }, { tmdbId: 'asc' }]);
     expect(t2.take).toBe(2);
     expect(ids(result)).toEqual([101, 102, 103]);
   });
@@ -102,7 +102,7 @@ describe('getPopularMovies tiers', () => {
     expect(t3.where).toEqual({ tmdbId: { notIn: [999, 101, 102] } });
     expect(t3.where).not.toHaveProperty('voteAverage');
     expect(t3.where).not.toHaveProperty('voteCount');
-    expect(t3.orderBy).toEqual([{ popularity: 'desc' }, { tmdbId: 'asc' }]);
+    expect(t3.orderBy).toEqual([{ popularity: { sort: 'desc', nulls: 'last' } }, { tmdbId: 'asc' }]);
     expect(t3.take).toBe(1);
     expect(ids(result)).toEqual([101, 102, 103]);
   });
@@ -131,7 +131,7 @@ describe('getPopularMovies tiers', () => {
       voteAverage: { gte: 7 },
       voteCount: { gte: 500 },
     });
-    expect(t1.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }, { tmdbId: 'asc' }]);
+    expect(t1.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: { sort: 'desc', nulls: 'last' } }, { tmdbId: 'asc' }]);
     expect(t1.take).toBe(3);
     const t2 = mocks.tvFindMany.mock.calls[1][0];
     expect(t2.where).toEqual({
@@ -200,7 +200,7 @@ describe('listing query sort/filter options', () => {
   it('defaults to popularity desc with tmdbId tiebreak and title asc when requested', async () => {
     await getMoviesList(24, 0);
     expect(mocks.movieFindMany.mock.calls[0][0].orderBy).toEqual([
-      { popularity: 'desc' },
+      { popularity: { sort: 'desc', nulls: 'last' } },
       { tmdbId: 'asc' },
     ]);
 

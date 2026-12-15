@@ -275,7 +275,7 @@ function MovieResultCard({movie}: MovieResultCardProps) {
         </div>
 
         {movie.source === 'tmdb' && (
-          <div className="absolute top-2 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
+          <div className="absolute top-9 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}
@@ -353,7 +353,7 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
         </div>
 
         {series.source === 'tmdb' && (
-          <div className="absolute top-2 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
+          <div className="absolute top-9 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}

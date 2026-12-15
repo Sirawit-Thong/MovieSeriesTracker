@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from 'react';
 import { useSession } from 'next-auth/react';
@@ -64,6 +65,10 @@ export default function AnnotationProvider({
   const [annotation, setAnnotation] = useState<AnnotationData | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by every setAnnotationData call: an initial GET that resolves
+  // after a local mutation (e.g. an episode toggle) must not overwrite
+  // the newer state with its stale payload.
+  const seqRef = useRef(0);
 
   // Render-time reset when the entity changes (React-sanctioned pattern,
   // same as AddToLibraryButton's session adjustment).
@@ -79,19 +84,20 @@ export default function AnnotationProvider({
   useEffect(() => {
     if (status !== 'authenticated') return;
     let cancelled = false;
+    const fetchSeq = seqRef.current;
 
     async function fetchAnnotation() {
       try {
         const res = await fetch(`/api/annotations?entityType=${entityType}&entityId=${entityId}`);
         if (!res.ok) throw new Error('Failed to fetch annotation');
         const data = await res.json();
-        if (!cancelled) {
+        if (!cancelled && seqRef.current === fetchSeq) {
           setAnnotation(data);
           setError(null);
           setLoaded(true);
         }
       } catch {
-        if (!cancelled) {
+        if (!cancelled && seqRef.current === fetchSeq) {
           setError(t('loadFailed'));
           setLoaded(true);
         }
@@ -105,6 +111,7 @@ export default function AnnotationProvider({
   }, [status, entityType, entityId, t]);
 
   const setAnnotationData = useCallback((next: AnnotationData | null) => {
+    seqRef.current += 1;
     setAnnotation(next);
     setError(null);
     setLoaded(true);

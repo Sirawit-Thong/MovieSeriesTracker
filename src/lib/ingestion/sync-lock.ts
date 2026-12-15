@@ -9,10 +9,6 @@ export function normalizeEntity(entity: string): string {
   return ENTITY_ALIASES[entity] ?? entity;
 }
 
-export function isLockConflict(activeEntity: string, newEntity: string): boolean {
-  return activeEntity === 'all' || newEntity === 'all' || activeEntity === newEntity;
-}
-
 export function isSyncLockExpired(createdAt: Date, now: number = Date.now()): boolean {
   return now - createdAt.getTime() > LOCK_TIMEOUT_MS;
 }

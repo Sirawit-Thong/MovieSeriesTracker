@@ -130,9 +130,12 @@ export async function GET(request: Request) {
   }
 
   // In-library badges (logged-in only): local results carry DB ids, so one
-  // batched annotation lookup annotates them; TMDB-only results have no DB
-  // id and always carry libraryStatus: null. Auth is optional here — a
-  // session failure just means no badges, never a broken search.
+  // batched annotation lookup annotates them. TMDB-only results carry no DB
+  // id, but their DB row may exist beyond the current local page — resolve
+  // those rows by tmdbId first, fold them into the same lookup, and mirror
+  // each found status onto a tmdbId-keyed entry for the TMDB rows. Auth is
+  // optional here — a session failure just means no badges, never a broken
+  // search, and logged-out requests skip the extra queries entirely.
   let session = null;
   try {
     session = await auth();
@@ -141,9 +144,31 @@ export async function GET(request: Request) {
   }
   const statusByKey = new Map<string, string | null>();
   if (session?.user?.id) {
+    const tmdbMovieIds = tmdbOnlyMovies.map((m) => m.tmdbId);
+    const tmdbTvIds = tmdbOnlyTv.map((s) => s.tmdbId);
+    const extraMovies =
+      tmdbMovieIds.length > 0
+        ? await prisma.movie.findMany({
+            where: {tmdbId: {in: tmdbMovieIds}},
+            select: {id: true, tmdbId: true},
+          })
+        : [];
+    const extraTv =
+      tmdbTvIds.length > 0
+        ? await prisma.tvSeries.findMany({
+            where: {tmdbId: {in: tmdbTvIds}},
+            select: {id: true, tmdbId: true},
+          })
+        : [];
+    const tmdbKeyByDbKey = new Map<string, string>();
+    for (const r of extraMovies) tmdbKeyByDbKey.set(`MOVIE:${r.id}`, `MOVIE:${r.tmdbId}`);
+    for (const r of extraTv) tmdbKeyByDbKey.set(`TV:${r.id}`, `TV:${r.tmdbId}`);
+
     const pairs = [
       ...localResults.movies.map((m) => ({entityType: 'MOVIE', entityId: m.id})),
       ...localResults.tvSeries.map((s) => ({entityType: 'TV', entityId: s.id})),
+      ...extraMovies.map((r) => ({entityType: 'MOVIE', entityId: r.id})),
+      ...extraTv.map((r) => ({entityType: 'TV', entityId: r.id})),
     ];
     if (pairs.length > 0) {
       const annotations = await prisma.userAnnotation.findMany({
@@ -151,7 +176,10 @@ export async function GET(request: Request) {
         select: {entityType: true, entityId: true, watchStatus: true},
       });
       for (const a of annotations) {
-        statusByKey.set(`${a.entityType}:${a.entityId}`, a.watchStatus ?? null);
+        const dbKey = `${a.entityType}:${a.entityId}`;
+        statusByKey.set(dbKey, a.watchStatus ?? null);
+        const tmdbKey = tmdbKeyByDbKey.get(dbKey);
+        if (tmdbKey) statusByKey.set(tmdbKey, a.watchStatus ?? null);
       }
     }
   }
@@ -175,7 +203,10 @@ export async function GET(request: Request) {
         source: 'db' as const,
         libraryStatus: statusByKey.get(`MOVIE:${m.id}`) ?? null,
       })),
-      ...tmdbOnlyMovies,
+      ...tmdbOnlyMovies.map((m) => ({
+        ...m,
+        libraryStatus: statusByKey.get(`MOVIE:${m.tmdbId}`) ?? null,
+      })),
     ],
     tvSeries: [
       ...localResults.tvSeries.map((s) => ({
@@ -183,7 +214,10 @@ export async function GET(request: Request) {
         source: 'db' as const,
         libraryStatus: statusByKey.get(`TV:${s.id}`) ?? null,
       })),
-      ...tmdbOnlyTv,
+      ...tmdbOnlyTv.map((s) => ({
+        ...s,
+        libraryStatus: statusByKey.get(`TV:${s.tmdbId}`) ?? null,
+      })),
     ],
     persons: [
       ...localResults.persons.map((p) => ({...p, source: 'db' as const, libraryStatus: null})),

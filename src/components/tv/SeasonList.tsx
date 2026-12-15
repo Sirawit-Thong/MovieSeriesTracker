@@ -49,6 +49,9 @@ export default function SeasonList({seasons, tvSeriesId, watchedKeys = [], isLog
   async function handleToggleEpisode(episode: Episode) {
     const key = `${episode.seasonNumber}:${episode.episodeNumber}`;
     if (pendingKeys.has(key)) return;
+    // While the provider's initial GET is in flight its result could
+    // overwrite the annotation this toggle sets — refuse to toggle.
+    if (annotationCtx?.isLoading) return;
     const next = !watchedKeySet.has(key);
 
     setPendingKeys((prev) => new Set(prev).add(key));
@@ -127,7 +130,7 @@ export default function SeasonList({seasons, tvSeriesId, watchedKeys = [], isLog
           t={t}
           watchedKeys={watchedKeySet}
           pendingKeys={pendingKeys}
-          isLoggedIn={isLoggedIn}
+          isLoggedIn={isLoggedIn && !annotationCtx?.isLoading}
           toggleError={errorSeason === season.seasonNumber}
           onToggleEpisode={handleToggleEpisode}
         />

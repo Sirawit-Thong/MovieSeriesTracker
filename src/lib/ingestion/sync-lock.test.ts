@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   acquireSyncLock,
-  isLockConflict,
   isSyncLockExpired,
   normalizeEntity,
   requestSyncCancellation,
@@ -31,32 +30,6 @@ vi.mock('../db', () => ({
     },
   },
 }));
-
-describe('sync lock conflict detection', () => {
-  it('conflicts when the active lock is all', () => {
-    expect(isLockConflict('all', 'movie')).toBe(true);
-  });
-
-  it('conflicts when the new lock is all', () => {
-    expect(isLockConflict('movie', 'all')).toBe(true);
-  });
-
-  it('conflicts when both sides are all', () => {
-    expect(isLockConflict('all', 'all')).toBe(true);
-  });
-
-  it('conflicts on the same entity', () => {
-    expect(isLockConflict('movie', 'movie')).toBe(true);
-  });
-
-  it('does not conflict on different entities', () => {
-    expect(isLockConflict('movie', 'tv')).toBe(false);
-  });
-
-  it('conflicts for legacy aliased entities after normalization', () => {
-    expect(isLockConflict(normalizeEntity('movies'), normalizeEntity('movie'))).toBe(true);
-  });
-});
 
 describe('sync lock entity normalization', () => {
   it('maps movies to movie', () => {

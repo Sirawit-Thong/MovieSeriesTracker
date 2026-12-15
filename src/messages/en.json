@@ -622,6 +622,8 @@
     "passwordRequired": "Password is required",
     "invalidCredentials": "Invalid email or password",
     "somethingWrong": "Something went wrong. Please try again.",
+    "errorBanned": "Your account has been banned. You can sign out below, but this account can no longer be used.",
+    "errorGeneric": "Sign-in failed. Please try again.",
     "noAccount": "Don't have an account?",
     "createOne": "Create one"
   },

@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   searchAll: vi.fn(),
   searchMulti: vi.fn(),
   annotationFindMany: vi.fn(),
+  movieFindMany: vi.fn(),
+  tvFindMany: vi.fn(),
 }));
 
 vi.mock('@/lib/auth/config', () => ({
@@ -25,6 +27,8 @@ vi.mock('@/lib/tmdb/client', () => ({
 vi.mock('@/lib/db', () => ({
   prisma: {
     userAnnotation: { findMany: mocks.annotationFindMany },
+    movie: { findMany: mocks.movieFindMany },
+    tvSeries: { findMany: mocks.tvFindMany },
   },
 }));
 
@@ -64,11 +68,15 @@ describe('GET /api/search', () => {
     mocks.searchAll.mockReset();
     mocks.searchMulti.mockReset();
     mocks.annotationFindMany.mockReset();
+    mocks.movieFindMany.mockReset();
+    mocks.tvFindMany.mockReset();
 
     mocks.auth.mockResolvedValue(null);
     mocks.searchAll.mockResolvedValue({ movies: [], tvSeries: [], persons: [] });
     mocks.searchMulti.mockResolvedValue({ page: 1, total_pages: 1, total_results: 0, results: [] });
     mocks.annotationFindMany.mockResolvedValue([]);
+    mocks.movieFindMany.mockResolvedValue([]);
+    mocks.tvFindMany.mockResolvedValue([]);
   });
 
   it('passes the requested page to TMDB and offsets the local DB search', async () => {
@@ -238,5 +246,45 @@ describe('GET /api/search', () => {
       expect.objectContaining({ source: 'db', title: 'Local Movie 11' }),
     );
     expect(body.movies[1]).toEqual(expect.objectContaining({ source: 'tmdb', title: 'TMDB 999' }));
+  });
+
+  it('annotates TMDB-only results whose DB row sits beyond the local page', async () => {
+    mocks.auth.mockResolvedValue({ user: { id: 'user-1' } });
+    // Local page is empty: the matching DB rows exist but fell outside it,
+    // so the TMDB-only results carry no DB id of their own.
+    mocks.searchMulti.mockResolvedValue({
+      page: 1,
+      total_pages: 1,
+      total_results: 2,
+      results: [
+        { id: 999, media_type: 'movie', title: 'TMDB Movie 999', poster_path: null, vote_average: 5 },
+        { id: 888, media_type: 'tv', name: 'TMDB Series 888', poster_path: null, vote_average: 6 },
+      ],
+    });
+    mocks.movieFindMany.mockResolvedValue([{ id: 77, tmdbId: 999 }]);
+    mocks.tvFindMany.mockResolvedValue([{ id: 66, tmdbId: 888 }]);
+    mocks.annotationFindMany.mockResolvedValue([
+      { entityType: 'MOVIE', entityId: 77, watchStatus: 'WATCHING' },
+      { entityType: 'TV', entityId: 66, watchStatus: 'WATCHED' },
+    ]);
+
+    const response = await GET(makeRequest('?q=batman'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(mocks.movieFindMany).toHaveBeenCalledWith({
+      where: { tmdbId: { in: [999] } },
+      select: { id: true, tmdbId: true },
+    });
+    expect(mocks.tvFindMany).toHaveBeenCalledWith({
+      where: { tmdbId: { in: [888] } },
+      select: { id: true, tmdbId: true },
+    });
+    expect(body.movies[0]).toEqual(
+      expect.objectContaining({ tmdbId: 999, source: 'tmdb', libraryStatus: 'WATCHING' }),
+    );
+    expect(body.tvSeries[0]).toEqual(
+      expect.objectContaining({ tmdbId: 888, source: 'tmdb', libraryStatus: 'WATCHED' }),
+    );
   });
 });

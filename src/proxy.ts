@@ -23,7 +23,11 @@ export const proxy = auth((request) => {
 
   if (request.nextUrl.pathname.startsWith('/api')) return NextResponse.next();
 
-  if (user?.banned) {
+  // Banned users are bounced to the login page — except on the login page
+  // itself, where redirecting would loop the page onto itself. Exempting
+  // it lets a banned session reach the page (and its sign-out) instead.
+  const lastSegment = request.nextUrl.pathname.split('/').pop();
+  if (user?.banned && lastSegment !== 'login') {
     const locale = request.nextUrl.pathname.startsWith('/th') ? 'th' : 'en';
     return NextResponse.redirect(new URL(`/${locale}/login?error=banned`, request.nextUrl));
   }

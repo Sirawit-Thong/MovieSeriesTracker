@@ -49,7 +49,7 @@ export async function searchMovies(query: string, limit = DEFAULT_LIMIT, offset 
       ],
     },
     select: MOVIE_SELECT,
-    orderBy: {popularity: 'desc'},
+    orderBy: [{popularity: {sort: 'desc', nulls: 'last'}}, {tmdbId: 'asc'}],
     take: limit,
     skip: offset,
   });
@@ -69,7 +69,7 @@ export async function searchTvSeries(query: string, limit = DEFAULT_LIMIT, offse
       ],
     },
     select: TV_SERIES_SELECT,
-    orderBy: {popularity: 'desc'},
+    orderBy: [{popularity: {sort: 'desc', nulls: 'last'}}, {tmdbId: 'asc'}],
     take: limit,
     skip: offset,
   });
@@ -86,7 +86,7 @@ export async function searchPersons(query: string, limit = DEFAULT_LIMIT, offset
       name: {contains: query, mode: 'insensitive'},
     },
     select: PERSON_SELECT,
-    orderBy: {popularity: 'desc'},
+    orderBy: [{popularity: {sort: 'desc', nulls: 'last'}}, {tmdbId: 'asc'}],
     take: limit,
     skip: offset,
   });
