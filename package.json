@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "dev": "prisma generate && next dev",
-    "build": "next build --webpack",
+    "build": "next build && serwist build",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -45,10 +45,13 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.6",
+    "@serwist/cli": "9.6.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
+    "concurrently": "10.1.0",
+    "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.1.8",

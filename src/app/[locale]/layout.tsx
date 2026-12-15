@@ -9,6 +9,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import BottomNav from '@/components/layout/BottomNav';
 import SessionProvider from '@/components/providers/SessionProvider';
+import {SerwistProvider} from '@serwist/next/react';
 import {Analytics} from '@vercel/analytics/next';
 import {SpeedInsights} from '@vercel/speed-insights/next';
 
@@ -92,14 +93,19 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://image.tmdb.org" />
       </head>
       <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
-        <SessionProvider>
-          <NextIntlClientProvider messages={messages}>
-            <Header />
-            <main className="flex-1 pt-14 md:pt-16 pb-14 md:pb-0">{children}</main>
-            <Footer />
-            <BottomNav />
-          </NextIntlClientProvider>
-        </SessionProvider>
+        <SerwistProvider
+          swUrl="/sw.js"
+          cacheOnNavigation={false}
+          disable={process.env.NODE_ENV === 'development'}>
+          <SessionProvider>
+            <NextIntlClientProvider messages={messages}>
+              <Header />
+              <main className="flex-1 pt-14 md:pt-16 pb-14 md:pb-0">{children}</main>
+              <Footer />
+              <BottomNav />
+            </NextIntlClientProvider>
+          </SessionProvider>
+        </SerwistProvider>
         <Analytics />
         <SpeedInsights />
       </body>
