@@ -3,6 +3,8 @@ import {routing} from './i18n/routing';
 import {NextResponse} from 'next/server';
 import type {NextRequest} from 'next/server';
 import {auth} from './lib/auth/config';
+import {shouldBlockBannedApi} from './lib/auth/api-access';
+import {getClientIp} from './lib/rate-limit/get-client-ip';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -29,10 +31,7 @@ function applyRateLimit(request: NextRequest): NextResponse | null {
 
   if (!pathname.startsWith('/api')) return null;
 
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'anonymous';
+  const ip = getClientIp(request.headers);
   const key = `${ip}:${pathname}`;
   const config = getRateLimitConfig(pathname);
   const now = Date.now();
@@ -72,11 +71,16 @@ export const middleware = auth((request) => {
   const rateLimitResponse = applyRateLimit(request);
   if (rateLimitResponse) return rateLimitResponse;
 
-  if (request.nextUrl.pathname.startsWith('/api')) return NextResponse.next();
-
   const user = request.auth?.user as
     | (Record<string, unknown> & {banned?: boolean})
     | undefined;
+
+  if (shouldBlockBannedApi(request.nextUrl.pathname, user?.banned)) {
+    return NextResponse.json({error: 'Account is banned'}, {status: 403});
+  }
+
+  if (request.nextUrl.pathname.startsWith('/api')) return NextResponse.next();
+
   if (user?.banned) {
     const locale = request.nextUrl.pathname.startsWith('/th') ? 'th' : 'en';
     return NextResponse.redirect(new URL(`/${locale}/login?error=banned`, request.nextUrl));

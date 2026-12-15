@@ -11,7 +11,12 @@ const VALID_ENTITY_TYPES = ['movie', 'tv'] as const;
 const VALID_WATCH_STATUSES = ['WATCHED', 'WATCHING', 'WANT_TO_WATCH', 'DROPPED'] as const;
 
 export async function POST(request: Request) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }

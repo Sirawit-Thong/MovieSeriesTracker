@@ -7,15 +7,45 @@ import {prisma} from '@/lib/db';
 import {getLocalizedField} from '@/lib/ingestion/translation-sync';
 import type {WatchStatus} from '../../../../generated/prisma/client';
 
+const VALID_ENTITY_TYPES = ['MOVIE', 'TV'] as const;
+const VALID_WATCH_STATUSES: readonly WatchStatus[] = [
+  'WATCHED',
+  'WATCHING',
+  'WANT_TO_WATCH',
+  'DROPPED',
+] as const;
+
 export async function GET(request: Request) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }
 
   const {searchParams} = new URL(request.url);
-  const entityType = searchParams.get('entityType') as 'MOVIE' | 'TV' | null;
-  const status = searchParams.get('status') as WatchStatus | null;
+  const entityTypeParam = searchParams.get('entityType');
+  if (
+    entityTypeParam &&
+    !VALID_ENTITY_TYPES.includes(entityTypeParam as typeof VALID_ENTITY_TYPES[number])
+  ) {
+    return NextResponse.json(
+      {error: `Invalid entityType: ${entityTypeParam}. Must be one of: ${VALID_ENTITY_TYPES.join(', ')}`},
+      {status: 400}
+    );
+  }
+  const entityType = entityTypeParam as 'MOVIE' | 'TV' | null;
+  const statusParam = searchParams.get('status');
+  if (statusParam && !VALID_WATCH_STATUSES.includes(statusParam as WatchStatus)) {
+    return NextResponse.json(
+      {error: `Invalid status: ${statusParam}. Must be one of: ${VALID_WATCH_STATUSES.join(', ')}`},
+      {status: 400}
+    );
+  }
+  const status = statusParam as WatchStatus | null;
   const search = searchParams.get('search');
   const sortBy = searchParams.get('sortBy') ?? 'updatedAt';
   const locale = searchParams.get('locale') ?? 'en';

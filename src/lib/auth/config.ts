@@ -151,7 +151,8 @@ export const {handlers, auth, signIn, signOut} = NextAuth({
             success: true,
           });
         }
-      } else if (token?.id) {
+      }
+      if (token?.id) {
         const dbUser = await prisma.user.findUnique({
           where: {id: token.id as string},
           select: {role: true, banned: true},

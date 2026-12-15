@@ -71,6 +71,21 @@ describe('POST /api/library/save', () => {
     });
   });
 
+  it('returns 500 JSON when auth() rejects', async () => {
+    mocks.auth.mockRejectedValue(new Error('auth unavailable'));
+
+    const response = await POST(
+      makeRequest({ entityType: 'movie', tmdbId: 123, watchStatus: 'WATCHED' }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: 'Internal server error',
+    });
+    expect(mocks.fetchOnMiss).not.toHaveBeenCalled();
+    expect(mocks.upsertAnnotation).not.toHaveBeenCalled();
+  });
+
   it('defaults an absent watchStatus to WANT_TO_WATCH', async () => {
     const response = await POST(makeRequest({ entityType: 'movie', tmdbId: 123 }));
 
