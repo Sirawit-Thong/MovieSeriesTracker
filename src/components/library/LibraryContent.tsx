@@ -5,9 +5,11 @@ import {useTranslations} from 'next-intl';
 import {useRouter} from '@/i18n/navigation';
 import {Link} from '@/i18n/navigation';
 import {useSession} from 'next-auth/react';
-import CountryFilter from '@/components/media/CountryFilter';
+import LibraryFilterBar, {type FilterType, type LibrarySortBy, type ViewMode} from '@/components/library/LibraryFilterBar';
 import {getDisplayName} from '@/lib/i18n/country-names';
 import TmdbImage from '@/components/ui/TmdbImage';
+
+const PAGE_SIZE = 100;
 
 const TMDB_IMG = 'https://image.tmdb.org/t/p';
 const TMDB_IMG_W300 = `${TMDB_IMG}/w300`;
@@ -73,11 +75,11 @@ export default function LibraryContent({locale}: {locale: string}) {
 
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filterType, setFilterType] = useState<'ALL' | 'MOVIE' | 'TV'>('ALL');
+  const [filterType, setFilterType] = useState<FilterType>('ALL');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [localSearch, setLocalSearch] = useState('');
-  const [sortBy, setSortBy] = useState<'updatedAt' | 'rating' | 'title'>('updatedAt');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortBy, setSortBy] = useState<LibrarySortBy>('updatedAt');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [filterCountry, setFilterCountry] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -86,6 +88,14 @@ export default function LibraryContent({locale}: {locale: string}) {
     } catch { return []; }
   });
   const [countries, setCountries] = useState<Array<{iso31661: string; name: string; movieCount: number; tvCount: number; totalCount: number}>>([]);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [total, setTotal] = useState(0);
+  const [nextOffset, setNextOffset] = useState(0); // server rows fetched so far
+  const [isRefiltering, setIsRefiltering] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [libraryError, setLibraryError] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0); // Retry increments this
 
   // Fetch available countries from user's library
   useEffect(() => {
@@ -94,7 +104,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       .then((res) => res.ok ? res.json() : [])
       .then((data) => setCountries(data))
       .catch(() => {});
-  }, [session, items]);
+  }, [session]);
 
   // Persist country filter to localStorage
   useEffect(() => {
@@ -112,39 +122,113 @@ export default function LibraryContent({locale}: {locale: string}) {
   const [savingTmdbId, setSavingTmdbId] = useState<number | null>(null);
   const tmdbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fetch library items
+  const fetchSeqRef = useRef(0); // stale-response guard
+  const hasSettledOnceRef = useRef(false);
+
+  // Debounce the local search input (300 ms), mirroring TMDB search.
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(localSearch), 300);
+    return () => clearTimeout(id);
+  }, [localSearch]);
+
+  const trimmedSearch = debouncedSearch.trim();
+  const hasActiveFilters =
+    filterType !== 'ALL' ||
+    filterStatus !== 'ALL' ||
+    trimmedSearch !== '' ||
+    filterCountry.length > 0;
+  const activeFilterCount =
+    (filterType !== 'ALL' ? 1 : 0) +
+    (filterStatus !== 'ALL' ? 1 : 0) +
+    (trimmedSearch !== '' ? 1 : 0) +
+    filterCountry.length;
+  const hasMore = nextOffset < total;
+
+  async function fetchPage(offset: number, append: boolean) {
+    const seq = ++fetchSeqRef.current;
+    if (append) {
+      setIsLoadingMore(true);
+    } else if (hasSettledOnceRef.current) {
+      setIsRefiltering(true);
+    }
+    try {
+      const params = new URLSearchParams();
+      if (filterType !== 'ALL') params.set('entityType', filterType);
+      if (filterStatus !== 'ALL') params.set('status', filterStatus);
+      if (trimmedSearch) params.set('search', trimmedSearch);
+      filterCountry.forEach((c) => params.append('country', c));
+      params.set('sortBy', sortBy);
+      params.set('locale', locale);
+      params.set('limit', String(PAGE_SIZE));
+      params.set('offset', String(offset));
+      const res = await fetch(`/api/library?${params.toString()}`);
+      if (!res.ok) throw new Error('Failed to fetch library');
+      const data = await res.json(); // {items, total, limit, offset}
+      if (seq !== fetchSeqRef.current) return; // stale: ignore entirely
+      setTotal(data.total);
+      setNextOffset(data.offset + data.items.length);
+      if (append) {
+        setItems((prev) => {
+          const seen = new Set(prev.map((i) => `${i.entityType}:${i.entityId}`));
+          return [...prev, ...data.items.filter((i: LibraryItem) => !seen.has(`${i.entityType}:${i.entityId}`))];
+        });
+        setLoadMoreError(false);
+        setLibraryError(false);
+      } else {
+        setItems(data.items);
+        setLibraryError(false);
+        setLoadMoreError(false);
+      }
+    } catch {
+      if (seq !== fetchSeqRef.current) return;
+      if (append) {
+        setLoadMoreError(true); // keep items; inline retry
+      } else {
+        setLibraryError(true); // never silent, keep items
+      }
+    } finally {
+      if (seq !== fetchSeqRef.current) return;
+      setIsLoading(false);
+      setIsRefiltering(false);
+      setIsLoadingMore(false);
+      hasSettledOnceRef.current = true;
+    }
+  }
+
+  // Fetch the first page whenever the filters change (replaces items).
   useEffect(() => {
     if (!session?.user) return;
-    let cancelled = false;
+    // fetchPage sets pending flags synchronously before its await so the
+    // grid can dim immediately; its inputs are the deps listed below.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchPage(0, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, filterType, filterStatus, debouncedSearch, filterCountry, sortBy, locale, reloadNonce]);
 
-    async function fetchLibrary() {
-      try {
-        const params = new URLSearchParams();
-        if (filterType !== 'ALL') params.set('entityType', filterType);
-        if (filterStatus !== 'ALL') params.set('status', filterStatus);
-        if (localSearch) params.set('search', localSearch);
-        filterCountry.forEach((c) => params.append('country', c));
-        params.set('sortBy', sortBy);
-        params.set('locale', locale);
+  const handleLoadMore = () => {
+    if (isLoadingMore || isRefiltering || libraryError || !hasMore) return;
+    void fetchPage(nextOffset, true);
+  };
 
-        const res = await fetch(`/api/library?${params.toString()}`);
-        if (!res.ok) throw new Error('Failed to fetch library');
-        const data = await res.json();
-        if (!cancelled) setItems(data);
-      } catch {
-        // ignore
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
+  const handleSearchChange = (value: string) => {
+    setLocalSearch(value);
+    if (value === '') setDebouncedSearch('');
+  };
 
-    fetchLibrary();
-    return () => { cancelled = true; };
-  }, [session, filterType, filterStatus, localSearch, filterCountry, sortBy, locale]);
+  const handleClearAllFilters = () => {
+    setFilterType('ALL');
+    setFilterStatus('ALL');
+    setLocalSearch('');
+    setDebouncedSearch('');
+    setFilterCountry([]);
+  };
+
+  const handleRetry = () => setReloadNonce((n) => n + 1);
 
   // TMDB search with debounce
   const handleTmdbSearch = useCallback((query: string) => {
     setTmdbQuery(query);
+    if (query.trim()) setTmdbSaveError(false);
     if (tmdbSearchTimerRef.current) {
       clearTimeout(tmdbSearchTimerRef.current);
     }
@@ -289,6 +373,8 @@ export default function LibraryContent({locale}: {locale: string}) {
       });
       if (res.ok) {
         setItems((prev) => prev.filter((i) => i.id !== annotationId));
+        setTotal((n) => Math.max(0, n - 1));
+        setNextOffset((n) => Math.max(0, n - 1));
       }
     } catch {
       // ignore
@@ -345,291 +431,28 @@ export default function LibraryContent({locale}: {locale: string}) {
         <p className="text-foreground/50">{t('subtitle')}</p>
       </div>
 
-      {/* TMDB Search Bar */}
-      <div className="mb-8">
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <svg className="w-5 h-5 text-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <input
-            type="text"
-            value={tmdbQuery}
-            onChange={(e) => handleTmdbSearch(e.target.value)}
-            placeholder={t('searchTmdbPlaceholder')}
-            className="w-full pl-12 pr-12 py-4 bg-surface border border-border rounded-xl text-foreground text-lg placeholder:text-foreground/40 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
-          />
-          {tmdbQuery && (
-            <button
-              type="button"
-              onClick={() => { setTmdbQuery(''); setTmdbResults(null); setTmdbSearchError(false); setTmdbSaveError(false); }}
-              className="absolute inset-y-0 right-0 pr-4 flex items-center text-foreground/40 hover:text-foreground"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          )}
-        </div>
-
-        {/* TMDB Search Results */}
-        {tmdbQuery && (
-          <div className="mt-4">
-            {tmdbSaveError && (
-              <p role="alert" className="mb-3 text-sm text-red-400">
-                {t('tmdbSaveError')}
-              </p>
-            )}
-            {tmdbSearching ? (
-              <div className="flex items-center justify-center py-8">
-                <svg className="w-6 h-6 text-primary animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-              </div>
-            ) : tmdbSearchError ? (
-              <div className="bg-surface border border-border rounded-xl p-6 text-center">
-                <p role="alert" className="text-red-400 text-sm">{t('tmdbSearchError')}</p>
-              </div>
-            ) : hasTmdbResults ? (
-              <div className="bg-surface border border-border rounded-xl p-4">
-                <p className="text-xs text-foreground/50 mb-3">{t('tmdbSearchResultsHint')}</p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                  {tmdbResults!.movies.map((movie) => (
-                    <button
-                      key={`movie-${movie.tmdbId}`}
-                      type="button"
-                      onClick={() => saveToLibrary('movie', movie.tmdbId)}
-                      disabled={savingTmdbId === movie.tmdbId}
-                      className="group relative flex flex-col rounded-lg overflow-hidden bg-background border border-border hover:border-blue-500/50 transition-all text-left disabled:opacity-50"
-                    >
-                      <div className="relative aspect-[2/3] w-full overflow-hidden">
-                        {movie.posterPath ? (
-                          <TmdbImage
-                            src={`${TMDB_IMG}/w300${movie.posterPath}`}
-                            alt={movie.title}
-                            fill
-                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                            className="object-cover group-hover:scale-105 transition-transform duration-200"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">No Image</div>
-                        )}
-                        <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
-                          {t('movie')}
-                        </div>
-                        {savingTmdbId === movie.tmdbId && (
-                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                            <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                            </svg>
-                          </div>
-                        )}
-                        {movie.voteAverage != null && movie.voteAverage > 0 && (
-                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
-                            ★ {movie.voteAverage.toFixed(1)}
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-2">
-                        <p className="text-xs font-medium text-foreground line-clamp-2 group-hover:text-blue-400 transition-colors">{movie.title}</p>
-                        {movie.releaseDate && <p className="text-[10px] text-foreground/40 mt-0.5">{new Date(movie.releaseDate).getFullYear()}</p>}
-                      </div>
-                    </button>
-                  ))}
-                  {tmdbResults!.tvSeries.map((series) => (
-                    <button
-                      key={`tv-${series.tmdbId}`}
-                      type="button"
-                      onClick={() => saveToLibrary('tv', series.tmdbId)}
-                      disabled={savingTmdbId === series.tmdbId}
-                      className="group relative flex flex-col rounded-lg overflow-hidden bg-background border border-border hover:border-purple-500/50 transition-all text-left disabled:opacity-50"
-                    >
-                      <div className="relative aspect-[2/3] w-full overflow-hidden">
-                        {series.posterPath ? (
-                          <TmdbImage
-                            src={`${TMDB_IMG}/w300${series.posterPath}`}
-                            alt={series.name}
-                            fill
-                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                            className="object-cover group-hover:scale-105 transition-transform duration-200"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">No Image</div>
-                        )}
-                        <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
-                          {t('tv')}
-                        </div>
-                        {savingTmdbId === series.tmdbId && (
-                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                            <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                            </svg>
-                          </div>
-                        )}
-                        {series.voteAverage != null && series.voteAverage > 0 && (
-                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
-                            ★ {series.voteAverage.toFixed(1)}
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-2">
-                        <p className="text-xs font-medium text-foreground line-clamp-2 group-hover:text-purple-400 transition-colors">{series.name}</p>
-                        {series.firstAirDate && <p className="text-[10px] text-foreground/40 mt-0.5">{new Date(series.firstAirDate).getFullYear()}</p>}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="bg-surface border border-border rounded-xl p-6 text-center">
-                <p className="text-foreground/50 text-sm">{t('noResults')}</p>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Divider */}
-      <div className="border-t border-border mb-8" />
-
-      {/* Library Filters */}
-      <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <input
-          type="text"
-          placeholder={t('searchPlaceholder')}
-          value={localSearch}
-          onChange={(e) => setLocalSearch(e.target.value)}
-          className="flex-1 px-4 py-2.5 rounded-lg border border-border bg-surface text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-        />
-
-        <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
-          {(['ALL', 'MOVIE', 'TV'] as const).map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setFilterType(type)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                filterType === type ? 'bg-primary text-white' : 'text-foreground/60 hover:text-white'
-              }`}
-            >
-              {type === 'ALL' ? t('all') : type === 'MOVIE' ? t('movies') : t('tvSeries')}
-            </button>
-          ))}
-        </div>
-
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          style={{colorScheme: 'dark'}}
-          className="px-3 py-2 rounded-lg border border-border bg-surface text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-        >
-          <option value="ALL">{t('all')}</option>
-          <option value="WATCHED">{t('watched')}</option>
-          <option value="WATCHING">{t('watching')}</option>
-          <option value="WANT_TO_WATCH">{t('wantToWatch')}</option>
-          <option value="DROPPED">{t('dropped')}</option>
-        </select>
-
-        <CountryFilter
-          countries={countries}
-          value={filterCountry}
-          onChange={setFilterCountry}
-        />
-
-        {/* Quick-select top countries */}
-        {(() => {
-          const topCountries = countries
-            .filter((c) => c.totalCount > 0 && !filterCountry.includes(c.iso31661))
-            .slice(0, 5);
-          return topCountries.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {topCountries.map((c) => (
-                <button
-                  key={c.iso31661}
-                  type="button"
-                  onClick={() => setFilterCountry([...filterCountry, c.iso31661])}
-                  className="px-2 py-0.5 text-[11px] rounded-full border border-border text-foreground/50 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-colors"
-                >
-                  + {getDisplayName(c.iso31661, c.name, locale)}
-                </button>
-              ))}
-            </div>
-          ) : null;
-        })()}
-
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-          style={{colorScheme: 'dark'}}
-          className="px-3 py-2 rounded-lg border border-border bg-surface text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-        >
-          <option value="updatedAt">{t('sortUpdated')}</option>
-          <option value="rating">{t('sortRating')}</option>
-          <option value="title">{t('sortTitle')}</option>
-        </select>
-
-        {/* View toggle */}
-        <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
-          <button
-            type="button"
-            onClick={() => setViewMode('grid')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              viewMode === 'grid' ? 'bg-primary text-white' : 'text-foreground/60 hover:text-white'
-            }`}
-          >
-            {t('gridView')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              viewMode === 'list' ? 'bg-primary text-white' : 'text-foreground/60 hover:text-white'
-            }`}
-          >
-            {t('listView')}
-          </button>
-        </div>
-      </div>
-
-      {/* Active country pills + clear filters */}
-      {(filterCountry.length > 0 || filterType !== 'ALL' || filterStatus !== 'ALL' || localSearch) && (
-        <div className="flex flex-wrap items-center gap-2 mb-4">
-          {filterCountry.map((code) => {
-            const englishName = countries.find((c) => c.iso31661 === code)?.name ?? code;
-            return (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setFilterCountry((prev) => prev.filter((c) => c !== code))}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-full bg-primary/20 text-primary border border-primary/30 hover:bg-primary/30 transition-colors"
-              >
-                {getDisplayName(code, englishName, locale)}
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => {
-              setFilterCountry([]);
-              setFilterType('ALL');
-              setFilterStatus('ALL');
-              setLocalSearch('');
-            }}
-            className="text-xs text-foreground/40 hover:text-red-400 transition-colors ml-1"
-          >
-            {t('clearFilters')}
-          </button>
-        </div>
-      )}
+      <LibraryFilterBar
+        locale={locale}
+        search={localSearch}
+        onSearchChange={handleSearchChange}
+        filterType={filterType}
+        onFilterTypeChange={setFilterType}
+        filterStatus={filterStatus}
+        onFilterStatusChange={setFilterStatus}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        countries={countries}
+        filterCountry={filterCountry}
+        onFilterCountryChange={setFilterCountry}
+        hasActiveFilters={hasActiveFilters}
+        activeFilterCount={activeFilterCount}
+        onClearAllFilters={handleClearAllFilters}
+        resultTotal={total}
+        resultShown={items.length}
+        isRefiltering={isRefiltering}
+      />
 
       {/* Library Content */}
       {isLoading ? (
@@ -642,12 +465,52 @@ export default function LibraryContent({locale}: {locale: string}) {
             </div>
           ))}
         </div>
+      ) : libraryError && items.length === 0 ? (
+        <div className="text-center py-20">
+          <p role="alert" className="text-xl text-foreground/70 mb-2">{t('loadError')}</p>
+          <p className="text-sm text-foreground/40">{t('loadErrorDescription')}</p>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="mt-4 min-h-11 px-4 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            {t('tryAgain')}
+          </button>
+        </div>
+      ) : items.length === 0 && hasActiveFilters ? (
+        <div className="text-center py-20">
+          <p className="text-xl text-foreground/70 mb-2">{t('noResults')}</p>
+          <p className="text-sm text-foreground/40">{t('noResultsDescription')}</p>
+          <button
+            type="button"
+            onClick={handleClearAllFilters}
+            className="mt-4 min-h-11 px-4 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            {t('clearFilters')}
+          </button>
+        </div>
       ) : items.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-xl text-foreground/70 mb-2">{t('empty')}</p>
           <p className="text-sm text-foreground/40">{t('emptyDescription')}</p>
         </div>
-      ) : viewMode === 'grid' ? (
+      ) : (
+        <>
+          {libraryError && (
+            <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-4">
+              <p className="text-sm font-medium text-red-400">{t('loadError')}</p>
+              <p className="text-sm text-foreground/60">{t('loadErrorDescription')}</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="mt-3 min-h-11 px-4 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                {t('tryAgain')}
+              </button>
+            </div>
+          )}
+          <div aria-busy={isRefiltering || undefined} className={isRefiltering ? 'opacity-50 transition-opacity' : undefined}>
+          {viewMode === 'grid' ? (
         /* ── GRID VIEW ── */
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {items.map((item) => {
@@ -928,7 +791,189 @@ export default function LibraryContent({locale}: {locale: string}) {
             );
           })}
         </div>
+          )}
+          </div>
+        </>
       )}
+
+      {/* Load more */}
+      {!isLoading && items.length > 0 && hasMore && (
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={handleLoadMore}
+            disabled={isLoadingMore || isRefiltering || libraryError}
+            className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
+          >
+            {t('loadMore')}
+          </button>
+        </div>
+      )}
+      {loadMoreError && items.length > 0 && (
+        <div className="mt-4 text-center">
+          <p role="alert" className="text-sm text-red-400">{t('loadMoreError')}</p>
+          <button
+            type="button"
+            onClick={handleLoadMore}
+            disabled={isLoadingMore || isRefiltering || libraryError}
+            className="mt-3 min-h-11 px-4 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+          >
+            {t('tryAgain')}
+          </button>
+        </div>
+      )}
+
+      {/* TMDB Search Bar */}
+      <div className="mt-12">
+        <h2 className="text-xl font-bold text-white mb-4">{t('addToLibrary')}</h2>
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg className="w-5 h-5 text-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            aria-label={t('searchTmdbPlaceholder')}
+            value={tmdbQuery}
+            onChange={(e) => handleTmdbSearch(e.target.value)}
+            placeholder={t('searchTmdbPlaceholder')}
+            className="w-full pl-12 pr-12 py-3 bg-surface border border-border rounded-xl text-foreground text-base placeholder:text-foreground/40 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+          />
+          {tmdbQuery && (
+            <button
+              type="button"
+              onClick={() => { setTmdbQuery(''); setTmdbResults(null); setTmdbSearchError(false); setTmdbSaveError(false); }}
+              className="absolute inset-y-0 right-0 pr-4 flex items-center text-foreground/40 hover:text-foreground"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        {/* TMDB Search Results */}
+        {tmdbQuery && (
+          <div className="mt-4">
+            {tmdbSaveError && (
+              <p role="alert" className="mb-3 text-sm text-red-400">
+                {t('tmdbSaveError')}
+              </p>
+            )}
+            {tmdbSearching ? (
+              <div className="flex items-center justify-center py-8">
+                <svg className="w-6 h-6 text-primary animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              </div>
+            ) : tmdbSearchError ? (
+              <div className="bg-surface border border-border rounded-xl p-6 text-center">
+                <p role="alert" className="text-red-400 text-sm">{t('tmdbSearchError')}</p>
+              </div>
+            ) : hasTmdbResults ? (
+              <div className="bg-surface border border-border rounded-xl p-4">
+                <p className="text-xs text-foreground/50 mb-3">{t('tmdbSearchResultsHint')}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                  {tmdbResults!.movies.map((movie) => (
+                    <button
+                      key={`movie-${movie.tmdbId}`}
+                      type="button"
+                      onClick={() => saveToLibrary('movie', movie.tmdbId)}
+                      disabled={savingTmdbId === movie.tmdbId}
+                      className="group relative flex flex-col rounded-lg overflow-hidden bg-background border border-border hover:border-blue-500/50 transition-all text-left disabled:opacity-50"
+                    >
+                      <div className="relative aspect-[2/3] w-full overflow-hidden">
+                        {movie.posterPath ? (
+                          <TmdbImage
+                            src={`${TMDB_IMG}/w300${movie.posterPath}`}
+                            alt={movie.title}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-200"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">No Image</div>
+                        )}
+                        <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+                          {t('movie')}
+                        </div>
+                        {savingTmdbId === movie.tmdbId && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                            </svg>
+                          </div>
+                        )}
+                        {movie.voteAverage != null && movie.voteAverage > 0 && (
+                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
+                            ★ {movie.voteAverage.toFixed(1)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-2">
+                        <p className="text-xs font-medium text-foreground line-clamp-2 group-hover:text-blue-400 transition-colors">{movie.title}</p>
+                        {movie.releaseDate && <p className="text-[10px] text-foreground/40 mt-0.5">{new Date(movie.releaseDate).getFullYear()}</p>}
+                      </div>
+                    </button>
+                  ))}
+                  {tmdbResults!.tvSeries.map((series) => (
+                    <button
+                      key={`tv-${series.tmdbId}`}
+                      type="button"
+                      onClick={() => saveToLibrary('tv', series.tmdbId)}
+                      disabled={savingTmdbId === series.tmdbId}
+                      className="group relative flex flex-col rounded-lg overflow-hidden bg-background border border-border hover:border-purple-500/50 transition-all text-left disabled:opacity-50"
+                    >
+                      <div className="relative aspect-[2/3] w-full overflow-hidden">
+                        {series.posterPath ? (
+                          <TmdbImage
+                            src={`${TMDB_IMG}/w300${series.posterPath}`}
+                            alt={series.name}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-200"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">No Image</div>
+                        )}
+                        <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+                          {t('tv')}
+                        </div>
+                        {savingTmdbId === series.tmdbId && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                            </svg>
+                          </div>
+                        )}
+                        {series.voteAverage != null && series.voteAverage > 0 && (
+                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
+                            ★ {series.voteAverage.toFixed(1)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-2">
+                        <p className="text-xs font-medium text-foreground line-clamp-2 group-hover:text-purple-400 transition-colors">{series.name}</p>
+                        {series.firstAirDate && <p className="text-[10px] text-foreground/40 mt-0.5">{new Date(series.firstAirDate).getFullYear()}</p>}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-surface border border-border rounded-xl p-6 text-center">
+                <p className="text-foreground/50 text-sm">{t('noResults')}</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -52,6 +52,7 @@ export async function GET(request: Request) {
   const countryRaw = searchParams.getAll('country');
   const countryCodes = countryRaw.length > 0 ? countryRaw : null;
   const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 100, 1), 500);
+  const offset = Math.max(Math.floor(Number(searchParams.get('offset')) || 0), 0);
 
   // Fetch annotations
   const annotations = await prisma.userAnnotation.findMany({
@@ -60,11 +61,7 @@ export async function GET(request: Request) {
       ...(entityType ? {entityType} : {}),
       ...(status ? {watchStatus: status} : {}),
     },
-    orderBy: sortBy === 'rating'
-      ? {personalRating: 'desc'}
-      : sortBy === 'title'
-        ? {entityId: 'asc'}
-        : {updatedAt: 'desc'},
+    orderBy: sortBy === 'rating' ? {personalRating: 'desc'} : {updatedAt: 'desc'},
   });
 
   // Fetch watchlist items (treated as WANT_TO_WATCH if not already annotated)
@@ -300,17 +297,42 @@ export async function GET(request: Request) {
     });
   }
 
-  // Sort merged results the same way annotated results are ordered above,
-  // then apply limit after the merge.
+  // Sort merged results, then slice the requested page. Title sort uses the
+  // displayed (localized) title; every mode falls back to a total-order
+  // tiebreaker (entityType, then entityId) so offset pages never overlap.
+  const collator = new Intl.Collator(locale === 'th' ? 'th' : 'en', {
+    numeric: true,
+    sensitivity: 'base',
+  });
+  type FilteredItem = (typeof filtered)[number];
+  const displayedTitle = (r: FilteredItem) =>
+    r.localizedTitle?.trim()
+      ? r.localizedTitle
+      : r.entityType === 'MOVIE'
+        ? (r.movie?.title ?? '')
+        : (r.tvSeries?.name ?? '');
+  const tiebreak = (a: FilteredItem, b: FilteredItem) =>
+    a.entityType === b.entityType
+      ? a.entityId - b.entityId
+      : a.entityType < b.entityType
+        ? -1
+        : 1;
   const sorted = [...filtered].sort((a, b) => {
+    let primary = 0;
     if (sortBy === 'rating') {
-      return (b.personalRating ?? -Infinity) - (a.personalRating ?? -Infinity);
+      primary = (b.personalRating ?? -Infinity) - (a.personalRating ?? -Infinity);
+    } else if (sortBy === 'title') {
+      primary = collator.compare(displayedTitle(a), displayedTitle(b));
+    } else {
+      primary = new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     }
-    if (sortBy === 'title') {
-      return a.entityId - b.entityId;
-    }
-    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    return primary && !Number.isNaN(primary) ? primary : tiebreak(a, b);
   });
 
-  return NextResponse.json(sorted.slice(0, limit));
+  return NextResponse.json({
+    items: sorted.slice(offset, offset + limit),
+    total: filtered.length,
+    limit,
+    offset,
+  });
 }
