@@ -125,4 +125,26 @@ describe('POST /api/annotations', () => {
     expect('personalRating' in payload).toBe(true);
     expect(payload.personalRating).toBeNull();
   });
+  it('explicit watchDate null clears the date in the payload', async () => {
+    const response = await POST(
+      makeRequest({ entityType: 'MOVIE', entityId: 42, watchDate: null }),
+    );
+
+    expect(response.status).toBe(200);
+    const payload = upsertPayload();
+    expect('watchDate' in payload).toBe(true);
+    expect(payload.watchDate).toBeNull();
+  });
+
+  it('parses a valid ISO watchDate into a Date in the payload', async () => {
+    const iso = '2026-01-15T00:00:00.000Z';
+    const response = await POST(
+      makeRequest({ entityType: 'MOVIE', entityId: 42, watchDate: iso }),
+    );
+
+    expect(response.status).toBe(200);
+    const payload = upsertPayload();
+    expect(payload.watchDate).toBeInstanceOf(Date);
+    expect((payload.watchDate as Date).getTime()).toBe(Date.parse(iso));
+  });
 });

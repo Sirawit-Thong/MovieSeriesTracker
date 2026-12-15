@@ -94,4 +94,58 @@ describe('POST /api/library/save', () => {
       watchStatus: 'WANT_TO_WATCH',
     });
   });
+  it('returns 502 when fetchOnMiss rejects and does not upsert', async () => {
+    mocks.fetchOnMiss.mockRejectedValue(new Error('tmdb unavailable'));
+
+    const response = await POST(
+      makeRequest({ entityType: 'movie', tmdbId: 123, watchStatus: 'WATCHED' }),
+    );
+
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      error: 'Failed to fetch entity from TMDB',
+    });
+    expect(mocks.upsertAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('returns 502 when fetchOnMiss resolves null and does not upsert', async () => {
+    mocks.fetchOnMiss.mockResolvedValue(null);
+
+    const response = await POST(
+      makeRequest({ entityType: 'movie', tmdbId: 123, watchStatus: 'WATCHED' }),
+    );
+
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      error: 'Failed to fetch entity from TMDB',
+    });
+    expect(mocks.upsertAnnotation).not.toHaveBeenCalled();
+  });
+
+  it('returns 500 when upsertAnnotation rejects', async () => {
+    mocks.upsertAnnotation.mockRejectedValue(new Error('db unavailable'));
+
+    const response = await POST(
+      makeRequest({ entityType: 'movie', tmdbId: 123, watchStatus: 'WATCHED' }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({
+      error: 'Failed to save to library',
+    });
+    expect(mocks.fetchOnMiss).toHaveBeenCalledWith('movie', 123);
+  });
+
+  it('returns 401 when auth resolves null and calls neither boundary', async () => {
+    mocks.auth.mockResolvedValue(null);
+
+    const response = await POST(
+      makeRequest({ entityType: 'movie', tmdbId: 123, watchStatus: 'WATCHED' }),
+    );
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({ error: 'Unauthorized' });
+    expect(mocks.fetchOnMiss).not.toHaveBeenCalled();
+    expect(mocks.upsertAnnotation).not.toHaveBeenCalled();
+  });
 });

@@ -87,9 +87,25 @@ function makeTvSeries(
   };
 }
 
+function makeWatchlistItem(
+  entityType: 'MOVIE' | 'TV',
+  entityId: number,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    id: entityId,
+    entityType,
+    entityId,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    watchlist: { name: 'My List' },
+    ...overrides,
+  };
+}
+
 type AnnotationFixture = ReturnType<typeof makeAnnotation>;
 type MovieFixture = ReturnType<typeof makeMovie>;
 type TvFixture = ReturnType<typeof makeTvSeries>;
+type WatchlistFixture = ReturnType<typeof makeWatchlistItem>;
 
 // userAnnotation.findMany is called twice per request: first for the
 // annotations themselves, then with a `select` for all annotation keys.
@@ -98,16 +114,29 @@ function setupLibraryFixtures(
   movies: MovieFixture[],
   tvSeries: TvFixture[],
   translations: unknown[] = [],
+  options: {
+    watchlistItems?: WatchlistFixture[];
+    selectAnnotations?: AnnotationFixture[];
+    annotationsByStatus?: Record<string, AnnotationFixture[]>;
+  } = {},
 ) {
-  mocks.prisma.userAnnotation.findMany.mockImplementation(async (args?: { select?: unknown }) => {
-    if (args?.select) {
-      return annotations.map((a) => ({
-        entityType: a.entityType,
-        entityId: a.entityId,
-      }));
-    }
-    return annotations;
-  });
+  mocks.prisma.userAnnotation.findMany.mockImplementation(
+    async (args?: { select?: unknown; where?: { watchStatus?: string } }) => {
+      if (args?.select) {
+        const source = options.selectAnnotations ?? annotations;
+        return source.map((a) => ({
+          entityType: a.entityType,
+          entityId: a.entityId,
+        }));
+      }
+      const status = args?.where?.watchStatus;
+      if (status && options.annotationsByStatus && status in options.annotationsByStatus) {
+        return options.annotationsByStatus[status];
+      }
+      return annotations;
+    },
+  );
+  mocks.prisma.watchlistItem.findMany.mockResolvedValue(options.watchlistItems ?? []);
   mocks.prisma.movie.findMany.mockResolvedValue(movies);
   mocks.prisma.tvSeries.findMany.mockResolvedValue(tvSeries);
   mocks.prisma.translation.findMany.mockResolvedValue(translations);
@@ -481,5 +510,128 @@ describe('GET /api/library', () => {
       error: 'Internal server error',
     });
     expect(mocks.prisma.userAnnotation.findMany).not.toHaveBeenCalled();
+  });
+  it('gates synthetic watchlist items by status: excluded under WATCHED, included under WANT_TO_WATCH and bare', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1)],
+      [makeMovie(1, 'Annotated'), makeMovie(9, 'Watchlist Only')],
+      [],
+      [],
+      {
+        watchlistItems: [makeWatchlistItem('MOVIE', 9)],
+        annotationsByStatus: {
+          WATCHED: [makeAnnotation('MOVIE', 1)],
+          WANT_TO_WATCH: [],
+        },
+      },
+    );
+
+    const watched = await GET(makeRequest('?status=WATCHED'));
+    expect(watched.status).toBe(200);
+    const watchedBody = await watched.json();
+    expect(watchedBody.total).toBe(1);
+    expect(
+      watchedBody.items.map(
+        (i: { entityType: string; entityId: number; source: string }) =>
+          `${i.entityType}:${i.entityId}:${i.source}`,
+      ),
+    ).toEqual(['MOVIE:1:annotation']);
+
+    const want = await GET(makeRequest('?status=WANT_TO_WATCH'));
+    expect(want.status).toBe(200);
+    const wantBody = await want.json();
+    expect(wantBody.total).toBe(1);
+    expect(
+      wantBody.items.map(
+        (i: { entityType: string; entityId: number; source: string }) =>
+          `${i.entityType}:${i.entityId}:${i.source}`,
+      ),
+    ).toEqual(['MOVIE:9:watchlist']);
+
+    const bare = await GET(makeRequest());
+    expect(bare.status).toBe(200);
+    const bareBody = await bare.json();
+    expect(bareBody.total).toBe(2);
+    expect(
+      bareBody.items
+        .map(
+          (i: { entityType: string; entityId: number; source: string }) =>
+            `${i.entityType}:${i.entityId}:${i.source}`,
+        )
+        .sort(),
+    ).toEqual(['MOVIE:1:annotation', 'MOVIE:9:watchlist']);
+  });
+
+  it('dedupes watchlist items against annotations under ANY status, not only the filtered status', async () => {
+    setupLibraryFixtures([], [makeMovie(9, 'Nine')], [], [], {
+      selectAnnotations: [makeAnnotation('MOVIE', 9, { watchStatus: 'WATCHED' })],
+      watchlistItems: [makeWatchlistItem('MOVIE', 9)],
+    });
+
+    const response = await GET(makeRequest('?status=WANT_TO_WATCH'));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.total).toBe(0);
+    expect(body.items).toEqual([]);
+  });
+
+  it('keeps only the first synthetic item when an entity is in multiple watchlists', async () => {
+    setupLibraryFixtures([], [makeMovie(9, 'Nine')], [], [], {
+      watchlistItems: [
+        makeWatchlistItem('MOVIE', 9, { id: 91, watchlist: { name: 'First List' } }),
+        makeWatchlistItem('MOVIE', 9, { id: 92, watchlist: { name: 'Second List' } }),
+      ],
+    });
+
+    const response = await GET(makeRequest());
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.total).toBe(1);
+    expect(body.items).toHaveLength(1);
+    expect(body.items[0].source).toBe('watchlist');
+    expect(body.items[0].watchlistName).toBe('First List');
+    expect(body.items[0].id).toBe(-91);
+    expect(body.items[0].entityId).toBe(9);
+  });
+
+  it('applies the country filter before totalling, including synthetic watchlist items', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('MOVIE', 2)],
+      [
+        makeMovie(1, 'Thai Annotated', [{ iso31661: 'TH' }]),
+        makeMovie(2, 'JP Annotated', [{ iso31661: 'JP' }]),
+        makeMovie(9, 'Thai Watchlist', [{ iso31661: 'TH' }]),
+        makeMovie(8, 'JP Watchlist', [{ iso31661: 'JP' }]),
+      ],
+      [],
+      [],
+      {
+        watchlistItems: [makeWatchlistItem('MOVIE', 9), makeWatchlistItem('MOVIE', 8)],
+      },
+    );
+
+    const response = await GET(makeRequest('?country=TH'));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.total).toBe(2);
+    expect(
+      body.items
+        .map((i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`)
+        .sort(),
+    ).toEqual(['MOVIE:1', 'MOVIE:9']);
+  });
+
+  it('returns 401 when auth resolves null and never queries annotations', async () => {
+    mocks.auth.mockResolvedValue(null);
+
+    const response = await GET(makeRequest());
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({ error: 'Unauthorized' });
+    expect(mocks.prisma.userAnnotation.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.watchlistItem.findMany).not.toHaveBeenCalled();
   });
 });

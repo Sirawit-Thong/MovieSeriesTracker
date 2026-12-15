@@ -242,4 +242,34 @@ describe('acquireSyncLock single-global lock', () => {
     });
     expect(mocks.update).not.toHaveBeenCalled();
   });
+  it('returns null without failing an expired row when a fresh sync is also running', async () => {
+    const now = Date.now();
+    // Stale scan (findMany #1) returns []: both rows have recent heartbeats,
+    // so markStaleSyncsStopped (heartbeat cutoff) finalizes neither - not
+    // even the row whose startedAt is beyond the 30-minute lock expiry.
+    stubRunning([], [
+      {
+        id: 10,
+        entity: 'tv',
+        startedAt: new Date(now - 60_000),
+        lastHeartbeatAt: new Date(now),
+      },
+      {
+        id: 11,
+        entity: 'person',
+        startedAt: new Date(now - 31 * 60_000),
+        lastHeartbeatAt: new Date(now),
+      },
+    ]);
+
+    const result = await acquireSyncLock('movie');
+
+    expect(result).toBeNull();
+    expect(mocks.create).not.toHaveBeenCalled();
+    // The expired row must not be marked failed while a fresh row blocks.
+    expect(mocks.update).not.toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 11 } }),
+    );
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
 });
