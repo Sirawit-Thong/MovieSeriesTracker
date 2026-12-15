@@ -150,8 +150,7 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres AUTH_SECRET=
   (`package.json`); the explicit `npx prisma generate` matches CI.
 - Build uses only the dummy env above from `ci.yml`. No real `.env`,
   database, or TMDB key is needed for the gate.
-- Baseline at time of writing: `npm test` is 46 tests in 7 files
-  (5 under `src/lib/`, plus route-handler tests under `src/app/api/`).
+- Baseline at time of writing: `npm test` is 114 tests in 14 files.
   Report the actual count from your run; it grows.
 
 Repo traps:
@@ -208,6 +207,11 @@ accept the risk in the report. Unlisted surfaces are unverified.
 - A test that needs a live DB, real `.env`, or TMDB key.
 - Gating on repo-wide `format:check`, or treating the pre-existing
   `middleware`/`proxy` build warning as a failure.
+- Comments that only narrate what the next line does, or restate a
+  test name/assertion. A comment earns its place by stating why: a
+  non-obvious constraint, a boundary-mock choice, a mutation/red-proof
+  note, or a spec reference a future reader needs to avoid
+  reintroducing the bug. Delete paraphrases; keep the why.
 - Claims with no owner: every result names a file path, command, or
   output, or it did not happen.
 
