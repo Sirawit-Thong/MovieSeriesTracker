@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import MediaCard from './MediaCard';
+import {useTranslations} from 'next-intl';
 
 type MediaSectionProps = {
   title: string;
@@ -33,6 +34,7 @@ function HorizontalScroll({
   localizedTitles: Record<string, string>;
   priority?: boolean;
 }) {
+  const t = useTranslations('Common');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -86,7 +88,7 @@ function HorizontalScroll({
             bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
-          aria-label="Scroll left"
+          aria-label={t('scrollLeft')}
         >
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -108,7 +110,7 @@ function HorizontalScroll({
             bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
-          aria-label="Scroll right"
+          aria-label={t('scrollRight')}
         >
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

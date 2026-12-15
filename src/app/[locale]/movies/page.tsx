@@ -20,6 +20,8 @@ export default async function MoviesPage({
   setRequestLocale(locale);
 
   const tNav = await getTranslations({locale, namespace: 'Navigation'});
+  const tCommon = await getTranslations({locale, namespace: 'Common'});
+  const tMovies = await getTranslations({locale, namespace: 'Movies'});
 
   const pageSize = 24;
   const currentPage = Math.min(Math.max(1, Number(page) || 1), 500);
@@ -65,7 +67,7 @@ export default async function MoviesPage({
         {total} {tNav('movies').toLowerCase()}
         {(activeGenre || countryCodes?.length) && (
           <a href={basePath} className="ml-3 text-primary hover:underline text-sm">
-            ✕ Clear filters
+            ✕ {tCommon('clearFilters')}
           </a>
         )}
       </p>
@@ -102,10 +104,10 @@ export default async function MoviesPage({
 
       {items.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-xl text-foreground/70">No movies found.</p>
+          <p className="text-xl text-foreground/70">{tMovies('noResults')}</p>
           {(genreId || countryCodes?.length) && (
             <a href={basePath} className="text-primary hover:underline text-sm mt-2 inline-block">
-              Clear filters
+              {tCommon('clearFilters')}
             </a>
           )}
         </div>
@@ -135,18 +137,18 @@ export default async function MoviesPage({
                   href={buildPageUrl(currentPage - 1)}
                   className="px-4 py-2 bg-surface border border-border rounded-lg text-sm text-foreground/70 hover:text-white hover:bg-surface-hover transition-colors"
                 >
-                  Previous
+                  {tCommon('previous')}
                 </a>
               )}
               <span className="px-4 py-2 text-sm text-foreground/50">
-                Page {currentPage} of {totalPages}
+                {tCommon('pageOf', {current: currentPage, total: totalPages})}
               </span>
               {currentPage < totalPages && (
                 <a
                   href={buildPageUrl(currentPage + 1)}
                   className="px-4 py-2 bg-surface border border-border rounded-lg text-sm text-foreground/70 hover:text-white hover:bg-surface-hover transition-colors"
                 >
-                  Next
+                  {tCommon('next')}
                 </a>
               )}
             </div>

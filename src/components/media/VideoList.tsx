@@ -2,6 +2,7 @@
 
 import {useRef, useState, useEffect, useCallback} from 'react';
 import TmdbImage from '@/components/ui/TmdbImage';
+import {useTranslations} from 'next-intl';
 
 type VideoEntry = {
   id: number;
@@ -23,6 +24,7 @@ type VideoListProps = {
  * Clicking opens the video on YouTube in a new tab.
  */
 export default function VideoList({videos}: VideoListProps) {
+  const t = useTranslations('Common');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -70,7 +72,7 @@ export default function VideoList({videos}: VideoListProps) {
             bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
-          aria-label="Scroll left"
+          aria-label={t('scrollLeft')}
         >
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -87,7 +89,7 @@ export default function VideoList({videos}: VideoListProps) {
             bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
-          aria-label="Scroll right"
+          aria-label={t('scrollRight')}
         >
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

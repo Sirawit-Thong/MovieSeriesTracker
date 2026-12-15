@@ -4,8 +4,10 @@ import {useState, type FormEvent} from 'react';
 import {signIn} from 'next-auth/react';
 import {useRouter} from '@/i18n/navigation';
 import {Link} from '@/i18n/navigation';
+import {useTranslations} from 'next-intl';
 
 export default function LoginPage() {
+  const t = useTranslations('Login');
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,11 +19,11 @@ export default function LoginPage() {
     setError('');
 
     if (!email.trim()) {
-      setError('Email is required');
+      setError(t('emailRequired'));
       return;
     }
     if (!password) {
-      setError('Password is required');
+      setError(t('passwordRequired'));
       return;
     }
 
@@ -34,13 +36,13 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError('Invalid email or password');
+        setError(t('invalidCredentials'));
       } else {
         router.push('/');
         router.refresh();
       }
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError(t('somethingWrong'));
     } finally {
       setIsLoading(false);
     }
@@ -51,10 +53,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white">
-            Sign in to <span className="text-primary">MST</span>
+            {t.rich('title', {app: (chunks) => <span className="text-primary">{chunks}</span>})}
           </h1>
           <p className="mt-2 text-foreground/60">
-            Track your favorite movies and TV series
+            {t('subtitle')}
           </p>
         </div>
 
@@ -71,14 +73,14 @@ export default function LoginPage() {
                 htmlFor="email"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Email
+                {t('email')}
               </label>
               <input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={t('emailPlaceholder')}
                 autoComplete="email"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -91,14 +93,14 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Password
+                {t('password')}
               </label>
               <input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={t('passwordPlaceholder')}
                 autoComplete="current-password"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -134,18 +136,18 @@ export default function LoginPage() {
                   />
                 </svg>
               )}
-              {isLoading ? 'Signing in...' : 'Sign in'}
+              {isLoading ? t('signingIn') : t('signIn')}
             </button>
           </form>
         </div>
 
         <p className="mt-6 text-center text-sm text-foreground/60">
-          Don&apos;t have an account?{' '}
+          {t('noAccount')}{' '}
           <Link
             href="/register"
             className="text-primary hover:text-primary-hover font-medium transition-colors"
           >
-            Create one
+            {t('createOne')}
           </Link>
         </p>
       </div>

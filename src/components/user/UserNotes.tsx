@@ -162,7 +162,7 @@ export default function UserNotes({
           </span>
           {isNearLimit && (
             <span className={`text-xs ${characterCount >= MAX_CHARACTERS ? 'text-red-400' : 'text-yellow-400'}`}>
-              {MAX_CHARACTERS - characterCount} remaining
+              {t('annotation.remaining', {count: MAX_CHARACTERS - characterCount})}
             </span>
           )}
         </div>

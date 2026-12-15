@@ -4,6 +4,7 @@ import {useState, useEffect, type FormEvent} from 'react';
 import {useSession, signOut} from 'next-auth/react';
 import Image from 'next/image';
 import {useRouter} from '@/i18n/navigation';
+import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 
 type UserProfile = {
@@ -16,6 +17,7 @@ type UserProfile = {
 };
 
 export default function ProfilePage() {
+  const t = useTranslations('Profile');
   const {status} = useSession();
   const router = useRouter();
 
@@ -69,7 +71,7 @@ export default function ProfilePage() {
     setNameMessage(null);
 
     if (!editName.trim() || editName.trim().length < 2) {
-      setNameMessage({type: 'error', text: 'Name must be at least 2 characters'});
+      setNameMessage({type: 'error', text: t('nameTooShort')});
       return;
     }
 
@@ -83,15 +85,15 @@ export default function ProfilePage() {
 
       if (!res.ok) {
         const data = await res.json();
-        setNameMessage({type: 'error', text: data.error || 'Failed to update name'});
+        setNameMessage({type: 'error', text: data.error || t('updateNameFailed')});
         return;
       }
 
       const updated = await res.json();
       setProfile((prev) => (prev ? {...prev, name: updated.name} : prev));
-      setNameMessage({type: 'success', text: 'Name updated'});
+      setNameMessage({type: 'success', text: t('nameUpdated')});
     } catch {
-      setNameMessage({type: 'error', text: 'Something went wrong'});
+      setNameMessage({type: 'error', text: t('somethingWrong')});
     } finally {
       setIsSavingName(false);
     }
@@ -102,15 +104,15 @@ export default function ProfilePage() {
     setPasswordMessage(null);
 
     if (!currentPassword) {
-      setPasswordMessage({type: 'error', text: 'Current password is required'});
+      setPasswordMessage({type: 'error', text: t('currentPasswordRequired')});
       return;
     }
     if (!newPassword || newPassword.length < 8) {
-      setPasswordMessage({type: 'error', text: 'New password must be at least 8 characters'});
+      setPasswordMessage({type: 'error', text: t('newPasswordTooShort')});
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordMessage({type: 'error', text: 'Passwords do not match'});
+      setPasswordMessage({type: 'error', text: t('passwordsDoNotMatch')});
       return;
     }
 
@@ -124,16 +126,16 @@ export default function ProfilePage() {
 
       if (!res.ok) {
         const data = await res.json();
-        setPasswordMessage({type: 'error', text: data.error || 'Failed to change password'});
+        setPasswordMessage({type: 'error', text: data.error || t('changePasswordFailed')});
         return;
       }
 
-      setPasswordMessage({type: 'success', text: 'Password changed'});
+      setPasswordMessage({type: 'success', text: t('passwordChanged')});
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch {
-      setPasswordMessage({type: 'error', text: 'Something went wrong'});
+      setPasswordMessage({type: 'error', text: t('somethingWrong')});
     } finally {
       setIsSavingPassword(false);
     }
@@ -161,12 +163,12 @@ export default function ProfilePage() {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
         <div className="text-center">
-          <p className="text-foreground/60 mb-4">Failed to load profile</p>
+          <p className="text-foreground/60 mb-4">{t('loadFailed')}</p>
           <Link
             href="/"
             className="text-primary hover:text-primary-hover font-medium transition-colors"
           >
-            Go home
+            {t('goHome')}
           </Link>
         </div>
       </div>
@@ -178,8 +180,8 @@ export default function ProfilePage() {
       <div className="max-w-2xl mx-auto space-y-8">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold text-white">Profile</h1>
-          <p className="mt-1 text-foreground/60">Manage your account settings</p>
+          <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
+          <p className="mt-1 text-foreground/60">{t('subtitle')}</p>
         </div>
 
         {/* User Info Card */}
@@ -188,7 +190,7 @@ export default function ProfilePage() {
             {profile.image ? (
               <Image
                 src={profile.image}
-                alt={profile.name ?? 'User'}
+                alt={profile.name ?? t('user')}
                 width={64}
                 height={64}
                 unoptimized
@@ -203,10 +205,10 @@ export default function ProfilePage() {
               </div>
             )}
             <div>
-              <h2 className="text-lg font-semibold text-white">{profile.name ?? 'Unnamed'}</h2>
+              <h2 className="text-lg font-semibold text-white">{profile.name ?? t('unnamed')}</h2>
               <p className="text-sm text-foreground/60">{profile.email}</p>
               <p className="text-xs text-foreground/40 mt-0.5">
-                Member since {new Date(profile.createdAt).toLocaleDateString()}
+                {t('memberSince', {date: new Date(profile.createdAt).toLocaleDateString()})}
               </p>
             </div>
           </div>
@@ -214,7 +216,7 @@ export default function ProfilePage() {
 
         {/* Edit Name */}
         <div className="bg-surface border border-border rounded-xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Edit Name</h3>
+          <h3 className="text-lg font-semibold text-white mb-4">{t('editName')}</h3>
           <form onSubmit={handleUpdateName} className="space-y-4">
             {nameMessage && (
               <div
@@ -233,14 +235,14 @@ export default function ProfilePage() {
                 htmlFor="profile-name"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Display name
+                {t('displayName')}
               </label>
               <input
                 id="profile-name"
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t('namePlaceholder')}
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
                   focus:outline-none focus:border-primary/50 transition-colors"
@@ -275,14 +277,14 @@ export default function ProfilePage() {
                   />
                 </svg>
               )}
-              {isSavingName ? 'Saving...' : 'Save name'}
+              {isSavingName ? t('saving') : t('saveName')}
             </button>
           </form>
         </div>
 
         {/* Change Password */}
         <div className="bg-surface border border-border rounded-xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Change Password</h3>
+          <h3 className="text-lg font-semibold text-white mb-4">{t('changePassword')}</h3>
           <form onSubmit={handleChangePassword} className="space-y-4">
             {passwordMessage && (
               <div
@@ -301,14 +303,14 @@ export default function ProfilePage() {
                 htmlFor="current-password"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Current password
+                {t('currentPassword')}
               </label>
               <input
                 id="current-password"
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
+                placeholder={t('currentPasswordPlaceholder')}
                 autoComplete="current-password"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -321,14 +323,14 @@ export default function ProfilePage() {
                 htmlFor="new-password"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                New password
+                {t('newPassword')}
               </label>
               <input
                 id="new-password"
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 8 characters"
+                placeholder={t('newPasswordPlaceholder')}
                 autoComplete="new-password"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -341,14 +343,14 @@ export default function ProfilePage() {
                 htmlFor="confirm-password"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Confirm new password
+                {t('confirmPassword')}
               </label>
               <input
                 id="confirm-password"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat new password"
+                placeholder={t('confirmPasswordPlaceholder')}
                 autoComplete="new-password"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -384,7 +386,7 @@ export default function ProfilePage() {
                   />
                 </svg>
               )}
-              {isSavingPassword ? 'Changing...' : 'Change password'}
+              {isSavingPassword ? t('changing') : t('changePasswordSubmit')}
             </button>
           </form>
         </div>
@@ -400,7 +402,7 @@ export default function ProfilePage() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
-            Sign out
+            {t('signOut')}
           </button>
         </div>
       </div>

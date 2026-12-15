@@ -90,7 +90,7 @@ export default function SearchResults({
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
           />
         </svg>
-        <p className="text-foreground/50 text-sm">Searching...</p>
+        <p className="text-foreground/50 text-sm">{t('searching')}</p>
       </div>
     );
   }
@@ -124,7 +124,7 @@ export default function SearchResults({
         </svg>
         <p className="text-foreground/50 text-lg">{t('noResults')}</p>
         <p className="text-foreground/30 text-sm mt-1">
-          Try different keywords
+          {t('tryDifferentKeywords')}
         </p>
       </div>
     );
@@ -139,8 +139,7 @@ export default function SearchResults({
     <div className="space-y-10">
       {/* Result count */}
       <p className="text-sm text-foreground/50">
-        {totalResults} result{totalResults !== 1 ? 's' : ''} for &ldquo;
-        {query}&rdquo;
+        {t('resultsFor', {count: totalResults, query})}
       </p>
 
       {/* Movies */}
@@ -216,6 +215,8 @@ type MovieResultCardProps = {movie: MovieResult};
 
 /** Movie search result card linking to the movie detail page. */
 function MovieResultCard({movie}: MovieResultCardProps) {
+  const t = useTranslations('Search');
+  const tCommon = useTranslations('Common');
   const rating = movie.voteAverage !== null
     ? movie.voteAverage.toFixed(1)
     : null;
@@ -248,13 +249,13 @@ function MovieResultCard({movie}: MovieResultCardProps) {
           />
         ) : (
           <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">
-            No Image
+            {tCommon('noImage')}
           </div>
         )}
 
         {/* Type badge */}
         <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
-          Movie
+          {t('movie')}
         </div>
 
         {/* TMDB badge */}
@@ -295,6 +296,7 @@ type TvSeriesResultCardProps = {series: TvSeriesResult};
 
 /** TV series search result card linking to the series detail page. */
 function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
+  const tCommon = useTranslations('Common');
   const rating = series.voteAverage !== null
     ? series.voteAverage.toFixed(1)
     : null;
@@ -326,7 +328,7 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
           />
         ) : (
           <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">
-            No Image
+            {tCommon('noImage')}
           </div>
         )}
 
@@ -373,6 +375,7 @@ type PersonResultCardProps = {person: PersonResult};
 
 /** Person search result card linking to the person detail page. */
 function PersonResultCard({person}: PersonResultCardProps) {
+  const t = useTranslations('Search');
   const profileSrc = person.profilePath
     ? `${TMDB_IMAGE_BASE}/w500${person.profilePath}`
     : null;
@@ -404,7 +407,7 @@ function PersonResultCard({person}: PersonResultCardProps) {
 
         {/* Type badge */}
         <div className="absolute top-2 left-2 bg-green-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
-          Person
+          {t('person')}
         </div>
 
         {/* TMDB badge */}

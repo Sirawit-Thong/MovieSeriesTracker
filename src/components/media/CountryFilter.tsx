@@ -1,7 +1,7 @@
 'use client';
 
 import {useState, useRef, useEffect, useMemo} from 'react';
-import {useLocale} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import {getDisplayName, searchCountries} from '@/lib/i18n/country-names';
 
 type Country = {
@@ -25,11 +25,13 @@ export default function CountryFilter({
   countries,
   value,
   onChange,
-  label = 'Country',
+  label,
   variant = 'dropdown',
   showCounts = true,
 }: CountryFilterProps) {
   const locale = useLocale();
+  const t = useTranslations('CountryFilter');
+  const displayLabel = label ?? t('label');
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const panelRef = useRef<HTMLDivElement>(null);
@@ -80,7 +82,7 @@ export default function CountryFilter({
       type="text"
       value={search}
       onChange={(e) => setSearch(e.target.value)}
-      placeholder={locale === 'th' ? 'ค้นหาประเทศ...' : 'Search countries...'}
+      placeholder={t('searchPlaceholder')}
       className={`w-full px-3 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50 ${
         tallTargets ? 'min-h-11' : 'py-1.5'
       }`}
@@ -91,7 +93,7 @@ export default function CountryFilter({
     <div className="max-h-64 overflow-y-auto">
       {filtered.length === 0 ? (
         <div className="px-3 py-4 text-sm text-foreground/40 text-center">
-          {locale === 'th' ? 'ไม่พบประเทศ' : 'No countries found'}
+          {t('noCountries')}
         </div>
       ) : (
         filtered.map((c) => {
@@ -155,7 +157,7 @@ export default function CountryFilter({
           tallTargets ? 'min-h-11' : ''
         }`}
       >
-        {locale === 'th' ? `ล้างทั้งหมด (${selectedCount})` : `Clear all (${selectedCount})`}
+        {t('clearAll', {count: selectedCount})}
       </button>
     </div>
   );
@@ -191,7 +193,7 @@ export default function CountryFilter({
             d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        {label}
+        {displayLabel}
         {selectedCount > 0 && (
           <span className="bg-primary text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
             {selectedCount}

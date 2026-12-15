@@ -34,6 +34,10 @@ export default async function WatchlistsPage({
         save: t('save'),
         addToWatchlist: t('addToWatchlist'),
         removeFromWatchlist: t('removeFromWatchlist'),
+        signInRequired: t('signInRequired'),
+        namePlaceholder: t('namePlaceholder'),
+        descriptionPlaceholder: t('descriptionPlaceholder'),
+        view: t('view'),
       }}
     />
   );

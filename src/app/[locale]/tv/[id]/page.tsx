@@ -1,7 +1,7 @@
 import {notFound} from 'next/navigation';
 import type {Metadata} from 'next';
 import {cache} from 'react';
-import {setRequestLocale} from 'next-intl/server';
+import {setRequestLocale, getTranslations} from 'next-intl/server';
 import {prisma} from '@/lib/db';
 import TvDetail from '@/components/tv/TvDetail';
 import AnnotationProvider from '@/components/user/AnnotationProvider';
@@ -182,7 +182,8 @@ export async function generateMetadata({
   const series = await getTvSeriesById(seriesId, locale);
 
   if (!series) {
-    return {title: 'TV Series Not Found'};
+    const tCommon = await getTranslations({locale, namespace: 'Common'});
+    return {title: tCommon('tvSeriesNotFound')};
   }
 
   const name = series.localized?.name ?? series.name;

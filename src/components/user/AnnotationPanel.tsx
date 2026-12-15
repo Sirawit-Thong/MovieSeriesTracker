@@ -2,6 +2,7 @@
 
 import {useState, useEffect, useCallback} from 'react';
 import {useSession} from 'next-auth/react';
+import {useTranslations} from 'next-intl';
 import PersonalRating from './PersonalRating';
 import UserNotes from './UserNotes';
 import {useAnnotationContext, type AnnotationData} from './AnnotationProvider';
@@ -13,6 +14,7 @@ type AnnotationPanelProps = {
 
 export default function AnnotationPanel({entityType, entityId}: AnnotationPanelProps) {
   const ctx = useAnnotationContext();
+  const t = useTranslations('annotation');
   const hasCtx = ctx !== null;
   const ctxPatchAnnotation = ctx?.patchAnnotation;
   const ctxSetAnnotationData = ctx?.setAnnotationData;
@@ -41,7 +43,7 @@ export default function AnnotationPanel({entityType, entityId}: AnnotationPanelP
         }
       } catch {
         if (!cancelled) {
-          setLocalError('Failed to load annotations');
+          setLocalError(t('loadFailed'));
           setLocalLoaded(true);
         }
       }
@@ -49,7 +51,7 @@ export default function AnnotationPanel({entityType, entityId}: AnnotationPanelP
 
     fetchAnnotation();
     return () => { cancelled = true; };
-  }, [hasCtx, status, entityType, entityId]);
+  }, [hasCtx, status, entityType, entityId, t]);
 
   const handleRatingChange = useCallback((rating: number | null) => {
     setLocalAnnotation((prev) =>

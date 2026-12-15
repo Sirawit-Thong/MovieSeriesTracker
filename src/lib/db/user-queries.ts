@@ -58,6 +58,10 @@ export async function upsertAnnotation(
     watchDate?: Date | null;
   }
 ) {
+  const createData = {
+    ...data,
+    ...(data.watchStatus === undefined ? {watchStatus: 'WANT_TO_WATCH' as const} : {}),
+  };
   return prisma.userAnnotation.upsert({
     where: {
       userId_entityType_entityId: {userId, entityType, entityId},
@@ -66,7 +70,7 @@ export async function upsertAnnotation(
       userId,
       entityType,
       entityId,
-      ...data,
+      ...createData,
     },
     update: {
       ...data,

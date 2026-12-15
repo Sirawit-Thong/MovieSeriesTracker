@@ -1,7 +1,7 @@
 import {cache} from 'react';
 import {notFound} from 'next/navigation';
 import type {Metadata} from 'next';
-import {setRequestLocale} from 'next-intl/server';
+import {setRequestLocale, getTranslations} from 'next-intl/server';
 import {prisma} from '@/lib/db';
 import PersonDetail from '@/components/person/PersonDetail';
 import {getLocalizedField} from '@/lib/ingestion/translation-sync';
@@ -208,7 +208,8 @@ export async function generateMetadata({
   const person = await getPersonById(personId, locale);
 
   if (!person) {
-    return {title: 'Person Not Found'};
+    const tCommon = await getTranslations({locale, namespace: 'Common'});
+    return {title: tCommon('personNotFound')};
   }
 
   const name = person.localized?.name ?? person.name;

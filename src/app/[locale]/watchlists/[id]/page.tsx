@@ -15,11 +15,13 @@ export default async function WatchlistDetailPage({
   const {locale, id} = await params;
   setRequestLocale(locale);
 
+  const t = await getTranslations({locale, namespace: 'Watchlist'});
+
   const session = await auth();
   if (!session?.user?.id) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <p className="text-foreground/50">Please sign in.</p>
+        <p className="text-foreground/50">{t('signIn')}</p>
       </div>
     );
   }
@@ -89,8 +91,6 @@ export default async function WatchlistDetailPage({
       voteAverage: null,
     };
   }
-
-  const t = await getTranslations({locale, namespace: 'Watchlist'});
 
   return (
     <WatchlistDetailContent

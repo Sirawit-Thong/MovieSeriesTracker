@@ -20,6 +20,8 @@ export default async function PeoplePage({
   setRequestLocale(locale);
 
   const tNav = await getTranslations({locale, namespace: 'Navigation'});
+  const tCommon = await getTranslations({locale, namespace: 'Common'});
+  const tPeople = await getTranslations({locale, namespace: 'People'});
 
   const pageSize = 24;
   const currentPage = Math.max(1, Number(page) || 1);
@@ -37,8 +39,8 @@ export default async function PeoplePage({
 
       {items.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-xl text-foreground/70">No people in database yet.</p>
-          <p className="text-sm text-foreground/40 mt-2">Run a sync from the admin panel to populate data.</p>
+          <p className="text-xl text-foreground/70">{tPeople('noResults')}</p>
+          <p className="text-sm text-foreground/40 mt-2">{tPeople('noResultsDescription')}</p>
         </div>
       ) : (
         <>
@@ -61,7 +63,7 @@ export default async function PeoplePage({
                     />
                   ) : (
                     <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">
-                      No Image
+                      {tCommon('noImage')}
                     </div>
                   )}
                 </div>
@@ -86,18 +88,18 @@ export default async function PeoplePage({
                   href={`/${locale}/people?page=${currentPage - 1}`}
                   className="px-4 py-2 bg-surface border border-border rounded-lg text-sm text-foreground/70 hover:text-white hover:bg-surface-hover transition-colors"
                 >
-                  Previous
+                  {tCommon('previous')}
                 </a>
               )}
               <span className="px-4 py-2 text-sm text-foreground/50">
-                Page {currentPage} of {totalPages}
+                {tCommon('pageOf', {current: currentPage, total: totalPages})}
               </span>
               {currentPage < totalPages && (
                 <a
                   href={`/${locale}/people?page=${currentPage + 1}`}
                   className="px-4 py-2 bg-surface border border-border rounded-lg text-sm text-foreground/70 hover:text-white hover:bg-surface-hover transition-colors"
                 >
-                  Next
+                  {tCommon('next')}
                 </a>
               )}
             </div>

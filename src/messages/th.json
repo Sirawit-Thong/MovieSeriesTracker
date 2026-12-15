@@ -6,7 +6,11 @@
     "people": "บุคคล",
     "search": "ค้นหา",
     "library": "คลังของฉัน",
-    "profile": "โปรไฟล์"
+    "profile": "โปรไฟล์",
+    "admin": "แอดมิน",
+    "signIn": "เข้าสู่ระบบ",
+    "signUp": "สมัครสมาชิก",
+    "signOut": "ออกจากระบบ"
   },
   "Common": {
     "loading": "กำลังโหลด...",
@@ -15,7 +19,22 @@
     "back": "กลับ",
     "next": "ถัดไป",
     "previous": "ก่อนหน้า",
-    "syncData": "ซิงค์"
+    "syncData": "ซิงค์",
+    "noImage": "ไม่มีรูปภาพ",
+    "unknown": "ไม่ทราบ",
+    "clearFilters": "ล้างตัวกรอง",
+    "pageOf": "หน้า {current} จาก {total}",
+    "scrollLeft": "เลื่อนซ้าย",
+    "scrollRight": "เลื่อนขวา",
+    "close": "ปิด",
+    "clearSearch": "ล้างการค้นหา",
+    "tryAgain": "ลองอีกครั้ง",
+    "unexpectedError": "เกิดข้อผิดพลาดไม่คาดคิด กรุณาลองอีกครั้ง",
+    "pageNotFound": "ไม่พบหน้าที่คุณกำลังมองหา",
+    "goHome": "กลับหน้าแรก",
+    "movieNotFound": "ไม่พบภาพยนตร์",
+    "tvSeriesNotFound": "ไม่พบซีรีส์",
+    "personNotFound": "ไม่พบบุคคล"
   },
   "Footer": {
     "copyright": "สงวนลิขสิทธิ์",
@@ -131,7 +150,12 @@
     "noResults": "ไม่พบผลลัพธ์",
     "movies": "ภาพยนตร์",
     "tvSeries": "ซีรีส์",
-    "people": "บุคคล"
+    "people": "บุคคล",
+    "searching": "กำลังค้นหา...",
+    "tryDifferentKeywords": "ลองใช้คำค้นอื่น",
+    "resultsFor": "ผลลัพธ์ {count} รายการสำหรับ “{query}”",
+    "movie": "ภาพยนตร์",
+    "person": "บุคคล"
   },
   "annotation": {
     "watchStatus": "สถานะการดู",
@@ -146,7 +170,9 @@
     "saveFailed": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
     "episodeTracking": "ความคืบหน้าตอน",
     "currentEpisode": "ตอนปัจจุบัน",
-    "totalEpisodes": "จำนวนตอนทั้งหมด"
+    "totalEpisodes": "จำนวนตอนทั้งหมด",
+    "loadFailed": "โหลดบันทึກไม่สำเร็จ",
+    "remaining": "เหลืออีก {count} ตัวอักษร"
   },
   "Library": {
     "title": "คลังของฉัน",
@@ -239,7 +265,14 @@
     "noImage": "ไม่มีรูปภาพ",
     "person": "บุคคล",
     "movies": "ภาพยนตร์",
-    "tvSeries": "ซีรีส์"
+    "tvSeries": "ซีรีส์",
+    "signInRequired": "กรุณาเข้าสู่ระบบเพื่อจัดการ Watchlist ของคุณ",
+    "signIn": "กรุณาเข้าสู่ระบบ",
+    "namePlaceholder": "Watchlist ของฉัน",
+    "descriptionPlaceholder": "คำอธิบาย (ไม่บังคับ)",
+    "view": "ดู",
+    "createNew": "สร้าง Watchlist ใหม่",
+    "watchlistNamePlaceholder": "ชื่อ Watchlist..."
   },
   "Person": {
     "biography": "ประวัติ",
@@ -458,5 +491,103 @@
     "staleTv": "ซีรีส์",
     "stalePerson": "บุคคล",
     "failedLogins": "เข้าสู่ระบบล้มเหลว (7 วัน)"
+  },
+  "CountryFilter": {
+    "label": "ประเทศ",
+    "searchPlaceholder": "ค้นหาประเทศ...",
+    "noCountries": "ไม่พบประเทศ",
+    "clearAll": "ล้างทั้งหมด ({count})"
+  },
+  "Movies": {
+    "noResults": "ไม่พบภาพยนตร์"
+  },
+  "TvSeries": {
+    "noResults": "ไม่พบซีรีส์"
+  },
+  "People": {
+    "noResults": "ยังไม่มีบุคคลในฐานข้อมูล",
+    "noResultsDescription": "รันการซิงค์จากแผงผู้ดูแลเพื่อเติมข้อมูล"
+  },
+  "WatchProviders": {
+    "stream": "สตรีม",
+    "rent": "เช่า",
+    "buy": "ซื้อ",
+    "free": "ฟรี",
+    "freeWithAds": "ฟรีแบบมีโฆษณา"
+  },
+  "MediaGallery": {
+    "all": "ทั้งหมด",
+    "backdrops": "ภาพฉากหลัง",
+    "posters": "โปสเตอร์",
+    "image": "รูปภาพ {id}",
+    "fullSize": "ขนาดเต็ม"
+  },
+  "Login": {
+    "title": "เข้าสู่ระบบ <app>MST</app>",
+    "subtitle": "ติดตามภาพยนตร์และซีรีส์ที่คุณชื่นชอบ",
+    "email": "อีเมล",
+    "emailPlaceholder": "you@example.com",
+    "password": "รหัสผ่าน",
+    "passwordPlaceholder": "กรอกรหัสผ่านของคุณ",
+    "signIn": "เข้าสู่ระบบ",
+    "signingIn": "กำลังเข้าสู่ระบบ...",
+    "emailRequired": "กรุณากรอกอีเมล",
+    "passwordRequired": "กรุณากรอกรหัสผ่าน",
+    "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+    "somethingWrong": "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
+    "noAccount": "ยังไม่มีบัญชี?",
+    "createOne": "สร้างบัญชี"
+  },
+  "Register": {
+    "title": "สร้างบัญชี <app>MST</app> ของคุณ",
+    "subtitle": "เริ่มติดตามภาพยนตร์และซีรีส์",
+    "name": "ชื่อ",
+    "namePlaceholder": "ชื่อของคุณ",
+    "email": "อีเมล",
+    "emailPlaceholder": "you@example.com",
+    "password": "รหัสผ่าน",
+    "passwordPlaceholder": "อย่างน้อย 8 ตัวอักษร",
+    "createAccount": "สร้างบัญชี",
+    "creatingAccount": "กำลังสร้างบัญชี...",
+    "nameTooShort": "ชื่อต้องมีอย่างน้อย 2 ตัวอักษร",
+    "emailRequired": "กรุณากรอกอีเมล",
+    "passwordTooShort": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+    "registrationFailed": "สมัครสมาชิกไม่สำเร็จ",
+    "somethingWrong": "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
+    "alreadyHaveAccount": "มีบัญชีอยู่แล้ว?",
+    "signIn": "เข้าสู่ระบบ"
+  },
+  "Profile": {
+    "title": "โปรไฟล์",
+    "subtitle": "จัดการการตั้งค่าบัญชีของคุณ",
+    "loadFailed": "โหลดโปรไฟล์ไม่สำเร็จ",
+    "goHome": "กลับหน้าแรก",
+    "user": "ผู้ใช้",
+    "unnamed": "ไม่มีชื่อ",
+    "memberSince": "สมาชิกตั้งแต่ {date}",
+    "editName": "แก้ไขชื่อ",
+    "displayName": "ชื่อที่แสดง",
+    "namePlaceholder": "ชื่อของคุณ",
+    "saving": "กำลังบันทึก...",
+    "saveName": "บันทึกชื่อ",
+    "changePassword": "เปลี่ยนรหัสผ่าน",
+    "currentPassword": "รหัสผ่านปัจจุบัน",
+    "currentPasswordPlaceholder": "กรอกรหัสผ่านปัจจุบัน",
+    "newPassword": "รหัสผ่านใหม่",
+    "newPasswordPlaceholder": "อย่างน้อย 8 ตัวอักษร",
+    "confirmPassword": "ยืนยันรหัสผ่านใหม่",
+    "confirmPasswordPlaceholder": "กรอกรหัสผ่านใหม่อีกครั้ง",
+    "changing": "กำลังเปลี่ยน...",
+    "changePasswordSubmit": "เปลี่ยนรหัสผ่าน",
+    "signOut": "ออกจากระบบ",
+    "nameTooShort": "ชื่อต้องมีอย่างน้อย 2 ตัวอักษร",
+    "updateNameFailed": "อัปเดตชื่อไม่สำเร็จ",
+    "nameUpdated": "อัปเดตชื่อแล้ว",
+    "somethingWrong": "เกิดข้อผิดพลาด",
+    "currentPasswordRequired": "กรุณากรอกรหัสผ่านปัจจุบัน",
+    "newPasswordTooShort": "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร",
+    "passwordsDoNotMatch": "รหัสผ่านไม่ตรงกัน",
+    "changePasswordFailed": "เปลี่ยนรหัสผ่านไม่สำเร็จ",
+    "passwordChanged": "เปลี่ยนรหัสผ่านแล้ว"
   }
 }

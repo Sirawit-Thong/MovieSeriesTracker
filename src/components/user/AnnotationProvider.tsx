@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useSession } from 'next-auth/react';
+import { useTranslations } from 'next-intl';
 
 export type AnnotationData = {
   id: number;
@@ -59,6 +60,7 @@ export default function AnnotationProvider({
   children,
 }: AnnotationProviderProps) {
   const { status } = useSession();
+  const t = useTranslations('annotation');
   const [annotation, setAnnotation] = useState<AnnotationData | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +92,7 @@ export default function AnnotationProvider({
         }
       } catch {
         if (!cancelled) {
-          setError('Failed to load annotations');
+          setError(t('loadFailed'));
           setLoaded(true);
         }
       }
@@ -100,10 +102,11 @@ export default function AnnotationProvider({
     return () => {
       cancelled = true;
     };
-  }, [status, entityType, entityId]);
+  }, [status, entityType, entityId, t]);
 
   const setAnnotationData = useCallback((next: AnnotationData | null) => {
     setAnnotation(next);
+    setError(null);
     setLoaded(true);
   }, []);
 

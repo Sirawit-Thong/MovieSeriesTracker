@@ -29,6 +29,10 @@ type Translations = {
   save: string;
   addToWatchlist: string;
   removeFromWatchlist: string;
+  signInRequired: string;
+  namePlaceholder: string;
+  descriptionPlaceholder: string;
+  view: string;
 };
 
 type Props = {
@@ -134,7 +138,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
   if (!session?.user) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <p className="text-foreground/50">Please sign in to manage your watchlists.</p>
+        <p className="text-foreground/50">{t.signInRequired}</p>
       </div>
     );
   }
@@ -174,7 +178,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
                   onChange={(e) => setName(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm
                     focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  placeholder="My Watchlist"
+                  placeholder={t.namePlaceholder}
                   autoFocus
                 />
               </div>
@@ -188,7 +192,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
                   rows={2}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm
                     focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
-                  placeholder="Optional description"
+                  placeholder={t.descriptionPlaceholder}
                 />
               </div>
               <div className="flex gap-3 justify-end">
@@ -274,7 +278,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
                     href={`/watchlists/${wl.id}`}
                     className="px-3 py-1.5 text-xs font-medium text-primary hover:text-primary-hover transition-colors"
                   >
-                    View
+                    {t.view}
                   </Link>
                   <button
                     type="button"

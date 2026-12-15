@@ -67,6 +67,7 @@ const STATUS_COLORS: Record<string, string> = {
 export default function LibraryContent({locale}: {locale: string}) {
   const t = useTranslations('Library');
   const tAnnotation = useTranslations('annotation');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {data: session} = useSession();
 
@@ -340,7 +341,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       );
       setEditError(true);
     } finally {
-      setPendingEditKey(null);
+      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
     }
   }, [items, pendingEditKey, filterStatus]);
 
@@ -374,6 +375,14 @@ export default function LibraryContent({locale}: {locale: string}) {
         body: JSON.stringify(patch),
       });
       if (!res.ok) throw new Error('Failed to update episode');
+      // Episode changes auto-sync watch status; drop the row locally when the
+      // resulting status falls outside the active filter (mirrors updateStatus).
+      const resultingStatus = (patch.watchStatus as string | undefined) ?? item.watchStatus;
+      if (filterStatus !== 'ALL' && resultingStatus && resultingStatus !== filterStatus) {
+        setItems((prev) => prev.filter((i) => i.id !== annotationId));
+        setTotal((n) => Math.max(0, n - 1));
+        setNextOffset((n) => Math.max(0, n - 1));
+      }
       setEditError(false);
     } catch {
       setItems((prev) =>
@@ -381,9 +390,9 @@ export default function LibraryContent({locale}: {locale: string}) {
       );
       setEditError(true);
     } finally {
-      setPendingEditKey(null);
+      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
     }
-  }, [items, pendingEditKey]);
+  }, [items, pendingEditKey, filterStatus]);
 
   // Inline rating update (1-5 stars)
   const updateRating = useCallback(async (annotationId: number, rating: number) => {
@@ -422,7 +431,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       );
       setEditError(true);
     } finally {
-      setPendingEditKey(null);
+      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
     }
   }, [items, pendingEditKey, sortBy]);
 
@@ -459,7 +468,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       setNextOffset((n) => n + 1);
       setEditError(true);
     } finally {
-      setPendingEditKey(null);
+      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
     }
   }, [items, pendingEditKey, t]);
 
@@ -475,7 +484,7 @@ export default function LibraryContent({locale}: {locale: string}) {
     if (item.localizedTitle) return item.localizedTitle;
     if (item.entityType === 'MOVIE' && item.movie) return item.movie.title;
     if (item.entityType === 'TV' && item.tvSeries) return item.tvSeries.name;
-    return 'Unknown';
+    return tCommon('unknown');
   };
 
   const getPoster = (item: LibraryItem) => {
@@ -632,7 +641,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-foreground/30 text-sm">No Image</div>
+                      <div className="w-full h-full flex items-center justify-center text-foreground/30 text-sm">{tCommon('noImage')}</div>
                     )}
 
                     {/* Type badge — top left */}
@@ -775,7 +784,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-foreground/30 text-xs">No Image</div>
+                      <div className="w-full h-full flex items-center justify-center text-foreground/30 text-xs">{tCommon('noImage')}</div>
                     )}
                     <div className={`absolute top-1 left-1 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider text-white ${
                       item.entityType === 'MOVIE' ? 'bg-blue-500/80' : 'bg-purple-500/80'
@@ -1001,7 +1010,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                             loading="lazy"
                           />
                         ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">No Image</div>
+                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">{tCommon('noImage')}</div>
                         )}
                         <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
                           {t('movie')}
@@ -1045,7 +1054,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                             loading="lazy"
                           />
                         ) : (
-                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">No Image</div>
+                          <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">{tCommon('noImage')}</div>
                         )}
                         <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
                           {t('tv')}

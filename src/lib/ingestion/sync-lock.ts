@@ -21,25 +21,25 @@ export async function acquireSyncLock(entity: string): Promise<{ id: number } | 
   const normalized = normalizeEntity(entity);
   const now = new Date();
 
+  // Heartbeat-stale rows are finalized first (cancelled/failed per existing
+  // semantics). Any still-running row after that is fresh unless it exceeds
+  // the 30-minute lock timeout.
   await markStaleSyncsStopped(now.getTime());
 
-  const active = await prisma.syncLog.findFirst({
-    where: {
-      status: 'running',
-    },
+  // Single-global lock: any fresh running sync blocks a new one, regardless
+  // of entity. Expired rows are only marked failed once no fresh row remains.
+  const running = await prisma.syncLog.findMany({
+    where: { status: 'running' },
+    select: { id: true, startedAt: true },
   });
 
-  if (
-    active &&
-    !isSyncLockExpired(active.startedAt, now.getTime()) &&
-    isLockConflict(normalizeEntity(active.entity), normalized)
-  ) {
+  if (running.some((row) => !isSyncLockExpired(row.startedAt, now.getTime()))) {
     return null;
   }
 
-  if (active) {
+  for (const row of running) {
     await prisma.syncLog.update({
-      where: { id: active.id },
+      where: { id: row.id },
       data: { status: 'failed', endedAt: now },
     });
   }

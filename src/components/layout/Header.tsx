@@ -98,7 +98,7 @@ export default function Header() {
                   : 'text-foreground/70 hover:text-white hover:bg-surface-hover'
               }`}
             >
-              Admin
+              {t('admin')}
             </Link>
           )}
           {session?.user && AUTH_NAV_LINKS.map(({key, href}) => {
@@ -177,7 +177,7 @@ export default function Header() {
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
-                    Profile
+                    {t('profile')}
                   </Link>
                   <button
                     type="button"
@@ -190,7 +190,7 @@ export default function Header() {
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
-                    Sign out
+                    {t('signOut')}
                   </button>
                 </div>
               )}
@@ -201,13 +201,13 @@ export default function Header() {
                 href="/login"
                 className="px-4 py-1.5 text-sm font-medium text-foreground/70 hover:text-white transition-colors"
               >
-                Sign in
+                {t('signIn')}
               </Link>
               <Link
                 href="/register"
                 className="px-4 py-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg transition-colors"
               >
-                Sign up
+                {t('signUp')}
               </Link>
             </>
           )}
@@ -219,7 +219,7 @@ export default function Header() {
           <button
             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
             className="p-2 text-foreground/70 hover:text-white transition-colors"
-            aria-label="Search"
+            aria-label={t('search')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />

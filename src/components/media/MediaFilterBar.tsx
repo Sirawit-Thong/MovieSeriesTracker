@@ -2,7 +2,7 @@
 
 import {useRouter, usePathname} from '@/i18n/navigation';
 import {useSearchParams} from 'next/navigation';
-import {useLocale} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import CountryFilter from '@/components/media/CountryFilter';
 import {getDisplayName} from '@/lib/i18n/country-names';
 import {useMemo} from 'react';
@@ -25,6 +25,7 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const locale = useLocale();
+  const tCountry = useTranslations('CountryFilter');
 
   const selectedCountries = searchParams.getAll('country');
 
@@ -68,6 +69,7 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
           countries={countries}
           value={selectedCountries}
           onChange={updateCountries}
+          label={tCountry('label')}
         />
         {selectedCountries.map((code) => {
           const englishName = countryMap.get(code) ?? code;

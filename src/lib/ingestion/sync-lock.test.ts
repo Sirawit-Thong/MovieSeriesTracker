@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
+  acquireSyncLock,
   isLockConflict,
   isSyncLockExpired,
   normalizeEntity,
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   findUnique: vi.fn(),
   update: vi.fn(),
   findMany: vi.fn(),
+  create: vi.fn(),
 }));
 
 vi.mock('../db', () => ({
@@ -25,6 +27,7 @@ vi.mock('../db', () => ({
       findUnique: mocks.findUnique,
       update: mocks.update,
       findMany: mocks.findMany,
+      create: mocks.create,
     },
   },
 }));
@@ -169,6 +172,74 @@ describe('sync heartbeat', () => {
     mocks.findMany.mockResolvedValue([]);
     const count = await markStaleSyncsStopped(Date.now());
     expect(count).toBe(0);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('acquireSyncLock single-global lock', () => {
+  beforeEach(() => {
+    mocks.findFirst.mockReset();
+    mocks.update.mockReset();
+    mocks.findMany.mockReset();
+    mocks.create.mockReset();
+    mocks.create.mockResolvedValue({ id: 99 });
+    mocks.update.mockResolvedValue({});
+  });
+
+  // acquireSyncLock first runs markStaleSyncsStopped (findMany #1), then
+  // scans all running rows (findMany #2).
+  function stubRunning(staleRows: unknown[], runningRows: unknown[]) {
+    mocks.findMany.mockResolvedValueOnce(staleRows).mockResolvedValueOnce(runningRows);
+  }
+
+  it('returns null and creates nothing when a fresh other-entity sync is running', async () => {
+    stubRunning([], [
+      { id: 1, entity: 'tv', startedAt: new Date(Date.now() - 60_000) },
+    ]);
+    const result = await acquireSyncLock('movie');
+    expect(result).toBeNull();
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 1 } }),
+    );
+  });
+
+  it('returns null when a fresh same-entity sync is running', async () => {
+    stubRunning([], [
+      { id: 2, entity: 'movie', startedAt: new Date(Date.now() - 60_000) },
+    ]);
+    const result = await acquireSyncLock('movie');
+    expect(result).toBeNull();
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it('marks expired running syncs failed then creates a new lock', async () => {
+    stubRunning([], [
+      { id: 3, entity: 'tv', startedAt: new Date(Date.now() - 31 * 60_000) },
+    ]);
+    const result = await acquireSyncLock('movie');
+    expect(result).toEqual({ id: 99 });
+    expect(mocks.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 3 },
+        data: { status: 'failed', endedAt: expect.any(Date) },
+      }),
+    );
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { entity: 'movie', status: 'running' },
+      }),
+    );
+  });
+
+  it('creates a normalized running lock when no sync is running', async () => {
+    stubRunning([], []);
+    const result = await acquireSyncLock('movies');
+    expect(result).toEqual({ id: 99 });
+    expect(mocks.create).toHaveBeenCalledWith({
+      data: { entity: 'movie', status: 'running' },
+      select: { id: true },
+    });
     expect(mocks.update).not.toHaveBeenCalled();
   });
 });

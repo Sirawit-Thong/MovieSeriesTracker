@@ -210,7 +210,7 @@ export default function WatchlistButton({
             <>
               {watchlists.length === 0 && !showCreateInput ? (
                 <div className="px-3 py-3 text-center">
-                  <p className="text-sm text-foreground/40 mb-2">No watchlists yet</p>
+                  <p className="text-sm text-foreground/40 mb-2">{t('Watchlist.empty')}</p>
                   <button
                     type="button"
                     onClick={() => setShowCreateInput(true)}
@@ -260,7 +260,7 @@ export default function WatchlistButton({
                         setNewWatchlistName('');
                       }
                     }}
-                    placeholder="Watchlist name..."
+                    placeholder={t('Watchlist.watchlistNamePlaceholder')}
                     autoFocus
                     className="w-full px-2 py-1.5 text-sm bg-background border border-border rounded
                       text-foreground/90 placeholder:text-foreground/30
@@ -274,7 +274,7 @@ export default function WatchlistButton({
                       className="flex-1 px-2 py-1 text-xs font-medium bg-primary text-white rounded
                         hover:bg-primary-hover transition-colors disabled:opacity-50"
                     >
-                      Create
+                      {t('Watchlist.create')}
                     </button>
                     <button
                       type="button"
@@ -282,7 +282,7 @@ export default function WatchlistButton({
                       className="flex-1 px-2 py-1 text-xs font-medium bg-surface-hover text-foreground/70 rounded
                         hover:bg-border transition-colors"
                     >
-                      Cancel
+                      {t('Watchlist.cancel')}
                     </button>
                   </div>
                 </div>
@@ -297,7 +297,7 @@ export default function WatchlistButton({
                   <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
                   </svg>
-                  Create new watchlist
+                  {t('Watchlist.createNew')}
                 </button>
               )}
             </>

@@ -2,6 +2,7 @@
 
 import {useState, useCallback, useEffect} from 'react';
 import TmdbImage from '@/components/ui/TmdbImage';
+import {useTranslations} from 'next-intl';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
@@ -28,6 +29,8 @@ type FilterType = 'all' | 'backdrop' | 'poster';
  * Click an image to open a full-size modal preview.
  */
 export default function MediaGallery({images}: MediaGalleryProps) {
+  const t = useTranslations('MediaGallery');
+  const tCommon = useTranslations('Common');
   const [selectedImage, setSelectedImage] = useState<ImageEntry | null>(null);
   const [filter, setFilter] = useState<FilterType>('all');
 
@@ -73,7 +76,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
               : 'bg-surface text-foreground/70 border-border hover:bg-surface-hover'
           }`}
         >
-          All ({images.length})
+          {t('all')} ({images.length})
         </button>
         {backdropCount > 0 && (
           <button
@@ -84,7 +87,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
                 : 'bg-surface text-foreground/70 border-border hover:bg-surface-hover'
             }`}
           >
-            Backdrops ({backdropCount})
+            {t('backdrops')} ({backdropCount})
           </button>
         )}
         {posterCount > 0 && (
@@ -96,7 +99,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
                 : 'bg-surface text-foreground/70 border-border hover:bg-surface-hover'
             }`}
           >
-            Posters ({posterCount})
+            {t('posters')} ({posterCount})
           </button>
         )}
       </div>
@@ -111,7 +114,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
           >
             <TmdbImage
               src={`${TMDB_IMAGE_BASE}/w500${img.filePath}`}
-              alt={`Image ${img.id}`}
+              alt={t('image', {id: img.id})}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
               className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -146,7 +149,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
           <button
             onClick={() => setSelectedImage(null)}
             className="absolute top-4 right-4 text-white/70 hover:text-white z-10 p-2"
-            aria-label="Close"
+            aria-label={tCommon('close')}
           >
             <svg
               className="w-8 h-8"
@@ -165,7 +168,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
           {/* Full-size image */}
           <TmdbImage
             src={`${TMDB_IMAGE_BASE}/original${selectedImage.filePath}`}
-            alt="Full size"
+            alt={t('fullSize')}
             width={selectedImage.width ?? 1280}
             height={selectedImage.height ?? 720}
             className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg"

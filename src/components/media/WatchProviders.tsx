@@ -1,6 +1,7 @@
 'use client';
 
 import TmdbImage from '@/components/ui/TmdbImage';
+import {useTranslations} from 'next-intl';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
@@ -21,15 +22,6 @@ type WatchProvidersProps = {
   providers: WatchProviderEntry[];
 };
 
-/** Human-readable labels for TMDB provider types. */
-const PROVIDER_TYPE_LABELS: Record<string, string> = {
-  flatrate: 'Stream',
-  rent: 'Rent',
-  buy: 'Buy',
-  free: 'Free',
-  ads: 'Free with Ads',
-};
-
 /** Provider type ordering priority. */
 const PROVIDER_TYPE_ORDER = ['flatrate', 'free', 'ads', 'rent', 'buy'];
 
@@ -38,6 +30,14 @@ const PROVIDER_TYPE_ORDER = ['flatrate', 'free', 'ads', 'rent', 'buy'];
  * Each provider shows its logo and name.
  */
 export default function WatchProviders({providers}: WatchProvidersProps) {
+  const t = useTranslations('WatchProviders');
+  const providerTypeLabels: Record<string, string> = {
+    flatrate: t('stream'),
+    rent: t('rent'),
+    buy: t('buy'),
+    free: t('free'),
+    ads: t('freeWithAds'),
+  };
   if (!providers || providers.length === 0) return null;
 
   // Group by provider type
@@ -63,7 +63,7 @@ export default function WatchProviders({providers}: WatchProvidersProps) {
         return (
           <div key={type}>
             <h4 className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-2">
-              {PROVIDER_TYPE_LABELS[type] ?? type}
+              {providerTypeLabels[type] ?? type}
             </h4>
             <div className="flex flex-wrap gap-3">
               {entries.map((entry) => (

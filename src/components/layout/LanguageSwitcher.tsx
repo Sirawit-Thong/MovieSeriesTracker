@@ -30,7 +30,7 @@ export default function LanguageSwitcher() {
               : 'text-foreground/60 hover:text-white hover:bg-surface-hover'
           }`}
           aria-label={`${label}: ${t(`locale.${code}`)}`}
-          title={code === 'en' ? 'English' : 'Thai'}
+          title={t(`locale.${code}`)}
         >
           <span aria-hidden="true">{flag}</span>
         </button>

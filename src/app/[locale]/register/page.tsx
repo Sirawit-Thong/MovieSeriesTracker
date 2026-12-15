@@ -4,8 +4,10 @@ import {useState, type FormEvent} from 'react';
 import {signIn} from 'next-auth/react';
 import {useRouter} from '@/i18n/navigation';
 import {Link} from '@/i18n/navigation';
+import {useTranslations} from 'next-intl';
 
 export default function RegisterPage() {
+  const t = useTranslations('Register');
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -18,15 +20,15 @@ export default function RegisterPage() {
     setError('');
 
     if (!name.trim() || name.trim().length < 2) {
-      setError('Name must be at least 2 characters');
+      setError(t('nameTooShort'));
       return;
     }
     if (!email.trim()) {
-      setError('Email is required');
+      setError(t('emailRequired'));
       return;
     }
     if (!password || password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError(t('passwordTooShort'));
       return;
     }
 
@@ -45,7 +47,7 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Registration failed');
+        setError(data.error || t('registrationFailed'));
         return;
       }
 
@@ -64,7 +66,7 @@ export default function RegisterPage() {
         router.refresh();
       }
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError(t('somethingWrong'));
     } finally {
       setIsLoading(false);
     }
@@ -75,10 +77,10 @@ export default function RegisterPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white">
-            Create your <span className="text-primary">MST</span> account
+            {t.rich('title', {app: (chunks) => <span className="text-primary">{chunks}</span>})}
           </h1>
           <p className="mt-2 text-foreground/60">
-            Start tracking movies and TV series
+            {t('subtitle')}
           </p>
         </div>
 
@@ -95,14 +97,14 @@ export default function RegisterPage() {
                 htmlFor="name"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Name
+                {t('name')}
               </label>
               <input
                 id="name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t('namePlaceholder')}
                 autoComplete="name"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -115,14 +117,14 @@ export default function RegisterPage() {
                 htmlFor="email"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Email
+                {t('email')}
               </label>
               <input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={t('emailPlaceholder')}
                 autoComplete="email"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -135,14 +137,14 @@ export default function RegisterPage() {
                 htmlFor="password"
                 className="block text-sm font-medium text-foreground/70 mb-1.5"
               >
-                Password
+                {t('password')}
               </label>
               <input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
+                placeholder={t('passwordPlaceholder')}
                 autoComplete="new-password"
                 className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
                   text-foreground placeholder:text-foreground/30
@@ -178,18 +180,18 @@ export default function RegisterPage() {
                   />
                 </svg>
               )}
-              {isLoading ? 'Creating account...' : 'Create account'}
+              {isLoading ? t('creatingAccount') : t('createAccount')}
             </button>
           </form>
         </div>
 
         <p className="mt-6 text-center text-sm text-foreground/60">
-          Already have an account?{' '}
+          {t('alreadyHaveAccount')}{' '}
           <Link
             href="/login"
             className="text-primary hover:text-primary-hover font-medium transition-colors"
           >
-            Sign in
+            {t('signIn')}
           </Link>
         </p>
       </div>

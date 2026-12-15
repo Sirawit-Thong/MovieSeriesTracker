@@ -160,6 +160,13 @@ export const {handlers, auth, signIn, signOut} = NextAuth({
         if (dbUser) {
           token.role = dbUser.role;
           (token as Record<string, unknown>).banned = dbUser.banned;
+        } else {
+          // Deleted user: expire the session identity so session.user.id is
+          // falsy and no role/banned claim survives.
+          delete token.id;
+          delete token.sub;
+          delete token.role;
+          delete (token as Record<string, unknown>).banned;
         }
       }
       return token;

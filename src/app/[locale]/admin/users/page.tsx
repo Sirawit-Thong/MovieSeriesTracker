@@ -308,8 +308,8 @@ export default function AdminUsersPage() {
                           : 'text-foreground/60'
                       }`}
                     >
-                      <option value="USER">USER</option>
-                      <option value="ADMIN">ADMIN</option>
+                      <option value="USER">{t('user')}</option>
+                      <option value="ADMIN">{t('admin')}</option>
                     </select>
                   </td>
                   <td className="px-6 py-3">

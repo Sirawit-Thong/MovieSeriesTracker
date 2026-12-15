@@ -1,6 +1,6 @@
 import TmdbImage from '@/components/ui/TmdbImage';
 import {Link} from '@/i18n/navigation';
-import {useLocale} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import {getDisplayName} from '@/lib/i18n/country-names';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
@@ -27,6 +27,7 @@ export default function MediaCard({
   priority = false,
 }: MediaCardProps) {
   const locale = useLocale();
+  const tCommon = useTranslations('Common');
   const detailHref = type === 'movie' ? `/movie/${tmdbId}` : `/tv/${tmdbId}`;
   const posterSrc = posterPath
     ? `${TMDB_IMAGE_BASE}/w500${posterPath}`
@@ -57,7 +58,7 @@ export default function MediaCard({
           />
         ) : (
           <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">
-            No Image
+            {tCommon('noImage')}
           </div>
         )}
 

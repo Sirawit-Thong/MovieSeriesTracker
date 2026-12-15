@@ -22,6 +22,7 @@ export default function SearchBar({
   isLoading = false,
 }: SearchBarProps) {
   const t = useTranslations('Search');
+  const tCommon = useTranslations('Common');
   const inputRef = useRef<HTMLInputElement>(null);
   const [localValue, setLocalValue] = useState(value);
   const [prevValue, setPrevValue] = useState(value);
@@ -113,7 +114,7 @@ export default function SearchBar({
           <button
             onClick={handleClear}
             className="p-1 text-foreground/40 hover:text-foreground transition-colors rounded-md"
-            aria-label="Clear search"
+            aria-label={tCommon('clearSearch')}
           >
             <svg
               className="w-5 h-5"
