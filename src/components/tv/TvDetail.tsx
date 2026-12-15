@@ -161,12 +161,12 @@ export type TvSeriesWithRelations = {
     wikidataId: string | null;
     tvdbId: number | null;
   } | null;
+  imageCounts?: {total: number; backdrop: number; poster: number};
   recommendations: Array<{
     id: number;
     tmdbId: number;
     title: string;
     posterPath: string | null;
-    backdropPath: string | null;
     voteAverage: number | null;
     mediaType: 'movie' | 'tv';
   }>;
@@ -640,9 +640,9 @@ export default function TvDetail({series, locale}: TvDetailProps) {
             {series.images.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('images')} ({series.images.length})
+                  {t('images')} ({series.imageCounts?.total ?? series.images.length})
                 </h2>
-                <MediaGallery images={series.images} />
+                <MediaGallery images={series.images} counts={series.imageCounts} />
               </div>
             )}
 

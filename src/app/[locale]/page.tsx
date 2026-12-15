@@ -18,15 +18,15 @@ const SECTION_LIMIT = 20;
 
 export const dynamic = 'force-dynamic';
 
-function toMediaItem(tv: {id: number; tmdbId: number; name: string; posterPath: string | null; backdropPath: string | null; voteAverage: number | null; overview: string | null; firstAirDate: string | null}): MediaItem {
+function toMediaItem(
+  tv: Awaited<ReturnType<typeof getTrendingTvSeries>>[number],
+): MediaItem {
   return {
     id: tv.id,
     tmdbId: tv.tmdbId,
     title: tv.name,
     posterPath: tv.posterPath,
-    backdropPath: tv.backdropPath,
     voteAverage: tv.voteAverage,
-    overview: tv.overview,
     releaseDate: tv.firstAirDate,
   };
 }

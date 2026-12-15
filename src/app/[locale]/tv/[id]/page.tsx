@@ -13,6 +13,15 @@ type TvPageProps = {
   params: Promise<{locale: string; id: string}>;
 };
 
+// Caps bound the client payload for popular titles; visible UI is
+// unchanged for typical catalog sizes (gallery grid / video + cast
+// scroll rows render at most a few dozen items). Seasons/episodes are
+// uncapped: SeasonList renders every season and episodes expand per season.
+const IMAGE_TAKE = 120;
+const VIDEO_TAKE = 50;
+const CAST_TAKE = 100;
+const CREW_TAKE = 200;
+
 /**
  * Fetch a TV series by its TMDB ID with all related data.
  * Includes direct relations and polymorphic sub-resources.
@@ -41,9 +50,11 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
       castCredits: {
         include: {person: true},
         orderBy: {order: 'asc'},
+        take: CAST_TAKE,
       },
       crewCredits: {
         include: {person: true},
+        take: CREW_TAKE,
       },
       watchProviders: {include: {provider: true}},
       contentRatings: true,
@@ -61,37 +72,55 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
         where: {tvSeriesId: series.id},
         include: {person: true},
         orderBy: {order: 'asc'},
+        take: CAST_TAKE,
       }),
       prisma.crewCredit.findMany({
         where: {tvSeriesId: series.id},
         include: {person: true},
+        take: CREW_TAKE,
       }),
     ]);
     series.castCredits = castCredits;
     series.crewCredits = crewCredits;
   }
 
-  // Sub-resources: polymorphic tables (use series.id = DB PK)
-  const [images, videos, externalIds, translations, recommendations] =
+  // Sub-resources: polymorphic tables (use series.id = DB PK).
+  // Translations stay server-side: only iso6391+data are read (by
+  // getLocalizedField below) and no client component renders them.
+  const [images, videos, externalIds, translations, recommendations, imageGroups] =
     await Promise.all([
       prisma.mediaImage.findMany({
         where: {entityType: 'tv', entityId: series.id},
         orderBy: {voteAverage: 'desc'},
+        take: IMAGE_TAKE,
       }),
       prisma.mediaVideo.findMany({
         where: {entityType: 'tv', entityId: series.id},
+        take: VIDEO_TAKE,
       }),
       prisma.externalId.findFirst({
         where: {entityType: 'tv', entityId: series.id},
       }),
       prisma.translation.findMany({
         where: {entityType: 'tv', entityId: series.id},
+        select: {iso6391: true, data: true},
       }),
       prisma.recommendation.findMany({
         where: {sourceType: 'tv', sourceId: series.id},
         orderBy: {position: 'asc'},
       }),
+      prisma.mediaImage.groupBy({
+        by: ['imageType'],
+        where: {entityType: 'tv', entityId: series.id},
+        _count: {_all: true},
+      }),
     ]);
+
+  const imageCounts = {
+    total: imageGroups.reduce((sum, g) => sum + g._count._all, 0),
+    backdrop: imageGroups.find((g) => g.imageType === 'backdrop')?._count._all ?? 0,
+    poster: imageGroups.find((g) => g.imageType === 'poster')?._count._all ?? 0,
+  };
 
   const recMovieIds = recommendations
     .filter((r) => r.targetType === 'movie')
@@ -109,7 +138,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
             tmdbId: true,
             title: true,
             posterPath: true,
-            backdropPath: true,
             voteAverage: true,
             releaseDate: true,
           },
@@ -123,7 +151,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
             tmdbId: true,
             name: true,
             posterPath: true,
-            backdropPath: true,
             voteAverage: true,
             firstAirDate: true,
           },
@@ -131,17 +158,21 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
       : [],
   ]);
 
-  const recLocalizedTitles = await resolveLocalizedTitles(locale, [
-    ...recMovies.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
-    ...recTv.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),
-  ]);
+  const recLocalizedTitles = await resolveLocalizedTitles(
+    locale,
+    [
+      ...recMovies.map((m) => ({id: m.id, tmdbId: m.tmdbId, type: 'movie' as const, title: m.title})),
+      ...recTv.map((t) => ({id: t.id, tmdbId: t.tmdbId, type: 'tv' as const, name: t.name})),
+    ],
+    {filterTranslationsByLocale: true},
+  );
 
   return {
     ...series,
     images,
+    imageCounts,
     videos,
     externalIds,
-    translations,
     recommendations: [
       ...recMovies.map((m) => ({
         ...m,
@@ -153,7 +184,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
         tmdbId: tv.tmdbId,
         title: recLocalizedTitles[`tv:${tv.tmdbId}`] || tv.name,
         posterPath: tv.posterPath,
-        backdropPath: tv.backdropPath,
         voteAverage: tv.voteAverage,
         releaseDate: tv.firstAirDate,
         mediaType: 'tv' as const,

@@ -256,24 +256,51 @@ export async function syncMediaCredits(
 }
 
 
+// In-flight ensure promises keyed by `type:tmdbId`, so concurrent
+// first-visits of the same media share one counts check + sync instead
+// of racing duplicate TMDB fetches. Entries clear on settle.
+const ensureInFlight = new Map<string, Promise<void>>();
+
 export async function ensureMediaCredits(
   mediaType: 'movie' | 'tv',
   mediaId: number,
   tmdbId: number,
 ): Promise<void> {
-  const whereClause = mediaType === 'movie'
-    ? { movieId: mediaId }
-    : { tvSeriesId: mediaId };
+  const key = `${mediaType}:${tmdbId}`;
+  const existing = ensureInFlight.get(key);
+  if (existing) return existing;
 
-  const castCount = await prisma.castCredit.count({ where: whereClause });
-  const crewCount = await prisma.crewCredit.count({ where: whereClause });
+  const promise = (async () => {
+    try {
+      const whereClause = mediaType === 'movie'
+        ? { movieId: mediaId }
+        : { tvSeriesId: mediaId };
 
-  if (castCount > 0 || crewCount > 0) return;
+      const castCount = await prisma.castCredit.count({ where: whereClause });
+      const crewCount = await prisma.crewCredit.count({ where: whereClause });
 
-  console.log(
-    `${LOG_PREFIX} No credits found for ${mediaType} ${tmdbId}, syncing from TMDB...`
-  );
+      if (castCount > 0 || crewCount > 0) return;
 
-  const client = new TmdbClient();
-  await syncMediaCredits(mediaType, mediaId, tmdbId, client);
+      console.log(
+        `${LOG_PREFIX} No credits found for ${mediaType} ${tmdbId}, syncing from TMDB...`
+      );
+
+      const client = new TmdbClient();
+      await syncMediaCredits(mediaType, mediaId, tmdbId, client);
+    } catch (error) {
+      // Render-safety: a TMDB/DB failure here must never 500 the detail
+      // page — it proceeds with whatever credits are already in the DB.
+      console.error(
+        `${LOG_PREFIX} Failed to ensure credits for ${mediaType} ${tmdbId}:`,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  })();
+
+  ensureInFlight.set(key, promise);
+  try {
+    await promise;
+  } finally {
+    if (ensureInFlight.get(key) === promise) ensureInFlight.delete(key);
+  }
 }

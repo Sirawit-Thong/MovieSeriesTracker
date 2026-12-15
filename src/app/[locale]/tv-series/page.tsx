@@ -41,7 +41,8 @@ export default async function TvSeriesPage({
 
   const localizedTitles = await resolveLocalizedTitles(
     locale,
-    items.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),
+    items.map((t) => ({id: t.id, tmdbId: t.tmdbId, type: 'tv' as const, name: t.name})),
+    {filterTranslationsByLocale: true},
   );
 
   const basePath = `/${locale}/tv-series`;

@@ -19,11 +19,13 @@ type ImageEntry = {
 
 type MediaGalleryProps = {
   images: ImageEntry[];
+  /** Accurate totals when `images` is capped; falls back to array-derived counts. */
+  counts?: {total: number; backdrop: number; poster: number};
 };
 
 type FilterType = 'all' | 'backdrop' | 'poster';
 
-export default function MediaGallery({images}: MediaGalleryProps) {
+export default function MediaGallery({images, counts}: MediaGalleryProps) {
   const t = useTranslations('MediaGallery');
   const tCommon = useTranslations('Common');
   const [selectedImage, setSelectedImage] = useState<ImageEntry | null>(null);
@@ -36,8 +38,9 @@ export default function MediaGallery({images}: MediaGalleryProps) {
     return true;
   });
 
-  const backdropCount = images.filter((i) => i.imageType === 'backdrop').length;
-  const posterCount = images.filter((i) => i.imageType === 'poster').length;
+  const backdropCount = counts?.backdrop ?? images.filter((i) => i.imageType === 'backdrop').length;
+  const posterCount = counts?.poster ?? images.filter((i) => i.imageType === 'poster').length;
+  const totalCount = counts?.total ?? images.length;
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -70,7 +73,7 @@ export default function MediaGallery({images}: MediaGalleryProps) {
               : 'bg-surface text-foreground/70 border-border hover:bg-surface-hover'
           }`}
         >
-          {t('all')} ({images.length})
+          {t('all')} ({totalCount})
         </button>
         {backdropCount > 0 && (
           <button

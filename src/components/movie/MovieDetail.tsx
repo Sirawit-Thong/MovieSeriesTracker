@@ -136,17 +136,15 @@ type MovieWithRelations = {
   translations: Array<{
     id: number;
     iso6391: string;
-    iso31661: string;
     name: string;
     englishName: string | null;
-    data: string | null;
   }>;
+  imageCounts?: {total: number; backdrop: number; poster: number};
   recommendations: Array<{
     id: number;
     tmdbId: number;
     title: string;
     posterPath: string | null;
-    backdropPath: string | null;
     voteAverage: number | null;
     mediaType: 'movie' | 'tv';
   }>;
@@ -472,9 +470,9 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
             {movie.images.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('images')} ({movie.images.length})
+                  {t('images')} ({movie.imageCounts?.total ?? movie.images.length})
                 </h2>
-                <MediaGallery images={movie.images} />
+                <MediaGallery images={movie.images} counts={movie.imageCounts} />
               </div>
             )}
 

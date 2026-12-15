@@ -41,7 +41,8 @@ export default async function MoviesPage({
 
   const localizedTitles = await resolveLocalizedTitles(
     locale,
-    items.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
+    items.map((m) => ({id: m.id, tmdbId: m.tmdbId, type: 'movie' as const, title: m.title})),
+    {filterTranslationsByLocale: true},
   );
 
   const basePath = `/${locale}/movies`;

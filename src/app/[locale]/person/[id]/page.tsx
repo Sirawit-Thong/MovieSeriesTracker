@@ -37,6 +37,7 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
 
   const personTranslations = await prisma.translation.findMany({
     where: {entityType: 'person', entityId: person.id},
+    select: {id: true},
     take: 1,
   });
   const isStub = !person.biography && !person.birthday && !person.placeOfBirth && personTranslations.length === 0;
@@ -60,19 +61,36 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
     const tmdbLanguage = locale === 'th' ? 'th-TH' : 'en-US';
     const client = new TmdbClient({language: tmdbLanguage});
     const clientEn = new TmdbClient({language: 'en-US'});
-    const [personDetails2, personDetailsEn] = await Promise.all([
+    // allSettled: a TMDB/DB failure in credit sync (or details fetch) must
+    // render the DB person data instead of 500ing the page.
+    const [detailsResult, detailsEnResult, syncResult] = await Promise.allSettled([
       client.getPersonDetails(person.tmdbId, 'combined_credits'),
       tmdbLanguage !== 'en-US'
-        ? clientEn.getPersonDetails(person.tmdbId, 'combined_credits').catch(() => null)
+        ? clientEn.getPersonDetails(person.tmdbId, 'combined_credits')
         : Promise.resolve(null),
       syncPersonCredits(person.tmdbId, client),
     ]);
-    if (personDetails2.combined_credits) {
-      await syncCombinedCredits(
-        person.id,
-        personDetails2.combined_credits,
-        personDetailsEn?.combined_credits ?? undefined,
+    if (syncResult.status === 'rejected') {
+      console.error(
+        `[person-page] syncPersonCredits failed for ${person.tmdbId}:`,
+        syncResult.reason instanceof Error ? syncResult.reason.message : String(syncResult.reason),
       );
+    }
+    const personDetails2 = detailsResult.status === 'fulfilled' ? detailsResult.value : null;
+    const personDetailsEn = detailsEnResult.status === 'fulfilled' ? detailsEnResult.value : null;
+    if (personDetails2?.combined_credits) {
+      try {
+        await syncCombinedCredits(
+          person.id,
+          personDetails2.combined_credits,
+          personDetailsEn?.combined_credits ?? undefined,
+        );
+      } catch (error) {
+        console.error(
+          `[person-page] syncCombinedCredits failed for ${person.tmdbId}:`,
+          error instanceof Error ? error.message : String(error),
+        );
+      }
     }
   }
 
@@ -85,31 +103,49 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
           tvSeries: true,
         },
         orderBy: {order: 'asc'},
+        take: 100,
       },
       crewCredits: {
         include: {
           movie: true,
           tvSeries: true,
         },
+        take: 100,
       },
-      combinedCredits: true,
+      // Filmography renders every combined credit; the generous cap only
+      // bounds pathological payloads.
+      combinedCredits: {take: 500},
     },
   });
 
   if (!fullPerson) return null;
 
-  const [externalIds, images, translations] = await Promise.all([
+  // Translations stay server-side (localized name/biography below).
+  const [externalIds, images, translations, imageGroups] = await Promise.all([
     prisma.externalId.findFirst({
       where: {entityType: 'person', entityId: fullPerson.id},
     }),
     prisma.mediaImage.findMany({
       where: {entityType: 'person', entityId: fullPerson.id},
       orderBy: {voteAverage: 'desc'},
+      take: 60,
     }),
     prisma.translation.findMany({
       where: {entityType: 'person', entityId: fullPerson.id},
+      select: {iso6391: true, data: true},
+    }),
+    prisma.mediaImage.groupBy({
+      by: ['imageType'],
+      where: {entityType: 'person', entityId: fullPerson.id},
+      _count: {_all: true},
     }),
   ]);
+
+  const imageCounts = {
+    total: imageGroups.reduce((sum, g) => sum + g._count._all, 0),
+    backdrop: imageGroups.find((g) => g.imageType === 'backdrop')?._count._all ?? 0,
+    poster: imageGroups.find((g) => g.imageType === 'poster')?._count._all ?? 0,
+  };
 
   const localizedTitles: Record<string, string> = {};
   if (fullPerson.combinedCredits.length > 0) {
@@ -135,9 +171,11 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
     const [movieTranslations, tvTranslations] = await Promise.all([
       movieIds.length > 0 ? prisma.translation.findMany({
         where: { entityType: 'movie', entityId: { in: movieIds } },
+        select: {entityId: true, iso6391: true, data: true},
       }) : [],
       tvIds.length > 0 ? prisma.translation.findMany({
         where: { entityType: 'tv', entityId: { in: tvIds } },
+        select: {entityId: true, iso6391: true, data: true},
       }) : [],
     ]);
 
@@ -181,7 +219,7 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
     ...fullPerson,
     externalIds,
     images,
-    translations,
+    imageCounts,
     localizedTitles,
     localized: {
       name: getLocalizedField(translations, locale, 'name', fullPerson.name),
