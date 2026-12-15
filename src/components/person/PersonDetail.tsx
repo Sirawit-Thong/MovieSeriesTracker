@@ -8,6 +8,8 @@ import PersonInfo from './PersonInfo';
 import Filmography from './Filmography';
 import MediaGallery from '@/components/media/MediaGallery';
 import ExternalLinks from '@/components/media/ExternalLinks';
+import AddToWatchlistButton from '@/components/watchlist/AddToWatchlistButton';
+import ShareButton from '@/components/shared/ShareButton';
 import SyncButton from '@/components/shared/SyncButton';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
@@ -215,8 +217,10 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
               />
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <AddToWatchlistButton entityType="PERSON" entityId={person.id} />
               <SyncButton type="person" tmdbId={person.tmdbId} />
+              <ShareButton title={displayName} />
             </div>
 
             {displayBiography && (

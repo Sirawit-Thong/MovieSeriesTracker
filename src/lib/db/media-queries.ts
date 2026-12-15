@@ -211,9 +211,13 @@ export async function getMoviesList(
   offset = 0,
   genreId?: number,
   countryCodes?: string[],
+  collectionId?: number,
 ) {
   const conditions: Record<string, unknown>[] = [];
   if (genreId) conditions.push({genres: {some: {genreId}}});
+  // Movie.collectionId is the populated relation (ingestion upserts it);
+  // the CollectionMovie junction is never written, so filter on the FK.
+  if (collectionId) conditions.push({collectionId});
   if (countryCodes?.length) {
     conditions.push({productionCountries: {some: {iso31661: {in: countryCodes}}}});
   }

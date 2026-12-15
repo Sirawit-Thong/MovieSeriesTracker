@@ -13,10 +13,10 @@ export default async function MoviesPage({
   searchParams,
 }: {
   params: Promise<{locale: string}>;
-  searchParams: Promise<{page?: string; genre?: string; country?: string | string[]}>;
+  searchParams: Promise<{page?: string; genre?: string; country?: string | string[]; collection?: string}>;
 }) {
   const {locale} = await params;
-  const {page, genre, country} = await searchParams;
+  const {page, genre, country, collection} = await searchParams;
   setRequestLocale(locale);
 
   const tNav = await getTranslations({locale, namespace: 'Navigation'});
@@ -27,12 +27,13 @@ export default async function MoviesPage({
   const currentPage = Math.min(Math.max(1, Number(page) || 1), 500);
   const offset = (currentPage - 1) * pageSize;
   const genreId = genre ? Number(genre) : undefined;
+  const collectionId = collection ? Number(collection) : undefined;
   const countryCodes = country
     ? Array.isArray(country) ? country : [country]
     : undefined;
 
   const [{items, total}, genres, countries] = await Promise.all([
-    getMoviesList(pageSize, offset, genreId, countryCodes),
+    getMoviesList(pageSize, offset, genreId, countryCodes, collectionId),
     getAllGenres(),
     getAllCountries(),
   ]);
@@ -51,6 +52,7 @@ export default async function MoviesPage({
     const params = new URLSearchParams();
     if (p > 1) params.set('page', String(p));
     if (genreId) params.set('genre', String(genreId));
+    if (collectionId) params.set('collection', String(collectionId));
     countryCodes?.forEach((c) => params.append('country', c));
     const qs = params.toString();
     return `${basePath}${qs ? `?${qs}` : ''}`;
@@ -64,7 +66,7 @@ export default async function MoviesPage({
       </h1>
       <p className="text-foreground/50 mb-6">
         {total} {tNav('movies').toLowerCase()}
-        {(activeGenre || countryCodes?.length) && (
+        {(activeGenre || collectionId || countryCodes?.length) && (
           <a href={basePath} className="ml-3 text-primary hover:underline text-sm">
             ✕ {tCommon('clearFilters')}
           </a>
@@ -85,7 +87,7 @@ export default async function MoviesPage({
         {genres.map((g) => (
           <a
             key={g.id}
-            href={`${basePath}?genre=${g.id}${countryCodes?.length ? countryCodes.map((c) => `&country=${c}`).join('') : ''}`}
+            href={`${basePath}?genre=${g.id}${collectionId ? `&collection=${collectionId}` : ''}${countryCodes?.length ? countryCodes.map((c) => `&country=${c}`).join('') : ''}`}
             className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
               genreId === g.id
                 ? 'bg-primary text-white border-primary'
@@ -102,7 +104,7 @@ export default async function MoviesPage({
       {items.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-xl text-foreground/70">{tMovies('noResults')}</p>
-          {(genreId || countryCodes?.length) && (
+          {(genreId || collectionId || countryCodes?.length) && (
             <a href={basePath} className="text-primary hover:underline text-sm mt-2 inline-block">
               {tCommon('clearFilters')}
             </a>

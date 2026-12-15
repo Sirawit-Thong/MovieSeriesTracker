@@ -380,6 +380,23 @@ export default function ProfilePage() {
         </div>
 
         <div className="bg-surface border border-border rounded-xl p-6">
+          <Link
+            href="/watchlists"
+            className="flex items-center justify-between text-foreground/80 hover:text-white transition-colors group"
+          >
+            <span className="flex items-center gap-2 font-medium">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+              {t('watchlists')}
+            </span>
+            <svg className="w-4 h-4 text-foreground/40 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </Link>
+        </div>
+
+        <div className="bg-surface border border-border rounded-xl p-6">
           <button
             type="button"
             onClick={() => signOut({callbackUrl: '/'})}

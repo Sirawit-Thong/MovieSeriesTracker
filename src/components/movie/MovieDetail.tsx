@@ -13,6 +13,8 @@ import ExternalLinks from '@/components/media/ExternalLinks';
 import RecommendationList from '@/components/media/RecommendationList';
 import {translateJob, translateDepartment, translateStatus} from '@/lib/crew-translations';
 import AddToLibraryButton from '@/components/library/AddToLibraryButton';
+import AddToWatchlistButton from '@/components/watchlist/AddToWatchlistButton';
+import ShareButton from '@/components/shared/ShareButton';
 import SyncButton from '@/components/shared/SyncButton';
 import AnnotationPanel from '@/components/user/AnnotationPanel';
 
@@ -295,9 +297,11 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               )}
             </div>
 
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <AddToLibraryButton entityType="MOVIE" entityId={movie.id} />
+              <AddToWatchlistButton entityType="MOVIE" entityId={movie.id} />
               <SyncButton type="movie" tmdbId={movie.tmdbId} />
+              <ShareButton title={displayTitle} />
             </div>
           </div>
         </div>

@@ -13,6 +13,8 @@ import ExternalLinks from '@/components/media/ExternalLinks';
 import RecommendationList from '@/components/media/RecommendationList';
 import {translateJob, translateDepartment, translateStatus} from '@/lib/crew-translations';
 import AddToLibraryButton from '@/components/library/AddToLibraryButton';
+import AddToWatchlistButton from '@/components/watchlist/AddToWatchlistButton';
+import ShareButton from '@/components/shared/ShareButton';
 import SyncButton from '@/components/shared/SyncButton';
 import AnnotationPanel from '@/components/user/AnnotationPanel';
 
@@ -308,9 +310,11 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               )}
             </div>
 
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <AddToLibraryButton entityType="TV" entityId={series.id} />
+              <AddToWatchlistButton entityType="TV" entityId={series.id} />
               <SyncButton type="tv" tmdbId={series.tmdbId} />
+              <ShareButton title={displayName} />
             </div>
           </div>
         </div>
@@ -426,7 +430,7 @@ export default function TvDetail({series, locale}: TvDetailProps) {
                   {genres.map((genre) => (
                     <Link
                       key={genre.id}
-                      href={`/tv?genre=${genre.id}`}
+                      href={`/tv-series?genre=${genre.id}`}
                       className="px-3 py-1.5 text-sm bg-surface hover:bg-surface-hover border border-border rounded-full text-foreground/80 hover:text-white transition-colors"
                     >
                       {genre.name}

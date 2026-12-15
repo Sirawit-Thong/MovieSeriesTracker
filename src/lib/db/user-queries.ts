@@ -76,6 +76,10 @@ export async function getWatchlists(userId: string) {
     where: {userId},
     include: {
       _count: {select: {items: true}},
+      // Additive (entityType/entityId only) so the detail-page picker can
+      // derive membership from the single GET /api/watchlists response
+      // instead of one GET per list. Existing consumers ignore `items`.
+      items: {select: {entityType: true, entityId: true}},
     },
     orderBy: {updatedAt: 'desc'},
   });

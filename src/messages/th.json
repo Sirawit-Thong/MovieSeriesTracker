@@ -10,7 +10,8 @@
     "admin": "แอดมิน",
     "signIn": "เข้าสู่ระบบ",
     "signUp": "สมัครสมาชิก",
-    "signOut": "ออกจากระบบ"
+    "signOut": "ออกจากระบบ",
+    "watchlists": "Watchlists ของฉัน"
   },
   "Common": {
     "loading": "กำลังโหลด...",
@@ -34,7 +35,10 @@
     "goHome": "กลับหน้าแรก",
     "movieNotFound": "ไม่พบภาพยนตร์",
     "tvSeriesNotFound": "ไม่พบซีรีส์",
-    "personNotFound": "ไม่พบบุคคล"
+    "personNotFound": "ไม่พบบุคคล",
+    "share": "แชร์",
+    "copied": "คัดลอกลิงก์แล้ว",
+    "copyFailed": "คัดลอกลิงก์ไม่สำเร็จ"
   },
   "Footer": {
     "copyright": "สงวนลิขสิทธิ์",
@@ -172,7 +176,9 @@
     "currentEpisode": "ตอนปัจจุบัน",
     "totalEpisodes": "จำนวนตอนทั้งหมด",
     "loadFailed": "โหลดบันทึກไม่สำเร็จ",
-    "remaining": "เหลืออีก {count} ตัวอักษร"
+    "remaining": "เหลืออีก {count} ตัวอักษร",
+    "watchDate": "วันที่รับชม",
+    "clearDate": "ล้างวันที่"
   },
   "Library": {
     "title": "คลังของฉัน",
@@ -272,7 +278,10 @@
     "descriptionPlaceholder": "คำอธิบาย (ไม่บังคับ)",
     "view": "ดู",
     "createNew": "สร้าง Watchlist ใหม่",
-    "watchlistNamePlaceholder": "ชื่อ Watchlist..."
+    "watchlistNamePlaceholder": "ชื่อ Watchlist...",
+    "loadFailed": "โหลด Watchlist ไม่สำเร็จ",
+    "updateFailed": "อัปเดต Watchlist ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+    "createFailed": "สร้าง Watchlist ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
   },
   "Person": {
     "biography": "ประวัติ",
@@ -588,6 +597,7 @@
     "newPasswordTooShort": "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร",
     "passwordsDoNotMatch": "รหัสผ่านไม่ตรงกัน",
     "changePasswordFailed": "เปลี่ยนรหัสผ่านไม่สำเร็จ",
-    "passwordChanged": "เปลี่ยนรหัสผ่านแล้ว"
+    "passwordChanged": "เปลี่ยนรหัสผ่านแล้ว",
+    "watchlists": "Watchlists ของฉัน"
   }
 }

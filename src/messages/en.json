@@ -10,7 +10,8 @@
     "admin": "Admin",
     "signIn": "Sign in",
     "signUp": "Sign up",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "watchlists": "Watchlists"
   },
   "Common": {
     "loading": "Loading...",
@@ -34,7 +35,10 @@
     "goHome": "Go home",
     "movieNotFound": "Movie Not Found",
     "tvSeriesNotFound": "TV Series Not Found",
-    "personNotFound": "Person Not Found"
+    "personNotFound": "Person Not Found",
+    "share": "Share",
+    "copied": "Link copied",
+    "copyFailed": "Failed to copy link"
   },
   "Footer": {
     "copyright": "All rights reserved",
@@ -172,7 +176,9 @@
     "currentEpisode": "Current Episode",
     "totalEpisodes": "Total Episodes",
     "loadFailed": "Failed to load annotations",
-    "remaining": "{count} remaining"
+    "remaining": "{count} remaining",
+    "watchDate": "Watch Date",
+    "clearDate": "Clear date"
   },
   "Library": {
     "title": "My Library",
@@ -272,7 +278,10 @@
     "descriptionPlaceholder": "Optional description",
     "view": "View",
     "createNew": "Create new watchlist",
-    "watchlistNamePlaceholder": "Watchlist name..."
+    "watchlistNamePlaceholder": "Watchlist name...",
+    "loadFailed": "Failed to load watchlists",
+    "updateFailed": "Failed to update watchlist. Please try again.",
+    "createFailed": "Failed to create watchlist. Please try again."
   },
   "Person": {
     "biography": "Biography",
@@ -588,6 +597,7 @@
     "newPasswordTooShort": "New password must be at least 8 characters",
     "passwordsDoNotMatch": "Passwords do not match",
     "changePasswordFailed": "Failed to change password",
-    "passwordChanged": "Password changed"
+    "passwordChanged": "Password changed",
+    "watchlists": "My Watchlists"
   }
 }
