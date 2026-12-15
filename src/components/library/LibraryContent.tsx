@@ -9,7 +9,7 @@ import LibraryFilterBar, {type FilterType, type LibrarySortBy, type ViewMode} fr
 import {getDisplayName} from '@/lib/i18n/country-names';
 import TmdbImage from '@/components/ui/TmdbImage';
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 50;
 
 const TMDB_IMG = 'https://image.tmdb.org/t/p';
 const TMDB_IMG_W300 = `${TMDB_IMG}/w300`;
