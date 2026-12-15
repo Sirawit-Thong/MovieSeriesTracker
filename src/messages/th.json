@@ -143,6 +143,7 @@
     "notes": "บันทึก",
     "addToWatchlist": "เพิ่มใน Watchlist",
     "saved": "บันทึกแล้ว",
+    "saveFailed": "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
     "episodeTracking": "ความคืบหน้าตอน",
     "currentEpisode": "ตอนปัจจุบัน",
     "totalEpisodes": "จำนวนตอนทั้งหมด"

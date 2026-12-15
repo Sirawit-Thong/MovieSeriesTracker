@@ -13,7 +13,8 @@ type MediaItem = {
 
 /**
  * Batch-resolve localized titles for a list of media items.
- * Returns a map of tmdbId → localized title.
+ * Returns a map of `type:tmdbId` → localized title (e.g. `movie:100`).
+ * Keyed by type+tmdbId because movie and TV share the tmdbId space.
  * Falls back to the base English title if no translation exists.
  *
  * Items carrying both `id` and a base title/name skip the tmdbId→DB-id
@@ -26,7 +27,7 @@ export async function resolveLocalizedTitles(
   locale: string,
   items: MediaItem[],
   options?: {filterTranslationsByLocale?: boolean},
-): Promise<Record<number, string>> {
+): Promise<Record<string, string>> {
   if (items.length === 0) return {};
 
   // Dedupe by type:tmdbId (first occurrence wins) so repeated items cost once.
@@ -129,17 +130,17 @@ export async function resolveLocalizedTitles(
   }
 
   // Resolve localized titles
-  const titles: Record<number, string> = {};
+  const titles: Record<string, string> = {};
 
   for (const movie of movies) {
     const trans = movieTransByEntity.get(movie.id) || [];
-    titles[movie.tmdbId] =
+    titles[`movie:${movie.tmdbId}`] =
       getLocalizedField(trans, locale, 'name', movie.title) ?? movie.title;
   }
 
   for (const tv of tvSeries) {
     const trans = tvTransByEntity.get(tv.id) || [];
-    titles[tv.tmdbId] =
+    titles[`tv:${tv.tmdbId}`] =
       getLocalizedField(trans, locale, 'name', tv.name) ?? tv.name;
   }
 

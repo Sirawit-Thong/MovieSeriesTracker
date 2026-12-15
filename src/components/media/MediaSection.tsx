@@ -17,7 +17,7 @@ type MediaSectionProps = {
   }>;
   type: 'movie' | 'tv';
   horizontal?: boolean;
-  localizedTitles?: Record<number, string>;
+  localizedTitles?: Record<string, string>;
   /** Gates all per-branch priority thresholds; only the first section sets it. */
   priority?: boolean;
 };
@@ -30,7 +30,7 @@ function HorizontalScroll({
 }: {
   items: MediaSectionProps['items'];
   type: 'movie' | 'tv';
-  localizedTitles: Record<number, string>;
+  localizedTitles: Record<string, string>;
   priority?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -125,7 +125,7 @@ function HorizontalScroll({
           >
             <MediaCard
               tmdbId={item.tmdbId}
-              title={localizedTitles[item.tmdbId] || item.title || item.name || ''}
+              title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
               posterPath={item.posterPath}
               voteAverage={item.voteAverage}
               type={type}
@@ -171,7 +171,7 @@ export default function MediaSection({
             <MediaCard
               key={item.id}
               tmdbId={item.tmdbId}
-              title={localizedTitles[item.tmdbId] || item.title || item.name || ''}
+              title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
               posterPath={item.posterPath}
               voteAverage={item.voteAverage}
               type={type}
@@ -200,7 +200,7 @@ export default function MediaSection({
                 <MediaCard
                   key={item.id}
                   tmdbId={item.tmdbId}
-                  title={localizedTitles[item.tmdbId] || item.title || item.name || ''}
+                  title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
                   posterPath={item.posterPath}
                   voteAverage={item.voteAverage}
                   type={type}

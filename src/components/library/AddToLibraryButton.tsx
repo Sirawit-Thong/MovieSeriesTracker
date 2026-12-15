@@ -3,14 +3,9 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useSession} from 'next-auth/react';
 import {useTranslations} from 'next-intl';
+import {useAnnotationContext, type AnnotationData} from '@/components/user/AnnotationProvider';
 
-type Annotation = {
-  id: number;
-  entityType: string;
-  entityId: number;
-  watchStatus: string | null;
-  personalRating: number | null;
-};
+type Annotation = AnnotationData;
 
 type AddToLibraryButtonProps = {
   entityType: 'MOVIE' | 'TV';
@@ -30,7 +25,18 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   const tAnnotation = useTranslations('annotation');
   const {data: session} = useSession();
 
-  const [annotation, setAnnotation] = useState<Annotation | null>(null);
+  // Shared annotation state when wrapped by AnnotationProvider (detail pages);
+  // local state only is the standalone fallback.
+  const ctx = useAnnotationContext();
+  const hasCtx = ctx !== null;
+  const ctxSetAnnotationData = ctx?.setAnnotationData;
+
+  const [localAnnotation, setLocalAnnotation] = useState<Annotation | null>(null);
+  const applyAnnotation = useCallback((next: Annotation | null) => {
+    setLocalAnnotation(next);
+    ctxSetAnnotationData?.(next);
+  }, [ctxSetAnnotationData]);
+  const annotation = ctx ? ctx.annotation : localAnnotation;
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -66,16 +72,17 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
     }
   }, [entityType, entityId]);
 
-  // Check if already in library
+  // Check if already in library (standalone fallback; the provider owns the
+  // fetch when present so detail pages only fetch once)
   useEffect(() => {
-    if (!session?.user) return;
+    if (hasCtx || !session?.user) return;
 
     let cancelled = false;
 
     checkAnnotation()
       .then((data) => {
         if (!cancelled && data !== null) {
-          setAnnotation(data);
+          applyAnnotation(data);
         }
       })
       .finally(() => {
@@ -87,7 +94,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
     return () => {
       cancelled = true;
     };
-  }, [session, checkAnnotation]);
+  }, [session, checkAnnotation, hasCtx, applyAnnotation]);
 
   const addToLibrary = useCallback(async (status: string = 'WANT_TO_WATCH') => {
     if (!session?.user) return;
@@ -105,7 +112,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
       });
       if (res.ok) {
         const data = await res.json();
-        setAnnotation(data);
+        applyAnnotation(data);
         setJustAdded(true);
         if (justAddedTimer.current) clearTimeout(justAddedTimer.current);
         justAddedTimer.current = setTimeout(() => setJustAdded(false), 2000);
@@ -118,7 +125,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
       setIsSaving(false);
       setShowDropdown(false);
     }
-  }, [session, entityType, entityId]);
+  }, [session, entityType, entityId, applyAnnotation]);
 
   const changeStatus = useCallback(async (newStatus: string) => {
     if (!session?.user || !annotation) return;
@@ -134,7 +141,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
       });
       if (res.ok) {
         const data = await res.json();
-        setAnnotation(data);
+        applyAnnotation(data);
       } else {
         setError('changeStatusError');
       }
@@ -144,7 +151,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
       setIsSaving(false);
       setShowDropdown(false);
     }
-  }, [session, annotation]);
+  }, [session, annotation, applyAnnotation]);
 
   const removeFromLibrary = useCallback(async () => {
     if (!session?.user || !annotation) return;
@@ -155,7 +162,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
         method: 'DELETE',
       });
       if (res.ok) {
-        setAnnotation(null);
+        applyAnnotation(null);
       } else {
         setError('removeError');
       }
@@ -165,13 +172,13 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
       setIsSaving(false);
       setShowDropdown(false);
     }
-  }, [session, annotation]);
+  }, [session, annotation, applyAnnotation]);
 
   // Don't show for non-logged-in users
   if (!session?.user) return null;
 
-  // Loading state
-  if (isLoading) {
+  // Loading state (provider fetch state when wrapped, local otherwise)
+  if (ctx ? ctx.isLoading : isLoading) {
     return (
       <div className="h-10 w-36 bg-surface animate-pulse rounded-lg border border-border" />
     );

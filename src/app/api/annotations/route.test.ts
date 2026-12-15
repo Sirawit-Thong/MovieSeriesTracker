@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { POST } from './route';
+import { GET, POST } from './route';
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -88,6 +88,31 @@ describe('POST /api/annotations', () => {
     expect(payload.totalEpisodes).toBeUndefined();
     expect(payload.notes).toBeUndefined();
     expect(payload.watchDate).toBeUndefined();
+  });
+
+  it('GET returns 500 JSON when auth() throws', async () => {
+    mocks.auth.mockRejectedValue(new Error('auth exploded'));
+
+    const response = await GET(
+      new Request('http://localhost/api/annotations?entityType=MOVIE&entityId=42'),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({error: 'Internal server error'});
+    expect(mocks.getAnnotation).not.toHaveBeenCalled();
+    expect(mocks.getUserAnnotations).not.toHaveBeenCalled();
+  });
+
+  it('POST returns 500 JSON when auth() throws', async () => {
+    mocks.auth.mockRejectedValue(new Error('auth exploded'));
+
+    const response = await POST(
+      makeRequest({ entityType: 'MOVIE', entityId: 42, personalRating: 4 }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({error: 'Internal server error'});
+    expect(mocks.upsertAnnotation).not.toHaveBeenCalled();
   });
 
   it('explicit personalRating null still clears the rating', async () => {

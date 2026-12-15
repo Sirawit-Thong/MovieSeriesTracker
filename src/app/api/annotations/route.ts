@@ -22,7 +22,12 @@ const VALID_WATCH_STATUSES: readonly WatchStatus[] = [
 // ── GET ──────────────────────────────────────────────────────
 
 export async function GET(request: Request) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }
@@ -72,7 +77,12 @@ export async function GET(request: Request) {
 // ── POST ─────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }

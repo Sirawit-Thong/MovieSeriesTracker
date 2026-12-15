@@ -4,20 +4,7 @@ import {useState, useEffect, useCallback} from 'react';
 import {useSession} from 'next-auth/react';
 import PersonalRating from './PersonalRating';
 import UserNotes from './UserNotes';
-
-type AnnotationData = {
-  id: number;
-  entityType: string;
-  entityId: number;
-  watchStatus: string | null;
-  personalRating: number | null;
-  currentEpisode: number | null;
-  totalEpisodes: number | null;
-  notes: string | null;
-  watchDate: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+import {useAnnotationContext, type AnnotationData} from './AnnotationProvider';
 
 type AnnotationPanelProps = {
   entityType: 'MOVIE' | 'TV' | 'PERSON';
@@ -25,12 +12,19 @@ type AnnotationPanelProps = {
 };
 
 export default function AnnotationPanel({entityType, entityId}: AnnotationPanelProps) {
-  const [annotation, setAnnotation] = useState<AnnotationData | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const ctx = useAnnotationContext();
+  const hasCtx = ctx !== null;
+  const ctxPatchAnnotation = ctx?.patchAnnotation;
+  const ctxSetAnnotationData = ctx?.setAnnotationData;
+
+  const [localAnnotation, setLocalAnnotation] = useState<AnnotationData | null>(null);
+  const [localLoaded, setLocalLoaded] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
   const {status} = useSession();
 
+  // Fallback standalone fetch — only when no AnnotationProvider wraps this panel.
   useEffect(() => {
-    if (status !== 'authenticated') return;
+    if (hasCtx || status !== 'authenticated') return;
     let cancelled = false;
 
     async function fetchAnnotation() {
@@ -41,33 +35,48 @@ export default function AnnotationPanel({entityType, entityId}: AnnotationPanelP
         if (!res.ok) throw new Error('Failed to fetch annotation');
         const data = await res.json();
         if (!cancelled) {
-          setAnnotation(data);
-          setError(null);
+          setLocalAnnotation(data);
+          setLocalError(null);
+          setLocalLoaded(true);
         }
       } catch {
         if (!cancelled) {
-          setError('Failed to load annotations');
+          setLocalError('Failed to load annotations');
+          setLocalLoaded(true);
         }
       }
     }
 
     fetchAnnotation();
     return () => { cancelled = true; };
-  }, [status, entityType, entityId]);
+  }, [hasCtx, status, entityType, entityId]);
 
   const handleRatingChange = useCallback((rating: number | null) => {
-    setAnnotation((prev) =>
+    setLocalAnnotation((prev) =>
       prev ? {...prev, personalRating: rating} : prev
     );
-  }, []);
+    ctxPatchAnnotation?.({personalRating: rating});
+  }, [ctxPatchAnnotation]);
 
   const handleNotesChange = useCallback((notes: string | null) => {
-    setAnnotation((prev) =>
+    setLocalAnnotation((prev) =>
       prev ? {...prev, notes} : prev
     );
-  }, []);
+    ctxPatchAnnotation?.({notes});
+  }, [ctxPatchAnnotation]);
 
-  if (status === 'loading') {
+  const handleAnnotationSaved = useCallback((data: AnnotationData) => {
+    setLocalAnnotation(data);
+    ctxSetAnnotationData?.(data);
+  }, [ctxSetAnnotationData]);
+
+  const annotation = ctx ? ctx.annotation : localAnnotation;
+  const error = ctx ? ctx.error : localError;
+  const isPanelLoading =
+    status === 'loading' ||
+    (ctx ? ctx.isLoading : status === 'authenticated' && !localLoaded);
+
+  if (isPanelLoading) {
     return (
       <div className="bg-surface rounded-lg border border-border p-6 space-y-4">
         <div className="animate-pulse space-y-4">
@@ -98,6 +107,7 @@ export default function AnnotationPanel({entityType, entityId}: AnnotationPanelP
         entityId={entityId}
         initialRating={annotation?.personalRating ?? null}
         onRatingChange={handleRatingChange}
+        onAnnotationSaved={handleAnnotationSaved}
       />
 
       <UserNotes
@@ -105,6 +115,7 @@ export default function AnnotationPanel({entityType, entityId}: AnnotationPanelP
         entityId={entityId}
         initialNotes={annotation?.notes ?? ''}
         onNotesChange={handleNotesChange}
+        onAnnotationSaved={handleAnnotationSaved}
       />
     </div>
   );

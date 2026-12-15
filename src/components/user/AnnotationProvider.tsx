@@ -1,0 +1,128 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { useSession } from 'next-auth/react';
+
+export type AnnotationData = {
+  id: number;
+  entityType: string;
+  entityId: number;
+  watchStatus: string | null;
+  personalRating: number | null;
+  currentEpisode: number | null;
+  totalEpisodes: number | null;
+  notes: string | null;
+  watchDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type AnnotationContextValue = {
+  entityType: 'MOVIE' | 'TV' | 'PERSON';
+  entityId: number;
+  annotation: AnnotationData | null;
+  isLoading: boolean;
+  error: string | null;
+  setAnnotationData: (next: AnnotationData | null) => void;
+  patchAnnotation: (patch: Partial<AnnotationData>) => void;
+};
+
+const AnnotationContext = createContext<AnnotationContextValue | null>(null);
+
+export function useAnnotationContext(): AnnotationContextValue | null {
+  return useContext(AnnotationContext);
+}
+
+type AnnotationProviderProps = {
+  entityType: 'MOVIE' | 'TV' | 'PERSON';
+  entityId: number;
+  children: ReactNode;
+};
+
+/**
+ * Owns the single annotation fetch + state for a detail page, shared by
+ * AddToLibraryButton and AnnotationPanel so edits via either stay in sync
+ * without a reload. Consumers fall back to their own fetch when no provider
+ * wraps them.
+ */
+export default function AnnotationProvider({
+  entityType,
+  entityId,
+  children,
+}: AnnotationProviderProps) {
+  const { status } = useSession();
+  const [annotation, setAnnotation] = useState<AnnotationData | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Render-time reset when the entity changes (React-sanctioned pattern,
+  // same as AddToLibraryButton's session adjustment).
+  const entityKey = `${entityType}:${entityId}`;
+  const [prevEntityKey, setPrevEntityKey] = useState(entityKey);
+  if (prevEntityKey !== entityKey) {
+    setPrevEntityKey(entityKey);
+    setAnnotation(null);
+    setLoaded(false);
+    setError(null);
+  }
+
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+    let cancelled = false;
+
+    async function fetchAnnotation() {
+      try {
+        const res = await fetch(`/api/annotations?entityType=${entityType}&entityId=${entityId}`);
+        if (!res.ok) throw new Error('Failed to fetch annotation');
+        const data = await res.json();
+        if (!cancelled) {
+          setAnnotation(data);
+          setError(null);
+          setLoaded(true);
+        }
+      } catch {
+        if (!cancelled) {
+          setError('Failed to load annotations');
+          setLoaded(true);
+        }
+      }
+    }
+
+    fetchAnnotation();
+    return () => {
+      cancelled = true;
+    };
+  }, [status, entityType, entityId]);
+
+  const setAnnotationData = useCallback((next: AnnotationData | null) => {
+    setAnnotation(next);
+    setLoaded(true);
+  }, []);
+
+  const patchAnnotation = useCallback((patch: Partial<AnnotationData>) => {
+    setAnnotation((prev) => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
+  const value = useMemo<AnnotationContextValue>(
+    () => ({
+      entityType,
+      entityId,
+      annotation,
+      isLoading: status === 'loading' || (status === 'authenticated' && !loaded),
+      error,
+      setAnnotationData,
+      patchAnnotation,
+    }),
+    [entityType, entityId, annotation, status, loaded, error, setAnnotationData, patchAnnotation],
+  );
+
+  return <AnnotationContext.Provider value={value}>{children}</AnnotationContext.Provider>;
+}

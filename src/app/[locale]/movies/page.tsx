@@ -116,7 +116,7 @@ export default async function MoviesPage({
               <MediaCard
                 key={movie.id}
                 tmdbId={movie.tmdbId}
-                title={localizedTitles[movie.tmdbId] || movie.title}
+                title={localizedTitles[`movie:${movie.tmdbId}`] || movie.title}
                 posterPath={movie.posterPath}
                 voteAverage={movie.voteAverage}
                 type="movie"

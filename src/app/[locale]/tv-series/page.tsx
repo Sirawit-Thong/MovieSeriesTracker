@@ -115,7 +115,7 @@ export default async function TvSeriesPage({
               <MediaCard
                 key={tv.id}
                 tmdbId={tv.tmdbId}
-                title={localizedTitles[tv.tmdbId] || tv.name}
+                title={localizedTitles[`tv:${tv.tmdbId}`] || tv.name}
                 posterPath={tv.posterPath}
                 voteAverage={tv.voteAverage}
                 type="tv"

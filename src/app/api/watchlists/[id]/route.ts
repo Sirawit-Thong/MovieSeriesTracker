@@ -17,7 +17,12 @@ export async function GET(
   _request: Request,
   {params}: {params: Promise<{id: string}>}
 ) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }
@@ -50,7 +55,12 @@ export async function PUT(
   request: Request,
   {params}: {params: Promise<{id: string}>}
 ) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }
@@ -133,7 +143,12 @@ export async function DELETE(
   _request: Request,
   {params}: {params: Promise<{id: string}>}
 ) {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }

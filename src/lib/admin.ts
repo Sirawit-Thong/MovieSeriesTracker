@@ -14,7 +14,12 @@ type SessionUser = {
  * Returns the session user if authorized, or sends a 403 response and returns null.
  */
 export async function requireAdmin(): Promise<{user: SessionUser; response?: never} | {user?: never; response: NextResponse}> {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return {response: NextResponse.json({error: 'Internal server error'}, {status: 500})};
+  }
   const user = session?.user as SessionUser | undefined;
 
   if (!user || user.role !== 'ADMIN' || user.banned === true) {

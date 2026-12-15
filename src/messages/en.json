@@ -143,6 +143,7 @@
     "notes": "Your Notes",
     "addToWatchlist": "Add to Watchlist",
     "saved": "Saved",
+    "saveFailed": "Failed to save. Please try again.",
     "episodeTracking": "Episode Progress",
     "currentEpisode": "Current Episode",
     "totalEpisodes": "Total Episodes"

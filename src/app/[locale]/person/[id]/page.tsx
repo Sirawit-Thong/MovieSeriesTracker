@@ -114,7 +114,7 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
   ]);
 
   // Resolve localized titles for combined credits from our translations table
-  const localizedTitles: Record<number, string> = {};
+  const localizedTitles: Record<string, string> = {};
   if (fullPerson.combinedCredits.length > 0) {
     const uniqueMediaIds = [...new Set(fullPerson.combinedCredits.map(c => c.mediaId))];
     
@@ -161,18 +161,25 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
       tvTranslationsByEntity.set(t.entityId, existing);
     }
 
-    // Resolve localized titles
-    for (const tmdbId of uniqueMediaIds) {
-      const movie = movieMap.get(tmdbId);
-      if (movie) {
-        const trans = movieTranslationsByEntity.get(movie.id) || [];
-        localizedTitles[tmdbId] = getLocalizedField(trans, locale, 'name', movie.title) ?? movie.title;
-        continue;
-      }
-      const tv = tvMap.get(tmdbId);
-      if (tv) {
-        const trans = tvTranslationsByEntity.get(tv.id) || [];
-        localizedTitles[tmdbId] = getLocalizedField(trans, locale, 'name', tv.name) ?? tv.name;
+    // Resolve localized titles, keyed by type:tmdbId (movie/TV share tmdbIds)
+    const uniqueCredits = [
+      ...new Map(
+        fullPerson.combinedCredits.map((c) => [`${c.mediaType}:${c.mediaId}`, c]),
+      ).values(),
+    ];
+    for (const credit of uniqueCredits) {
+      if (credit.mediaType === 'movie') {
+        const movie = movieMap.get(credit.mediaId);
+        if (movie) {
+          const trans = movieTranslationsByEntity.get(movie.id) || [];
+          localizedTitles[`movie:${credit.mediaId}`] = getLocalizedField(trans, locale, 'name', movie.title) ?? movie.title;
+        }
+      } else if (credit.mediaType === 'tv') {
+        const tv = tvMap.get(credit.mediaId);
+        if (tv) {
+          const trans = tvTranslationsByEntity.get(tv.id) || [];
+          localizedTitles[`tv:${credit.mediaId}`] = getLocalizedField(trans, locale, 'name', tv.name) ?? tv.name;
+        }
       }
     }
   }

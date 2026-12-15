@@ -4,6 +4,7 @@ import {cache} from 'react';
 import {setRequestLocale} from 'next-intl/server';
 import {prisma} from '@/lib/db';
 import TvDetail from '@/components/tv/TvDetail';
+import AnnotationProvider from '@/components/user/AnnotationProvider';
 import {getLocalizedField} from '@/lib/ingestion/translation-sync';
 import {ensureMediaCredits} from '@/lib/ingestion/media-credit-sync';
 import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
@@ -148,13 +149,13 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
     recommendations: [
       ...recMovies.map((m) => ({
         ...m,
-        title: recLocalizedTitles[m.tmdbId] || m.title,
+        title: recLocalizedTitles[`movie:${m.tmdbId}`] || m.title,
         mediaType: 'movie' as const,
       })),
       ...recTv.map((tv) => ({
         id: tv.id,
         tmdbId: tv.tmdbId,
-        title: recLocalizedTitles[tv.tmdbId] || tv.name,
+        title: recLocalizedTitles[`tv:${tv.tmdbId}`] || tv.name,
         posterPath: tv.posterPath,
         backdropPath: tv.backdropPath,
         voteAverage: tv.voteAverage,
@@ -215,5 +216,9 @@ export default async function TvPage({params}: TvPageProps) {
     notFound();
   }
 
-  return <TvDetail series={series} locale={locale} />;
+  return (
+    <AnnotationProvider entityType="TV" entityId={series.id}>
+      <TvDetail series={series} locale={locale} />
+    </AnnotationProvider>
+  );
 }

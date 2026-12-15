@@ -3,7 +3,12 @@ import {auth} from '@/lib/auth/config';
 import {prisma} from '@/lib/db';
 
 export async function GET() {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch {
+    return NextResponse.json({error: 'Internal server error'}, {status: 500});
+  }
   if (!session?.user?.id) {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }

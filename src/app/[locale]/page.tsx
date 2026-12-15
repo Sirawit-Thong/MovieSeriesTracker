@@ -130,7 +130,7 @@ type HomePageContentProps = {
   popularTv: MediaItem[];
   topRatedMovies: MediaItem[];
   topRatedTv: MediaItem[];
-  localizedTitles: Record<number, string>;
+  localizedTitles: Record<string, string>;
 };
 
 function HomePageContent({

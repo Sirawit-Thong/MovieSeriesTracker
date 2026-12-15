@@ -103,6 +103,20 @@ export default function LibraryFilterBar({
 
   const closeSheet = () => setSheetOpen(false);
 
+  // Auto-close the mobile sheet when the viewport crosses to >= md, where
+  // the sheet is not rendered (md:hidden) and the desktop toolbar takes over.
+  // Closing via setSheetOpen runs the existing scroll-lock/focus-return cleanup.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    function handleChange(e: MediaQueryListEvent) {
+      if (e.matches) {
+        setSheetOpen(false);
+      }
+    }
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
   // Sheet keyboard handling lives on document while open, so Esc/Tab still
   // work when focus has fallen back to <body> (e.g. the focused element
   // unmounted) instead of staying inside the sheet subtree.

@@ -118,7 +118,7 @@ type PersonDetailProps = {
       name: string | null;
       biography: string | null;
     };
-    localizedTitles?: Record<number, string>;
+    localizedTitles?: Record<string, string>;
   };
   locale: string;
 };

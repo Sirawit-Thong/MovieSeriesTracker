@@ -4,6 +4,7 @@ import {cache} from 'react';
 import {setRequestLocale} from 'next-intl/server';
 import {prisma} from '@/lib/db';
 import MovieDetail from '@/components/movie/MovieDetail';
+import AnnotationProvider from '@/components/user/AnnotationProvider';
 import {getLocalizedField} from '@/lib/ingestion/translation-sync';
 import {ensureMediaCredits} from '@/lib/ingestion/media-credit-sync';
 import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
@@ -138,13 +139,13 @@ const getMovieById = cache(async function getMovieById(id: number, locale: strin
     recommendations: [
       ...recMovies.map((m) => ({
         ...m,
-        title: recLocalizedTitles[m.tmdbId] || m.title,
+        title: recLocalizedTitles[`movie:${m.tmdbId}`] || m.title,
         mediaType: 'movie' as const,
       })),
       ...recTv.map((tv) => ({
         id: tv.id,
         tmdbId: tv.tmdbId,
-        title: recLocalizedTitles[tv.tmdbId] || tv.name,
+        title: recLocalizedTitles[`tv:${tv.tmdbId}`] || tv.name,
         posterPath: tv.posterPath,
         backdropPath: tv.backdropPath,
         voteAverage: tv.voteAverage,
@@ -205,5 +206,9 @@ export default async function MoviePage({params}: MoviePageProps) {
     notFound();
   }
 
-  return <MovieDetail movie={movie} locale={locale} />;
+  return (
+    <AnnotationProvider entityType="MOVIE" entityId={movie.id}>
+      <MovieDetail movie={movie} locale={locale} />
+    </AnnotationProvider>
+  );
 }

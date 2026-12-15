@@ -2,12 +2,14 @@
 
 import {useState, useRef, useEffect, useCallback} from 'react';
 import {useTranslations} from 'next-intl';
+import type {AnnotationData} from './AnnotationProvider';
 
 type UserNotesProps = {
   entityType: 'MOVIE' | 'TV' | 'PERSON';
   entityId: number;
   initialNotes?: string | null;
   onNotesChange?: (notes: string | null) => void;
+  onAnnotationSaved?: (annotation: AnnotationData) => void;
 };
 
 const MAX_CHARACTERS = 2000;
@@ -17,12 +19,22 @@ export default function UserNotes({
   entityId,
   initialNotes = '',
   onNotesChange,
+  onAnnotationSaved,
 }: UserNotesProps) {
   const t = useTranslations();
   const [notes, setNotes] = useState<string>(initialNotes ?? '');
+  // Sync when the parent value arrives after mount or is cleared (render-time
+  // adjustment, same pattern as AddToLibraryButton).
+  const normalizedInitialNotes = initialNotes ?? '';
+  const [prevInitialNotes, setPrevInitialNotes] = useState(normalizedInitialNotes);
+  if (prevInitialNotes !== normalizedInitialNotes) {
+    setPrevInitialNotes(normalizedInitialNotes);
+    setNotes(normalizedInitialNotes);
+  }
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -40,7 +52,7 @@ export default function UserNotes({
       setIsSaving(true);
       try {
         const trimmed = value.trim();
-        await fetch('/api/annotations', {
+        const res = await fetch('/api/annotations', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
@@ -49,17 +61,27 @@ export default function UserNotes({
             notes: trimmed.length > 0 ? trimmed : null,
           }),
         });
+        if (!res.ok) throw new Error('Failed to save notes');
+        const data = await res.json().catch(() => null);
+        setSaveError(false);
         setShowSaved(true);
         if (savedTimeoutRef.current) clearTimeout(savedTimeoutRef.current);
         savedTimeoutRef.current = setTimeout(() => setShowSaved(false), 2000);
-        onNotesChange?.(trimmed.length > 0 ? trimmed : null);
+        if (data) {
+          onAnnotationSaved?.(data as AnnotationData);
+        } else {
+          onNotesChange?.(trimmed.length > 0 ? trimmed : null);
+        }
       } catch {
-        // Notes remain as-is on failure
+        // Keep the typed text for retry, but never claim it saved and
+        // leave the parent annotation unchanged.
+        setShowSaved(false);
+        setSaveError(true);
       } finally {
         setIsSaving(false);
       }
     },
-    [entityType, entityId, onNotesChange]
+    [entityType, entityId, onNotesChange, onAnnotationSaved]
   );
 
   function handleBlur() {
@@ -70,6 +92,7 @@ export default function UserNotes({
     const value = e.target.value;
     if (value.length <= MAX_CHARACTERS) {
       setNotes(value);
+      setSaveError(false);
     }
   }
 
@@ -143,6 +166,12 @@ export default function UserNotes({
             </span>
           )}
         </div>
+
+        {saveError && (
+          <p role="alert" className="mt-1 text-xs text-red-400">
+            {t('annotation.saveFailed')}
+          </p>
+        )}
       </div>
     </div>
   );

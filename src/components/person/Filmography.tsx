@@ -31,7 +31,7 @@ type CombinedCredit = {
 
 type FilmographyProps = {
   combinedCredits: CombinedCredit[];
-  localizedTitles?: Record<number, string>;
+  localizedTitles?: Record<string, string>;
 };
 
 function extractYear(releaseDate: string | null): number {
@@ -214,7 +214,7 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium text-foreground/90 group-hover:text-white truncate transition-colors">
-                            {localizedTitles[credit.mediaId] || credit.title || '—'}
+                            {localizedTitles[`${credit.mediaType}:${credit.mediaId}`] || credit.title || '—'}
                           </p>
                           <span className={`flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                             isTv

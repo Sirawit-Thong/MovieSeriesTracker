@@ -2,12 +2,14 @@
 
 import {useState, useCallback} from 'react';
 import {useTranslations} from 'next-intl';
+import type {AnnotationData} from './AnnotationProvider';
 
 type PersonalRatingProps = {
   entityType: 'MOVIE' | 'TV' | 'PERSON';
   entityId: number;
   initialRating?: number | null;
   onRatingChange?: (rating: number | null) => void;
+  onAnnotationSaved?: (annotation: AnnotationData) => void;
 };
 
 export default function PersonalRating({
@@ -15,36 +17,51 @@ export default function PersonalRating({
   entityId,
   initialRating = null,
   onRatingChange,
+  onAnnotationSaved,
 }: PersonalRatingProps) {
   const t = useTranslations();
   const [rating, setRating] = useState<number | null>(initialRating);
+  // Sync when the parent value arrives after mount or is cleared (render-time
+  // adjustment, same pattern as AddToLibraryButton).
+  const [prevInitialRating, setPrevInitialRating] = useState(initialRating);
+  if (prevInitialRating !== initialRating) {
+    setPrevInitialRating(initialRating);
+    setRating(initialRating);
+  }
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   const saveRating = useCallback(
-    async (newRating: number | null) => {
+    async (newRating: number | null, prevRating: number | null) => {
       setIsSaving(true);
       try {
-        await fetch('/api/annotations', {
+        const res = await fetch('/api/annotations', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({entityType, entityId, personalRating: newRating}),
         });
+        if (!res.ok) throw new Error('Failed to save rating');
+        const data = await res.json().catch(() => null);
+        if (data) onAnnotationSaved?.(data as AnnotationData);
       } catch {
-        setRating(rating);
-        onRatingChange?.(rating);
+        setRating(prevRating);
+        onRatingChange?.(prevRating);
+        setSaveError(true);
       } finally {
         setIsSaving(false);
       }
     },
-    [entityType, entityId, rating, onRatingChange]
+    [entityType, entityId, onRatingChange, onAnnotationSaved]
   );
 
   function handleRatingClick(value: number) {
+    const prevRating = rating;
     const newRating = rating === value ? null : value;
     setRating(newRating);
     onRatingChange?.(newRating);
-    saveRating(newRating);
+    setSaveError(false);
+    saveRating(newRating, prevRating);
   }
 
   const displayRating = hoverRating ?? rating;
@@ -89,6 +106,12 @@ export default function PersonalRating({
           {displayRating !== null ? `${displayRating}/5` : '\u2014'}
         </span>
       </div>
+
+      {saveError && (
+        <p role="alert" className="mt-2 text-sm text-red-400">
+          {t('annotation.saveFailed')}
+        </p>
+      )}
     </div>
   );
 }
