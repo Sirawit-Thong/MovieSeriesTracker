@@ -219,7 +219,7 @@ export default function TvDetail({series, locale}: TvDetailProps) {
     ? `${TMDB_IMAGE_BASE}/w1280${series.backdropPath}`
     : null;
   const posterSrc = series.posterPath
-    ? `${TMDB_IMAGE_BASE}/w500${series.posterPath}`
+    ? `${TMDB_IMAGE_BASE}/w342${series.posterPath}`
     : null;
   const rating = series.voteAverage !== null ? series.voteAverage.toFixed(1) : null;
 
@@ -262,8 +262,7 @@ export default function TvDetail({series, locale}: TvDetailProps) {
                 src={posterSrc}
                 alt={displayName}
                 fill
-                fetchPriority="high"
-                loading="eager"
+                loading="lazy"
                 sizes="(max-width: 768px) 120px, 200px"
                 className="object-cover"
               />

@@ -198,7 +198,7 @@ function MovieResultCard({movie}: MovieResultCardProps) {
     ? movie.voteAverage.toFixed(1)
     : null;
   const posterSrc = movie.posterPath
-    ? `${TMDB_IMAGE_BASE}/w500${movie.posterPath}`
+    ? `${TMDB_IMAGE_BASE}/w342${movie.posterPath}`
     : null;
   const year = movie.releaseDate
     ? new Date(movie.releaseDate).getFullYear()
@@ -272,7 +272,7 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
     ? series.voteAverage.toFixed(1)
     : null;
   const posterSrc = series.posterPath
-    ? `${TMDB_IMAGE_BASE}/w500${series.posterPath}`
+    ? `${TMDB_IMAGE_BASE}/w342${series.posterPath}`
     : null;
   const year = series.firstAirDate
     ? new Date(series.firstAirDate).getFullYear()
@@ -342,7 +342,7 @@ type PersonResultCardProps = {person: PersonResult};
 function PersonResultCard({person}: PersonResultCardProps) {
   const t = useTranslations('Search');
   const profileSrc = person.profilePath
-    ? `${TMDB_IMAGE_BASE}/w500${person.profilePath}`
+    ? `${TMDB_IMAGE_BASE}/w342${person.profilePath}`
     : null;
 
   const href = person.source === 'tmdb'

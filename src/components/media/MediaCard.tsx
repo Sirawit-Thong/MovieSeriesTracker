@@ -30,7 +30,7 @@ export default function MediaCard({
   const tCommon = useTranslations('Common');
   const detailHref = type === 'movie' ? `/movie/${tmdbId}` : `/tv/${tmdbId}`;
   const posterSrc = posterPath
-    ? `${TMDB_IMAGE_BASE}/w500${posterPath}`
+    ? `${TMDB_IMAGE_BASE}/w342${posterPath}`
     : null;
   const rating =
     voteAverage !== null ? voteAverage.toFixed(1) : null;

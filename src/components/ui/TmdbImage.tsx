@@ -10,8 +10,8 @@ export default function TmdbImage({alt, ...props}: ImageProps) {
   return (
     <Image
       alt={alt}
-      unoptimized
       {...props}
+      unoptimized
     />
   );
 }

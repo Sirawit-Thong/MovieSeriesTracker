@@ -199,7 +199,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
     ? `${TMDB_IMAGE_BASE}/w1280${movie.backdropPath}`
     : null;
   const posterSrc = movie.posterPath
-    ? `${TMDB_IMAGE_BASE}/w500${movie.posterPath}`
+    ? `${TMDB_IMAGE_BASE}/w342${movie.posterPath}`
     : null;
   const rating = movie.voteAverage !== null ? movie.voteAverage.toFixed(1) : null;
 
@@ -250,8 +250,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                 src={posterSrc}
                 alt={displayTitle}
                 fill
-                fetchPriority="high"
-                loading="eager"
+                loading="lazy"
                 sizes="(max-width: 768px) 120px, 200px"
                 className="object-cover"
               />

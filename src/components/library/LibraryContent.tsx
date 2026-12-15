@@ -12,7 +12,6 @@ import TmdbImage from '@/components/ui/TmdbImage';
 const PAGE_SIZE = 50;
 
 const TMDB_IMG = 'https://image.tmdb.org/t/p';
-const TMDB_IMG_W300 = `${TMDB_IMG}/w300`;
 
 type LibraryItem = {
   id: number;
@@ -477,11 +476,11 @@ export default function LibraryContent({locale}: {locale: string}) {
     return tCommon('unknown');
   };
 
-  const getPoster = (item: LibraryItem) => {
+  const getPoster = (item: LibraryItem, size = 'w300') => {
     const path = item.entityType === 'MOVIE'
       ? item.movie?.posterPath
       : item.tvSeries?.posterPath;
-    return path ? `${TMDB_IMG_W300}${path}` : null;
+    return path ? `${TMDB_IMG}/${size}${path}` : null;
   };
 
   const getLink = (item: LibraryItem) => {
@@ -732,7 +731,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       ) : (
         <div className="space-y-3">
           {items.map((item) => {
-            const poster = getPoster(item);
+            const poster = getPoster(item, 'w185');
             const title = getTitle(item);
             const link = getLink(item);
             const year = getYear(item);
