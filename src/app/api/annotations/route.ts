@@ -151,7 +151,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let watchDateValue: Date | null = null;
+  let watchDateValue: Date | null | undefined;
   if (watchDate !== undefined && watchDate !== null) {
     const parsed = new Date(watchDate as string);
     if (isNaN(parsed.getTime())) {
@@ -161,16 +161,31 @@ export async function POST(request: Request) {
       );
     }
     watchDateValue = parsed;
+  } else if (watchDate === null) {
+    watchDateValue = null;
   }
 
-  const annotation = await upsertAnnotation(userId, entityType, entityId, {
-    watchStatus: (watchStatus as WatchStatus) ?? null,
-    personalRating: (personalRating as number) ?? null,
-    currentEpisode: (currentEpisode as number) ?? null,
-    totalEpisodes: (totalEpisodes as number) ?? null,
-    notes: (notes as string) ?? null,
-    watchDate: watchDateValue,
-  });
+  const payload: Parameters<typeof upsertAnnotation>[3] = {};
+  if (watchStatus !== undefined) {
+    payload.watchStatus = (watchStatus as WatchStatus) ?? null;
+  }
+  if (personalRating !== undefined) {
+    payload.personalRating = (personalRating as number) ?? null;
+  }
+  if (currentEpisode !== undefined) {
+    payload.currentEpisode = (currentEpisode as number) ?? null;
+  }
+  if (totalEpisodes !== undefined) {
+    payload.totalEpisodes = (totalEpisodes as number) ?? null;
+  }
+  if (notes !== undefined) {
+    payload.notes = (notes as string) ?? null;
+  }
+  if (watchDateValue !== undefined) {
+    payload.watchDate = watchDateValue;
+  }
+
+  const annotation = await upsertAnnotation(userId, entityType, entityId, payload);
 
   return NextResponse.json(annotation, {status: 200});
 }
