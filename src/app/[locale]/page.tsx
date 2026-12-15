@@ -7,6 +7,8 @@ import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
 import {
   getTrendingMovies,
   getTrendingTvSeries,
+  getPopularMovies,
+  getPopularTvSeries,
   getTopRatedMovies,
   getTopRatedTvSeries,
   type MediaItem,
@@ -53,8 +55,8 @@ export default async function HomePage({
 
   // The page itself stays force-dynamic (no DB available to prerender ISR
   // at build time); the homepage data unit is cached for 1h instead.
-  // Popular is the same ranking as trending in this schema (see
-  // media-queries.ts), so it is fetched once and reused below.
+  // Popular is fetched separately (voteCount-ranked, Trending ids excluded
+  // — see media-queries.ts).
   const getCachedHomepageData = unstable_cache(
     async () => {
       const [trendingMovies, trendingTv, topRatedMovies, topRatedTv] =
@@ -64,6 +66,11 @@ export default async function HomePage({
           getTopRatedMovies(SECTION_LIMIT),
           getTopRatedTvSeries(SECTION_LIMIT),
         ]);
+
+      const [popularMovies, popularTv] = await Promise.all([
+        getPopularMovies(SECTION_LIMIT, trendingMovies.map((m) => m.tmdbId)),
+        getPopularTvSeries(SECTION_LIMIT, trendingTv.map((t) => t.tmdbId)),
+      ]);
 
       // Passing DB ids + base titles lets the resolver skip its
       // tmdbId→DB-id re-lookups for every item.
@@ -92,6 +99,18 @@ export default async function HomePage({
           name: t.name,
           type: 'tv' as const,
         })),
+        ...popularMovies.map((m) => ({
+          id: m.id,
+          tmdbId: m.tmdbId,
+          title: m.title,
+          type: 'movie' as const,
+        })),
+        ...popularTv.map((t) => ({
+          id: t.id,
+          tmdbId: t.tmdbId,
+          name: t.name,
+          type: 'tv' as const,
+        })),
       ];
       const localizedTitles = await resolveLocalizedTitles(locale, allItems, {
         filterTranslationsByLocale: true,
@@ -100,6 +119,8 @@ export default async function HomePage({
       return {
         trendingMovies: trendingMovies.map(toMovieMediaItem),
         trendingTv: trendingTv.map(toMediaItem),
+        popularMovies: popularMovies.map(toMovieMediaItem),
+        popularTv: popularTv.map(toMediaItem),
         topRatedMovies: topRatedMovies.map(toMovieMediaItem),
         topRatedTv: topRatedTv.map(toMediaItem),
         localizedTitles,
@@ -114,8 +135,8 @@ export default async function HomePage({
     <HomePageContent
       trendingMovies={data.trendingMovies}
       trendingTv={data.trendingTv}
-      popularMovies={data.trendingMovies}
-      popularTv={data.trendingTv}
+      popularMovies={data.popularMovies}
+      popularTv={data.popularTv}
       topRatedMovies={data.topRatedMovies}
       topRatedTv={data.topRatedTv}
       localizedTitles={data.localizedTitles}

@@ -32,17 +32,61 @@ export async function getTrendingMovies(limit = 20) {
   });
 }
 
+// Popular quality floors (tier 1 strict, tier 2 relaxed). Tier 3 has no
+// floors, so Popular fills to the catalog extent without Trending overlap.
+const POPULAR_MIN_VOTE_AVERAGE = 7;
+const POPULAR_MIN_VOTE_COUNT = 500;
+const POPULAR_RELAXED_MIN_VOTE_AVERAGE = 6;
+const POPULAR_RELAXED_MIN_VOTE_COUNT = 100;
+
 /**
- * Get popular movies sorted by popularity descending.
- * Alias for trending — both represent the same ranking in our schema.
+ * Get popular movies ranked by voteCount descending (ties: popularity
+ * descending), with quality-floor tiers. Trending ids passed via
+ * `excludeTmdbIds` are excluded in every tier, so Popular ∩ Trending = ∅
+ * by construction; Popular is never backfilled from Trending.
  * @param limit - Maximum number of results (default: 20)
+ * @param excludeTmdbIds - Tmdb ids to exclude in every tier (e.g. Trending)
  */
-export async function getPopularMovies(limit = 20) {
-  return prisma.movie.findMany({
+export async function getPopularMovies(limit = 20, excludeTmdbIds: readonly number[] = []) {
+  let excluded = [...excludeTmdbIds];
+  let results = await prisma.movie.findMany({
+    where: {
+      tmdbId: {notIn: excluded},
+      voteAverage: {gte: POPULAR_MIN_VOTE_AVERAGE},
+      voteCount: {gte: POPULAR_MIN_VOTE_COUNT},
+    },
     select: MEDIA_SELECT,
-    orderBy: {popularity: 'desc'},
+    orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
     take: limit,
   });
+  excluded = [...excluded, ...results.map((m) => m.tmdbId)];
+
+  if (results.length < limit) {
+    const tier2 = await prisma.movie.findMany({
+      where: {
+        tmdbId: {notIn: excluded},
+        voteAverage: {gte: POPULAR_RELAXED_MIN_VOTE_AVERAGE},
+        voteCount: {gte: POPULAR_RELAXED_MIN_VOTE_COUNT},
+      },
+      select: MEDIA_SELECT,
+      orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
+      take: limit - results.length,
+    });
+    results = [...results, ...tier2];
+    excluded = [...excluded, ...tier2.map((m) => m.tmdbId)];
+  }
+
+  if (results.length < limit) {
+    const tier3 = await prisma.movie.findMany({
+      where: {tmdbId: {notIn: excluded}},
+      select: MEDIA_SELECT,
+      orderBy: {popularity: 'desc'},
+      take: limit - results.length,
+    });
+    results = [...results, ...tier3];
+  }
+
+  return results;
 }
 
 /**
@@ -83,11 +127,21 @@ export async function getTrendingTvSeries(limit = 20) {
 }
 
 /**
- * Get popular TV series sorted by popularity descending.
+ * Get popular TV series ranked by voteCount descending (ties: popularity
+ * descending), with quality-floor tiers. Trending ids passed via
+ * `excludeTmdbIds` are excluded in every tier, so Popular ∩ Trending = ∅
+ * by construction; Popular is never backfilled from Trending.
  * @param limit - Maximum number of results (default: 20)
+ * @param excludeTmdbIds - Tmdb ids to exclude in every tier (e.g. Trending)
  */
-export async function getPopularTvSeries(limit = 20) {
-  return prisma.tvSeries.findMany({
+export async function getPopularTvSeries(limit = 20, excludeTmdbIds: readonly number[] = []) {
+  let excluded = [...excludeTmdbIds];
+  let results = await prisma.tvSeries.findMany({
+    where: {
+      tmdbId: {notIn: excluded},
+      voteAverage: {gte: POPULAR_MIN_VOTE_AVERAGE},
+      voteCount: {gte: POPULAR_MIN_VOTE_COUNT},
+    },
     select: {
       id: true,
       tmdbId: true,
@@ -98,9 +152,55 @@ export async function getPopularTvSeries(limit = 20) {
       overview: true,
       firstAirDate: true,
     },
-    orderBy: {popularity: 'desc'},
+    orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
     take: limit,
   });
+  excluded = [...excluded, ...results.map((t) => t.tmdbId)];
+
+  if (results.length < limit) {
+    const tier2 = await prisma.tvSeries.findMany({
+      where: {
+        tmdbId: {notIn: excluded},
+        voteAverage: {gte: POPULAR_RELAXED_MIN_VOTE_AVERAGE},
+        voteCount: {gte: POPULAR_RELAXED_MIN_VOTE_COUNT},
+      },
+      select: {
+        id: true,
+        tmdbId: true,
+        name: true,
+        posterPath: true,
+        backdropPath: true,
+        voteAverage: true,
+        overview: true,
+        firstAirDate: true,
+      },
+      orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
+      take: limit - results.length,
+    });
+    results = [...results, ...tier2];
+    excluded = [...excluded, ...tier2.map((t) => t.tmdbId)];
+  }
+
+  if (results.length < limit) {
+    const tier3 = await prisma.tvSeries.findMany({
+      where: {tmdbId: {notIn: excluded}},
+      select: {
+        id: true,
+        tmdbId: true,
+        name: true,
+        posterPath: true,
+        backdropPath: true,
+        voteAverage: true,
+        overview: true,
+        firstAirDate: true,
+      },
+      orderBy: {popularity: 'desc'},
+      take: limit - results.length,
+    });
+    results = [...results, ...tier3];
+  }
+
+  return results;
 }
 
 /**

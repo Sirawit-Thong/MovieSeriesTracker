@@ -1,6 +1,6 @@
 'use client';
 
-import {useRef, useState, useEffect, useCallback} from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import MediaCard from './MediaCard';
 
 type MediaSectionProps = {
@@ -18,7 +18,7 @@ type MediaSectionProps = {
   type: 'movie' | 'tv';
   horizontal?: boolean;
   localizedTitles?: Record<string, string>;
-  /** Gates all per-branch priority thresholds; only the first section sets it. */
+  /** Gates priority for the first `index < 4` items; only the first section sets it. */
   priority?: boolean;
 };
 
@@ -59,7 +59,7 @@ function HorizontalScroll({
     const el = scrollRef.current;
     if (!el) return;
     checkScroll();
-    el.addEventListener('scroll', checkScroll, {passive: true});
+    el.addEventListener('scroll', checkScroll, { passive: true });
     window.addEventListener('resize', checkScroll);
     return () => {
       el.removeEventListener('scroll', checkScroll);
@@ -72,24 +72,29 @@ function HorizontalScroll({
     if (!el) return;
     const cardWidth = el.querySelector<HTMLElement>(':scope > div')?.offsetWidth ?? 160;
     const scrollAmount = cardWidth * 3 + 12 * 3;
-    el.scrollBy({left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth'});
+    el.scrollBy({ left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
   };
 
   return (
-    <div className="relative group/scroll">
+    <div className="relative group/scroll max-w-7xl mx-auto">
       {/* Left arrow */}
       {canScrollLeft && (
         <button
           type="button"
           onClick={() => scroll('left')}
-          className="absolute left-0 top-0 bottom-0 z-10 w-12 flex items-center justify-center
+          className="absolute left-0 top-0 bottom-0 z-10 w-12 hidden md:flex items-center justify-center
             bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
           aria-label="Scroll left"
         >
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
         </button>
       )}
@@ -99,7 +104,7 @@ function HorizontalScroll({
         <button
           type="button"
           onClick={() => scroll('right')}
-          className="absolute right-0 top-0 bottom-0 z-10 w-12 flex items-center justify-center
+          className="absolute right-0 top-0 bottom-0 z-10 w-12 hidden md:flex items-center justify-center
             bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
@@ -114,15 +119,10 @@ function HorizontalScroll({
       {/* Scrollable container */}
       <div
         ref={scrollRef}
-        className="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 px-4
-          [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:w-0
-          [-ms-overflow-style:none] [scrollbar-width:none]"
+        className="grid grid-cols-2 gap-3 px-4 md:flex md:overflow-x-auto md:scroll-smooth md:snap-x md:snap-mandatory md:pb-4 [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:w-0 [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {items.map((item, index) => (
-          <div
-            key={item.id}
-            className="w-[140px] md:w-[160px] flex-shrink-0 snap-start"
-          >
+          <div key={item.id} className="w-full md:w-[160px] md:flex-shrink-0 md:snap-start">
             <MediaCard
               tmdbId={item.tmdbId}
               title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
@@ -140,8 +140,8 @@ function HorizontalScroll({
 }
 
 /**
- * Section wrapper that displays a title and a grid of MediaCards.
- * On mobile: vertical 2-column grid (top-to-bottom scroll).
+ * Section wrapper that displays a title and MediaCards in a single DOM tree.
+ * On mobile: vertical 2-column grid (top-to-bottom scroll) for all variants.
  * On desktop (md+): horizontal scroll if `horizontal` is true, otherwise grid.
  */
 export default function MediaSection({
@@ -164,54 +164,31 @@ export default function MediaSection({
         </h2>
       </div>
 
-      {/* Mobile: always vertical grid */}
-      <div className="md:hidden px-4">
-        <div className="grid grid-cols-2 gap-3">
-          {items.map((item, index) => (
-            <MediaCard
-              key={item.id}
-              tmdbId={item.tmdbId}
-              title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
-              posterPath={item.posterPath}
-              voteAverage={item.voteAverage}
-              type={type}
-              releaseDate={item.releaseDate ?? item.firstAirDate}
-              priority={priority && index < 2}
-            />
-          ))}
+      {horizontal ? (
+        <HorizontalScroll
+          items={items}
+          type={type}
+          localizedTitles={localizedTitles}
+          priority={priority}
+        />
+      ) : (
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 md:gap-4">
+            {items.map((item, index) => (
+              <MediaCard
+                key={item.id}
+                tmdbId={item.tmdbId}
+                title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
+                posterPath={item.posterPath}
+                voteAverage={item.voteAverage}
+                type={type}
+                releaseDate={item.releaseDate ?? item.firstAirDate}
+                priority={priority && index < 4}
+              />
+            ))}
+          </div>
         </div>
-      </div>
-
-      {/* Desktop: horizontal scroll or grid */}
-      <div className="hidden md:block">
-        {horizontal ? (
-          <div className="max-w-7xl mx-auto">
-            <HorizontalScroll
-              items={items}
-              type={type}
-              localizedTitles={localizedTitles}
-              priority={priority}
-            />
-          </div>
-        ) : (
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
-              {items.map((item, index) => (
-                <MediaCard
-                  key={item.id}
-                  tmdbId={item.tmdbId}
-                  title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
-                  posterPath={item.posterPath}
-                  voteAverage={item.voteAverage}
-                  type={type}
-                  releaseDate={item.releaseDate ?? item.firstAirDate}
-                  priority={priority && index < 6}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </section>
   );
 }
