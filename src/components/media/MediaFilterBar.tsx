@@ -26,8 +26,37 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
   const searchParams = useSearchParams();
   const locale = useLocale();
   const tCountry = useTranslations('CountryFilter');
+  const tCommon = useTranslations('Common');
 
   const selectedCountries = searchParams.getAll('country');
+  const rawSort = searchParams.get('sort');
+  const selectedSort =
+    rawSort === 'rating' || rawSort === 'year' || rawSort === 'title' ? rawSort : 'popularity';
+  const rawYear = Number(searchParams.get('year'));
+  const selectedYear =
+    Number.isInteger(rawYear) && rawYear >= 1800 && rawYear <= 2100 ? String(rawYear) : '';
+  const rawMinRatingValue = Number(searchParams.get('minRating'));
+  const selectedMinRating =
+    Number.isFinite(rawMinRatingValue) && rawMinRatingValue >= 0 && rawMinRatingValue <= 10
+      ? String(rawMinRatingValue)
+      : '';
+  const extraMinRatingOption =
+    selectedMinRating && !['6', '7', '8'].includes(selectedMinRating) ? selectedMinRating : null;
+  const yearOptions = useMemo(() => {
+    const currentYear = new Date().getFullYear();
+    return Array.from({length: 61}, (_, i) => currentYear - i);
+  }, []);
+
+  const updateListParams = (updates: Record<string, string>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('page');
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    const qs = params.toString();
+    router.push(`${pathname}${qs ? `?${qs}` : ''}`);
+  };
 
   // Top 5 countries by count (excluding already-selected ones from the quick list)
   const topCountries = useMemo(() => {
@@ -61,6 +90,9 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
 
   const countryMap = new Map(countries.map((c: Country) => [c.iso31661, c.name]));
 
+  const selectClassName =
+    'px-3 py-1.5 text-sm rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:border-primary/50 transition-colors';
+
   return (
     <div className="mb-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -86,6 +118,66 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
             </button>
           );
         })}
+      </div>
+      <div className="flex flex-wrap items-center gap-3 mt-3">
+        <div className="flex items-center gap-2">
+          <label htmlFor="listing-sort-filter" className="text-sm text-foreground/70">
+            {tCommon('sortBy')}
+          </label>
+          <select
+            id="listing-sort-filter"
+            value={selectedSort}
+            onChange={(e) => updateListParams({sort: e.target.value === 'popularity' ? '' : e.target.value})}
+            className={selectClassName}
+          >
+            <option value="popularity">{tCommon('sortPopularity')}</option>
+            <option value="rating">{tCommon('sortRating')}</option>
+            <option value="year">{tCommon('sortYear')}</option>
+            <option value="title">{tCommon('sortTitle')}</option>
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <label htmlFor="listing-year-filter" className="text-sm text-foreground/70">
+            {tCommon('year')}
+          </label>
+          <select
+            id="listing-year-filter"
+            value={selectedYear}
+            onChange={(e) => updateListParams({year: e.target.value})}
+            className={selectClassName}
+          >
+            <option value="">{tCommon('allYears')}</option>
+            {selectedYear && !yearOptions.includes(Number(selectedYear)) && (
+              <option value={selectedYear}>{selectedYear}</option>
+            )}
+            {yearOptions.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center gap-2">
+          <label htmlFor="listing-min-rating-filter" className="text-sm text-foreground/70">
+            {tCommon('minRating')}
+          </label>
+          <select
+            id="listing-min-rating-filter"
+            value={selectedMinRating}
+            onChange={(e) => updateListParams({minRating: e.target.value})}
+            className={selectClassName}
+          >
+            <option value="">{tCommon('anyRating')}</option>
+            {extraMinRatingOption && (
+              <option value={extraMinRatingOption}>{extraMinRatingOption}+</option>
+            )}
+            {[6, 7, 8].map((value) => (
+              <option key={value} value={value}>
+                {value}+
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {topCountries.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-2">

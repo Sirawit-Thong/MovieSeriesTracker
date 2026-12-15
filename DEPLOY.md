@@ -237,11 +237,13 @@ When closed:
   callback runs via `handleAuthorized(...)` **before**
   `handleLoginOrRegister(...)` calls the adapter's `createUser`. Rejecting
   there creates no orphan user/account row, so a retry cannot bypass the
-  gate. Existing Google users (linked account, or an existing user with
-  the same email) can still sign in while registration is closed; only
-  brand-new Google identities are blocked. Linking a *new* Google
-  identity to an already signed-in account is also blocked while closed
-  (the callback cannot distinguish that case).
+  gate. Existing Google users with a linked account can still sign in
+  while registration is closed; only brand-new Google identities are
+  blocked. (An unlinked Google sign-in matching an existing email was
+  already rejected by Auth.js's default account-linking policy before
+  this gate existed; linking a Google identity to an existing account
+  while signed in was previously allowed and is now also blocked while
+  closed, because the callback cannot distinguish that case.)
 - **Full Google lockdown alternative:** unsetting `GOOGLE_CLIENT_ID` /
   `GOOGLE_CLIENT_SECRET` removes the Google provider entirely (the
   provider is only registered when both are set). Tradeoff: **existing

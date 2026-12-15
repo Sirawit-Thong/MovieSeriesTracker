@@ -89,4 +89,26 @@ describe('GET /api/admin/sync-logs', () => {
     );
     expect(csv).toContain('"boom, ""bad"" thing"');
   });
+
+  it("prefixes formula-leading cells with a single quote in CSV exports", async () => {
+    mocks.findMany.mockResolvedValue([
+      {
+        id: 8,
+        entity: '=SUM(A1)',
+        status: 'failed',
+        processed: 0,
+        errors: 1,
+        duration: null,
+        startedAt: new Date('2026-01-02T03:04:05.000Z'),
+        endedAt: null,
+        details: '  =2+5',
+      },
+    ]);
+
+    const response = await GET(new Request('http://localhost/api/admin/sync-logs?format=csv'));
+    const csv = await response.text();
+
+    expect(csv).toContain("'=SUM(A1)");
+    expect(csv).toContain("'  =2+5");
+  });
 });

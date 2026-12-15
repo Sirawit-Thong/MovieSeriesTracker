@@ -1,6 +1,13 @@
 import {setRequestLocale} from 'next-intl/server';
 import {getTranslations} from 'next-intl/server';
-import {getMoviesList, getAllGenres, getAllCountries} from '@/lib/db/media-queries';
+import {
+  getMoviesList,
+  getAllGenres,
+  getAllCountries,
+  parseListSort,
+  parseListYear,
+  parseListMinRating,
+} from '@/lib/db/media-queries';
 import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
 import MediaCard from '@/components/media/MediaCard';
 import MediaFilterBar from '@/components/media/MediaFilterBar';
@@ -13,10 +20,18 @@ export default async function MoviesPage({
   searchParams,
 }: {
   params: Promise<{locale: string}>;
-  searchParams: Promise<{page?: string; genre?: string; country?: string | string[]; collection?: string}>;
+  searchParams: Promise<{
+    page?: string;
+    genre?: string;
+    country?: string | string[];
+    collection?: string;
+    sort?: string;
+    year?: string;
+    minRating?: string;
+  }>;
 }) {
   const {locale} = await params;
-  const {page, genre, country, collection} = await searchParams;
+  const {page, genre, country, collection, sort, year, minRating} = await searchParams;
   setRequestLocale(locale);
 
   const tNav = await getTranslations({locale, namespace: 'Navigation'});
@@ -31,9 +46,16 @@ export default async function MoviesPage({
   const countryCodes = country
     ? Array.isArray(country) ? country : [country]
     : undefined;
+  const listSort = parseListSort(sort);
+  const listYear = parseListYear(year);
+  const listMinRating = parseListMinRating(minRating);
 
   const [{items, total}, genres, countries] = await Promise.all([
-    getMoviesList(pageSize, offset, genreId, countryCodes, collectionId),
+    getMoviesList(pageSize, offset, genreId, countryCodes, collectionId, {
+      sort: listSort,
+      year: listYear,
+      minRating: listMinRating,
+    }),
     getAllGenres(),
     getAllCountries(),
   ]);
@@ -54,9 +76,22 @@ export default async function MoviesPage({
     if (genreId) params.set('genre', String(genreId));
     if (collectionId) params.set('collection', String(collectionId));
     countryCodes?.forEach((c) => params.append('country', c));
+    if (listSort !== 'popularity') params.set('sort', listSort);
+    if (listYear != null) params.set('year', String(listYear));
+    if (listMinRating != null) params.set('minRating', String(listMinRating));
     const qs = params.toString();
     return `${basePath}${qs ? `?${qs}` : ''}`;
   };
+  const filterSuffix = [
+    collectionId ? `&collection=${collectionId}` : '',
+    ...(countryCodes?.map((c) => `&country=${c}`) ?? []),
+    listSort !== 'popularity' ? `&sort=${listSort}` : '',
+    listYear != null ? `&year=${listYear}` : '',
+    listMinRating != null ? `&minRating=${listMinRating}` : '',
+  ].join('');
+  const hasActiveListFilters = Boolean(
+    activeGenre || collectionId || countryCodes?.length || listYear != null || listMinRating != null,
+  );
 
   return (
     <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-8">
@@ -66,7 +101,7 @@ export default async function MoviesPage({
       </h1>
       <p className="text-foreground/50 mb-6">
         {total} {tNav('movies').toLowerCase()}
-        {(activeGenre || collectionId || countryCodes?.length) && (
+        {hasActiveListFilters && (
           <a href={basePath} className="ml-3 text-primary hover:underline text-sm">
             ✕ {tCommon('clearFilters')}
           </a>
@@ -87,7 +122,7 @@ export default async function MoviesPage({
         {genres.map((g) => (
           <a
             key={g.id}
-            href={`${basePath}?genre=${g.id}${collectionId ? `&collection=${collectionId}` : ''}${countryCodes?.length ? countryCodes.map((c) => `&country=${c}`).join('') : ''}`}
+            href={`${basePath}?genre=${g.id}${filterSuffix}`}
             className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
               genreId === g.id
                 ? 'bg-primary text-white border-primary'
@@ -104,7 +139,7 @@ export default async function MoviesPage({
       {items.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-xl text-foreground/70">{tMovies('noResults')}</p>
-          {(genreId || collectionId || countryCodes?.length) && (
+          {hasActiveListFilters && (
             <a href={basePath} className="text-primary hover:underline text-sm mt-2 inline-block">
               {tCommon('clearFilters')}
             </a>

@@ -1,15 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getPopularMovies, getPopularTvSeries } from './media-queries';
+import {
+  getPopularMovies,
+  getPopularTvSeries,
+  getMoviesList,
+  getTvSeriesList,
+  parseListSort,
+  parseListYear,
+  parseListMinRating,
+} from './media-queries';
 
 const mocks = vi.hoisted(() => ({
   movieFindMany: vi.fn(),
   tvFindMany: vi.fn(),
+  movieCount: vi.fn(),
+  tvCount: vi.fn(),
 }));
 
 vi.mock('../db', () => {
   const prisma = {
-    movie: { findMany: mocks.movieFindMany },
-    tvSeries: { findMany: mocks.tvFindMany },
+    movie: { findMany: mocks.movieFindMany, count: mocks.movieCount },
+    tvSeries: { findMany: mocks.tvFindMany, count: mocks.tvCount },
   };
   return { default: prisma, prisma };
 });
@@ -51,7 +61,7 @@ describe('getPopularMovies tiers', () => {
       voteAverage: { gte: 7 },
       voteCount: { gte: 500 },
     });
-    expect(arg.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }]);
+    expect(arg.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }, { tmdbId: 'asc' }]);
     expect(arg.take).toBe(3);
     expect(ids(result)).toEqual([101, 102, 103]);
     expect(result[0]).toBe(rows[0]);
@@ -74,7 +84,7 @@ describe('getPopularMovies tiers', () => {
       voteAverage: { gte: 6 },
       voteCount: { gte: 100 },
     });
-    expect(t2.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }]);
+    expect(t2.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }, { tmdbId: 'asc' }]);
     expect(t2.take).toBe(2);
     expect(ids(result)).toEqual([101, 102, 103]);
   });
@@ -92,7 +102,7 @@ describe('getPopularMovies tiers', () => {
     expect(t3.where).toEqual({ tmdbId: { notIn: [999, 101, 102] } });
     expect(t3.where).not.toHaveProperty('voteAverage');
     expect(t3.where).not.toHaveProperty('voteCount');
-    expect(t3.orderBy).toEqual({ popularity: 'desc' });
+    expect(t3.orderBy).toEqual([{ popularity: 'desc' }, { tmdbId: 'asc' }]);
     expect(t3.take).toBe(1);
     expect(ids(result)).toEqual([101, 102, 103]);
   });
@@ -121,7 +131,7 @@ describe('getPopularMovies tiers', () => {
       voteAverage: { gte: 7 },
       voteCount: { gte: 500 },
     });
-    expect(t1.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }]);
+    expect(t1.orderBy).toEqual([{ voteCount: 'desc' }, { popularity: 'desc' }, { tmdbId: 'asc' }]);
     expect(t1.take).toBe(3);
     const t2 = mocks.tvFindMany.mock.calls[1][0];
     expect(t2.where).toEqual({
@@ -131,5 +141,88 @@ describe('getPopularMovies tiers', () => {
     });
     expect(t2.take).toBe(2);
     expect(ids(result)).toEqual([201, 202, 203]);
+  });
+});
+
+describe('listing query sort/filter options', () => {
+  beforeEach(() => {
+    mocks.movieFindMany.mockReset();
+    mocks.tvFindMany.mockReset();
+    mocks.movieCount.mockReset();
+    mocks.tvCount.mockReset();
+    mocks.movieFindMany.mockResolvedValue([]);
+    mocks.tvFindMany.mockResolvedValue([]);
+    mocks.movieCount.mockResolvedValue(0);
+    mocks.tvCount.mockResolvedValue(0);
+  });
+
+  it('maps movie rating sort with nulls-last and tmdbId tiebreak plus year/minRating filters', async () => {
+    await getMoviesList(24, 0, undefined, undefined, undefined, {
+      sort: 'rating',
+      year: 2020,
+      minRating: 7,
+    });
+
+    const arg = mocks.movieFindMany.mock.calls[0][0];
+    expect(arg.orderBy).toEqual([
+      { voteAverage: { sort: 'desc', nulls: 'last' } },
+      { tmdbId: 'asc' },
+    ]);
+    expect(arg.where.AND).toEqual(
+      expect.arrayContaining([
+        { voteAverage: { gte: 7 } },
+        {
+          releaseDate: {
+            gte: new Date('2020-01-01T00:00:00.000Z'),
+            lt: new Date('2021-01-01T00:00:00.000Z'),
+          },
+        },
+      ]),
+    );
+    expect(mocks.movieCount).toHaveBeenCalledWith({ where: arg.where });
+  });
+
+  it('maps tv year sort onto firstAirDate string range with tmdbId tiebreak', async () => {
+    await getTvSeriesList(24, 0, undefined, undefined, { sort: 'year', year: 2021 });
+
+    const arg = mocks.tvFindMany.mock.calls[0][0];
+    expect(arg.orderBy).toEqual([
+      { firstAirDate: { sort: 'desc', nulls: 'last' } },
+      { tmdbId: 'asc' },
+    ]);
+    expect(arg.where.AND).toEqual(
+      expect.arrayContaining([
+        { firstAirDate: { gte: '2021-01-01', lt: '2022-01-01' } },
+      ]),
+    );
+  });
+
+  it('defaults to popularity desc with tmdbId tiebreak and title asc when requested', async () => {
+    await getMoviesList(24, 0);
+    expect(mocks.movieFindMany.mock.calls[0][0].orderBy).toEqual([
+      { popularity: 'desc' },
+      { tmdbId: 'asc' },
+    ]);
+
+    mocks.movieFindMany.mockClear();
+    await getTvSeriesList(24, 0, undefined, undefined, { sort: 'title' });
+    expect(mocks.tvFindMany.mock.calls[0][0].orderBy).toEqual([
+      { name: 'asc' },
+      { tmdbId: 'asc' },
+    ]);
+  });
+
+  it('sanitizes invalid sort/year/minRating params to safe defaults', () => {
+    expect(parseListSort('bogus')).toBe('popularity');
+    expect(parseListSort('rating')).toBe('rating');
+    expect(parseListSort(null)).toBe('popularity');
+    expect(parseListYear('2020')).toBe(2020);
+    expect(parseListYear('1799')).toBeUndefined();
+    expect(parseListYear('abc')).toBeUndefined();
+    expect(parseListYear(null)).toBeUndefined();
+    expect(parseListMinRating('7.5')).toBe(7.5);
+    expect(parseListMinRating('11')).toBeUndefined();
+    expect(parseListMinRating('-1')).toBeUndefined();
+    expect(parseListMinRating('abc')).toBeUndefined();
   });
 });

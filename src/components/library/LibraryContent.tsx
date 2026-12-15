@@ -782,6 +782,7 @@ export default function LibraryContent({locale}: {locale: string}) {
               <p className="text-sm font-medium text-red-400">{t('editFailed')}</p>
               <button
                 type="button"
+                aria-label={tCommon('close')}
                 onClick={() => setEditError(false)}
                 className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-red-400/70 hover:text-red-400 transition-colors"
               >
@@ -851,6 +852,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         onClick={(e) => { e.preventDefault(); removeAnnotation(item.id); }}
                         className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 text-white/60 hover:text-red-400 hover:bg-black/80 opacity-0 group-hover:opacity-100 transition-all z-10 disabled:opacity-50"
                         title={t('remove')}
+                        aria-label={t('remove')}
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -867,6 +869,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                 {item.id > 0 && (
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <select
+                      aria-label={tAnnotation('watchStatus')}
                       value={item.watchStatus ?? ''}
                       disabled={isPendingEdit}
                       onChange={(e) => { const val = e.target.value; if (val) updateStatus(item.id, val); }}
@@ -888,6 +891,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                           type="button"
                           disabled={isPendingEdit}
                           onClick={() => updateRating(item.id, star)}
+                          aria-label={t('rateStars', {title, stars: star})}
                           className="cursor-pointer transition-colors disabled:opacity-50"
                         >
                           <svg
@@ -905,6 +909,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                 {item.entityType === 'TV' && item.id > 0 && totalEps && totalEps > 0 && (
                   <div className="mt-1.5">
                     <select
+                      aria-label={t('episodeCount')}
                       value={item.currentEpisode ?? 0}
                       disabled={isPendingEdit}
                       onChange={(e) => { const ep = Number(e.target.value); updateEpisode(item.id, ep, totalEps); }}
@@ -996,6 +1001,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         onClick={() => removeAnnotation(item.id)}
                         className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-foreground/30 hover:text-red-400 transition-colors disabled:opacity-50"
                         title={t('remove')}
+                        aria-label={t('remove')}
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1015,6 +1021,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     {item.id > 0 && (
                       <select
+                        aria-label={tAnnotation('watchStatus')}
                         value={item.watchStatus ?? ''}
                         disabled={isPendingEdit}
                         onChange={(e) => { const val = e.target.value; if (val) updateStatus(item.id, val); }}
@@ -1032,6 +1039,7 @@ export default function LibraryContent({locale}: {locale: string}) {
 
                     {item.entityType === 'TV' && totalEps && totalEps > 0 && item.id > 0 && (
                       <select
+                        aria-label={t('episodeCount')}
                         value={item.currentEpisode ?? 0}
                         disabled={isPendingEdit}
                         onChange={(e) => { const ep = Number(e.target.value); updateEpisode(item.id, ep, totalEps); }}
@@ -1052,6 +1060,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                             type="button"
                             disabled={isPendingEdit}
                             onClick={() => updateRating(item.id, star)}
+                            aria-label={t('rateStars', {title, stars: star})}
                             className="cursor-pointer transition-colors disabled:opacity-50"
                           >
                             <svg
@@ -1124,6 +1133,7 @@ export default function LibraryContent({locale}: {locale: string}) {
           {tmdbQuery && (
             <button
               type="button"
+              aria-label={tCommon('clearSearch')}
               onClick={() => handleTmdbSearch('')}
               className="absolute inset-y-0 right-0 pr-4 flex items-center text-foreground/40 hover:text-foreground"
             >

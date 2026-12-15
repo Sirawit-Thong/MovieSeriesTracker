@@ -128,6 +128,8 @@ export default function UserNotes({
           )}
           <button
             type="button"
+            aria-expanded={isExpanded}
+            aria-label={t('annotation.notes')}
             onClick={() => setIsExpanded(!isExpanded)}
             className="text-xs text-foreground/40 hover:text-foreground/60 transition-colors"
           >

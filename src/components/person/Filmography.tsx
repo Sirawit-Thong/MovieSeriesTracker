@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {useSession} from 'next-auth/react';
 import {useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
@@ -54,51 +54,76 @@ function getDetailRoute(credit: CombinedCredit): string {
   return '#';
 }
 
-function BookmarkButton({mediaType, mediaId}: {mediaType: string; mediaId: number}) {
+function BookmarkButton({
+  mediaType,
+  mediaId,
+  savedAnnotationId,
+  membershipKnown,
+  onMembershipChange,
+}: {
+  mediaType: string;
+  mediaId: number;
+  savedAnnotationId: number | null;
+  membershipKnown: boolean;
+  onMembershipChange: (annotationId: number | null) => void;
+}) {
   const tLib = useTranslations('Library');
   const {data: session} = useSession();
-  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const entityType = mediaType === 'movie' ? 'movie' : 'tv';
+  const saved = savedAnnotationId != null;
 
-  const handleSave = useCallback(async (e: React.MouseEvent) => {
+  const handleToggle = useCallback(async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (saving || saved || !session?.user) return;
+    if (saving || !membershipKnown || !session?.user) return;
 
     setSaving(true);
     try {
-      const res = await fetch('/api/library/save', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({entityType, tmdbId: mediaId, watchStatus: 'WANT_TO_WATCH'}),
-      });
-      if (res.ok) {
-        setSaved(true);
+      if (savedAnnotationId != null) {
+        const res = await fetch(`/api/annotations/${savedAnnotationId}`, {method: 'DELETE'});
+        if (res.ok) {
+          onMembershipChange(null);
+        }
+      } else {
+        const res = await fetch('/api/library/save', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({entityType, tmdbId: mediaId, watchStatus: 'WANT_TO_WATCH'}),
+        });
+        if (res.ok) {
+          const annotation = await res.json().catch(() => null);
+          if (annotation && typeof annotation.id === 'number') {
+            onMembershipChange(annotation.id);
+          }
+        }
       }
     } catch {
-      // silent
+      // silent: membership state only changes on success, so the pressed
+      // state stays truthful after a failed toggle
     } finally {
       setSaving(false);
     }
-  }, [saving, saved, session, entityType, mediaId]);
+  }, [saving, membershipKnown, session, savedAnnotationId, entityType, mediaId, onMembershipChange]);
 
   if (!session?.user) return null;
 
   return (
     <button
       type="button"
-      onClick={handleSave}
-      disabled={saving || saved}
-      title={saved ? tLib('saved') : tLib('addToLibrary')}
+      onClick={handleToggle}
+      disabled={saving || !membershipKnown}
+      aria-pressed={saved}
+      aria-label={saved ? tLib('inLibrary') : tLib('addToLibrary')}
+      title={saved ? tLib('inLibrary') : tLib('addToLibrary')}
       className={`flex-shrink-0 p-1.5 rounded-md transition-colors disabled:cursor-default ${
         saved
           ? 'text-green-400'
           : 'text-foreground/30 hover:text-primary hover:bg-primary/10'
       }`}
     >
-      {saving ? (
+      {saving || !membershipKnown ? (
         <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -159,6 +184,67 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
   ];
 
   const activeSections = sections.filter((s) => s.items.length > 0);
+
+  // Bookmark membership is resolved from the library list (which carries
+  // tmdbIds; /api/annotations rows only carry DB entityIds). One paginated
+  // fetch builds `${mediaType}:${tmdbId}` -> annotationId; buttons stay in
+  // their loading state until it settles so pressed/label never misreport.
+  const {data: session} = useSession();
+  const [membership, setMembership] = useState<ReadonlyMap<string, number>>(new Map());
+  const [membershipKnown, setMembershipKnown] = useState(false);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const map = new Map<string, number>();
+        let offset = 0;
+        let total = Number.POSITIVE_INFINITY;
+        while (offset < total) {
+          const res = await fetch(`/api/library?limit=500&offset=${offset}`);
+          if (!res.ok) throw new Error('Failed to fetch library membership');
+          const data = (await res.json()) as {
+            total?: number;
+            items?: Array<{
+              id: number;
+              source?: string;
+              entityType: string;
+              movie: {tmdbId: number} | null;
+              tvSeries: {tmdbId: number} | null;
+            }>;
+          };
+          total = data.total ?? 0;
+          for (const item of data.items ?? []) {
+            if (item.source === 'watchlist' || item.id <= 0) continue;
+            const tmdbId = item.entityType === 'MOVIE' ? item.movie?.tmdbId : item.tvSeries?.tmdbId;
+            if (tmdbId == null) continue;
+            map.set(`${item.entityType === 'MOVIE' ? 'movie' : 'tv'}:${tmdbId}`, item.id);
+          }
+          offset += data.items?.length ?? 0;
+          if (!data.items?.length) break;
+        }
+        if (!cancelled) {
+          setMembership(map);
+          setMembershipKnown(true);
+        }
+      } catch {
+        if (!cancelled) setMembershipKnown(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
+
+  const handleMembershipChange = useCallback((key: string, annotationId: number | null) => {
+    setMembership((prev) => {
+      const next = new Map(prev);
+      if (annotationId == null) next.delete(key);
+      else next.set(key, annotationId);
+      return next;
+    });
+  }, []);
 
   if (activeSections.length === 0) return null;
 
@@ -244,7 +330,15 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                       </div>
                     </Link>
 
-                    <BookmarkButton mediaType={credit.mediaType} mediaId={credit.mediaId} />
+                    <BookmarkButton
+                      mediaType={credit.mediaType}
+                      mediaId={credit.mediaId}
+                      savedAnnotationId={membership.get(`${credit.mediaType}:${credit.mediaId}`) ?? null}
+                      membershipKnown={membershipKnown}
+                      onMembershipChange={(annotationId) =>
+                        handleMembershipChange(`${credit.mediaType}:${credit.mediaId}`, annotationId)
+                      }
+                    />
                   </div>
                 );
               })}

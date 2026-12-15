@@ -16,6 +16,7 @@ type MovieResult = {
   releaseDate: string | null;
   overview: string | null;
   source?: 'db' | 'tmdb';
+  libraryStatus?: string | null;
 };
 
 type TvSeriesResult = {
@@ -28,6 +29,7 @@ type TvSeriesResult = {
   firstAirDate: string | null;
   overview: string | null;
   source?: 'db' | 'tmdb';
+  libraryStatus?: string | null;
 };
 
 type PersonResult = {
@@ -44,18 +46,24 @@ export type SearchResultsData = {
   movies: MovieResult[];
   tvSeries: TvSeriesResult[];
   persons: PersonResult[];
+  page?: number;
+  hasMore?: boolean;
 };
+
+export type SearchTypeFilter = 'all' | 'movie' | 'tv' | 'person';
 
 type SearchResultsProps = {
   results: SearchResultsData | null;
   isLoading: boolean;
   query: string;
+  activeType?: SearchTypeFilter;
 };
 
 export default function SearchResults({
   results,
   isLoading,
   query,
+  activeType = 'all',
 }: SearchResultsProps) {
   const t = useTranslations('Search');
 
@@ -90,12 +98,16 @@ export default function SearchResults({
     return null;
   }
 
-  if (
+  const showMovies = activeType === 'all' || activeType === 'movie';
+  const showTv = activeType === 'all' || activeType === 'tv';
+  const showPeople = activeType === 'all' || activeType === 'person';
+  const visibleEmpty =
     !results ||
-    (results.movies.length === 0 &&
-      results.tvSeries.length === 0 &&
-      results.persons.length === 0)
-  ) {
+    ((!showMovies || results.movies.length === 0) &&
+      (!showTv || results.tvSeries.length === 0) &&
+      (!showPeople || results.persons.length === 0));
+
+  if (visibleEmpty) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <svg
@@ -130,7 +142,7 @@ export default function SearchResults({
         {t('resultsFor', {count: totalResults, query})}
       </p>
 
-      {results.movies.length > 0 && (
+      {showMovies && results.movies.length > 0 && (
         <ResultSection title={t('movies')} badge="movie">
           {results.movies.map((movie) => (
             <MovieResultCard key={movie.id} movie={movie} />
@@ -138,7 +150,7 @@ export default function SearchResults({
         </ResultSection>
       )}
 
-      {results.tvSeries.length > 0 && (
+      {showTv && results.tvSeries.length > 0 && (
         <ResultSection title={t('tvSeries')} badge="tv">
           {results.tvSeries.map((series) => (
             <TvSeriesResultCard key={series.id} series={series} />
@@ -146,7 +158,7 @@ export default function SearchResults({
         </ResultSection>
       )}
 
-      {results.persons.length > 0 && (
+      {showPeople && results.persons.length > 0 && (
         <ResultSection title={t('people')} badge="person">
           {results.persons.map((person) => (
             <PersonResultCard key={person.id} person={person} />
@@ -188,6 +200,35 @@ function ResultSection({title, badge, children}: ResultSectionProps) {
   );
 }
 
+
+const LIBRARY_STATUS_KEYS = {
+  WATCHED: 'watched',
+  WATCHING: 'watching',
+  WANT_TO_WATCH: 'wantToWatch',
+  DROPPED: 'dropped',
+} as const;
+
+const LIBRARY_STATUS_COLORS: Record<string, string> = {
+  WATCHED: 'bg-green-400/20 text-green-400 border-green-400/30',
+  WATCHING: 'bg-blue-400/20 text-blue-400 border-blue-400/30',
+  WANT_TO_WATCH: 'bg-yellow-400/20 text-yellow-400 border-yellow-400/30',
+  DROPPED: 'bg-red-400/20 text-red-400 border-red-400/30',
+};
+
+function LibraryStatusBadge({status}: {status: string}) {
+  const tLibrary = useTranslations('Library');
+  const key = LIBRARY_STATUS_KEYS[status as keyof typeof LIBRARY_STATUS_KEYS];
+  if (!key) return null;
+  return (
+    <span
+      className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-semibold ${
+        LIBRARY_STATUS_COLORS[status] ?? 'bg-primary/20 text-primary border-primary/30'
+      }`}
+    >
+      {tLibrary(key)}
+    </span>
+  );
+}
 
 type MovieResultCardProps = {movie: MovieResult};
 
@@ -258,6 +299,11 @@ function MovieResultCard({movie}: MovieResultCardProps) {
         </h3>
         {year && (
           <p className="text-xs text-foreground/40 mt-1">{year}</p>
+        )}
+        {movie.libraryStatus && (
+          <p className="mt-1.5">
+            <LibraryStatusBadge status={movie.libraryStatus} />
+          </p>
         )}
       </div>
     </Link>
@@ -331,6 +377,11 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
         </h3>
         {year && (
           <p className="text-xs text-foreground/40 mt-1">{year}</p>
+        )}
+        {series.libraryStatus && (
+          <p className="mt-1.5">
+            <LibraryStatusBadge status={series.libraryStatus} />
+          </p>
         )}
       </div>
     </Link>

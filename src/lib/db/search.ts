@@ -40,7 +40,7 @@ const PERSON_SELECT = {
  * @param query - Search string to match against title fields
  * @param limit - Maximum number of results (default: 10)
  */
-export async function searchMovies(query: string, limit = DEFAULT_LIMIT) {
+export async function searchMovies(query: string, limit = DEFAULT_LIMIT, offset = 0) {
   return prisma.movie.findMany({
     where: {
       OR: [
@@ -51,6 +51,7 @@ export async function searchMovies(query: string, limit = DEFAULT_LIMIT) {
     select: MOVIE_SELECT,
     orderBy: {popularity: 'desc'},
     take: limit,
+    skip: offset,
   });
 }
 
@@ -59,7 +60,7 @@ export async function searchMovies(query: string, limit = DEFAULT_LIMIT) {
  * @param query - Search string to match against name fields
  * @param limit - Maximum number of results (default: 10)
  */
-export async function searchTvSeries(query: string, limit = DEFAULT_LIMIT) {
+export async function searchTvSeries(query: string, limit = DEFAULT_LIMIT, offset = 0) {
   return prisma.tvSeries.findMany({
     where: {
       OR: [
@@ -70,6 +71,7 @@ export async function searchTvSeries(query: string, limit = DEFAULT_LIMIT) {
     select: TV_SERIES_SELECT,
     orderBy: {popularity: 'desc'},
     take: limit,
+    skip: offset,
   });
 }
 
@@ -78,7 +80,7 @@ export async function searchTvSeries(query: string, limit = DEFAULT_LIMIT) {
  * @param query - Search string to match against name
  * @param limit - Maximum number of results (default: 10)
  */
-export async function searchPersons(query: string, limit = DEFAULT_LIMIT) {
+export async function searchPersons(query: string, limit = DEFAULT_LIMIT, offset = 0) {
   return prisma.person.findMany({
     where: {
       name: {contains: query, mode: 'insensitive'},
@@ -86,6 +88,7 @@ export async function searchPersons(query: string, limit = DEFAULT_LIMIT) {
     select: PERSON_SELECT,
     orderBy: {popularity: 'desc'},
     take: limit,
+    skip: offset,
   });
 }
 
@@ -96,11 +99,11 @@ export type SearchResult = {
   persons: Awaited<ReturnType<typeof searchPersons>>;
 };
 
-export async function searchAll(query: string): Promise<SearchResult> {
+export async function searchAll(query: string, offset = 0): Promise<SearchResult> {
   const [movies, tvSeries, persons] = await Promise.all([
-    searchMovies(query),
-    searchTvSeries(query),
-    searchPersons(query),
+    searchMovies(query, DEFAULT_LIMIT, offset),
+    searchTvSeries(query, DEFAULT_LIMIT, offset),
+    searchPersons(query, DEFAULT_LIMIT, offset),
   ]);
 
   return {movies, tvSeries, persons};

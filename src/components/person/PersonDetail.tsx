@@ -134,6 +134,7 @@ function getKnownFor(credits: PersonWithRelations['combinedCredits']) {
 
 export default function PersonDetail({person, locale: _locale}: PersonDetailProps) {
   const t = useTranslations('Person');
+  const tCommon = useTranslations('Common');
 
   const displayName = person.localized?.name ?? person.name;
   const displayBiography = person.localized?.biography ?? person.biography;
@@ -248,6 +249,7 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
                 <div className="relative group/scroll overflow-hidden">
                   <button
                     type="button"
+                    aria-label={tCommon('scrollLeft')}
                     onClick={() => scrollBy(-1)}
                     className="absolute left-0 top-0 bottom-2 w-8 z-10 flex items-center justify-center bg-gradient-to-r from-background via-background/90 to-transparent opacity-0 group-hover/scroll:opacity-100 transition-opacity cursor-pointer"
                   >
@@ -257,6 +259,7 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
                   </button>
                   <button
                     type="button"
+                    aria-label={tCommon('scrollRight')}
                     onClick={() => scrollBy(1)}
                     className="absolute right-0 top-0 bottom-2 w-8 z-10 flex items-center justify-center bg-gradient-to-l from-background via-background/90 to-transparent opacity-0 group-hover/scroll:opacity-100 transition-opacity cursor-pointer"
                   >

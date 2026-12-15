@@ -14,11 +14,37 @@ const MEDIA_SELECT = {
   releaseDate: true,
 } as const;
 
+export type ListSort = 'popularity' | 'rating' | 'year' | 'title';
+
+export type ListQueryOptions = {
+  sort?: ListSort;
+  year?: number;
+  minRating?: number;
+};
+
+// Listing pages are server components: invalid params sanitize to safe
+// defaults instead of erroring.
+export function parseListSort(raw: string | null | undefined): ListSort {
+  return raw === 'rating' || raw === 'year' || raw === 'title' ? raw : 'popularity';
+}
+
+export function parseListYear(raw: string | null | undefined): number | undefined {
+  if (raw == null || raw.trim() === '') return undefined;
+  const year = Number(raw);
+  return Number.isInteger(year) && year >= 1800 && year <= 2100 ? year : undefined;
+}
+
+export function parseListMinRating(raw: string | null | undefined): number | undefined {
+  if (raw == null || raw.trim() === '') return undefined;
+  const rating = Number(raw);
+  return Number.isFinite(rating) && rating >= 0 && rating <= 10 ? rating : undefined;
+}
+
 
 export async function getTrendingMovies(limit = 20) {
   return prisma.movie.findMany({
     select: MEDIA_SELECT,
-    orderBy: {popularity: 'desc'},
+    orderBy: [{popularity: 'desc'}, {tmdbId: 'asc'}],
     take: limit,
   });
 }
@@ -47,7 +73,7 @@ export async function getPopularMovies(limit = 20, excludeTmdbIds: readonly numb
       voteCount: {gte: POPULAR_MIN_VOTE_COUNT},
     },
     select: MEDIA_SELECT,
-    orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
+    orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}, {tmdbId: 'asc'}],
     take: limit,
   });
   excluded = [...excluded, ...results.map((m) => m.tmdbId)];
@@ -60,7 +86,7 @@ export async function getPopularMovies(limit = 20, excludeTmdbIds: readonly numb
         voteCount: {gte: POPULAR_RELAXED_MIN_VOTE_COUNT},
       },
       select: MEDIA_SELECT,
-      orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
+      orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}, {tmdbId: 'asc'}],
       take: limit - results.length,
     });
     results = [...results, ...tier2];
@@ -71,7 +97,7 @@ export async function getPopularMovies(limit = 20, excludeTmdbIds: readonly numb
     const tier3 = await prisma.movie.findMany({
       where: {tmdbId: {notIn: excluded}},
       select: MEDIA_SELECT,
-      orderBy: {popularity: 'desc'},
+      orderBy: [{popularity: 'desc'}, {tmdbId: 'asc'}],
       take: limit - results.length,
     });
     results = [...results, ...tier3];
@@ -83,7 +109,7 @@ export async function getPopularMovies(limit = 20, excludeTmdbIds: readonly numb
 export async function getTopRatedMovies(limit = 20) {
   return prisma.movie.findMany({
     select: MEDIA_SELECT,
-    orderBy: {voteAverage: 'desc'},
+    orderBy: [{voteAverage: 'desc'}, {tmdbId: 'asc'}],
     take: limit,
   });
 }
@@ -99,7 +125,7 @@ export async function getTrendingTvSeries(limit = 20) {
       voteAverage: true,
       firstAirDate: true,
     },
-    orderBy: {popularity: 'desc'},
+    orderBy: [{popularity: 'desc'}, {tmdbId: 'asc'}],
     take: limit,
   });
 }
@@ -128,7 +154,7 @@ export async function getPopularTvSeries(limit = 20, excludeTmdbIds: readonly nu
       voteAverage: true,
       firstAirDate: true,
     },
-    orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
+    orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}, {tmdbId: 'asc'}],
     take: limit,
   });
   excluded = [...excluded, ...results.map((t) => t.tmdbId)];
@@ -148,7 +174,7 @@ export async function getPopularTvSeries(limit = 20, excludeTmdbIds: readonly nu
           voteAverage: true,
           firstAirDate: true,
       },
-      orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}],
+      orderBy: [{voteCount: 'desc'}, {popularity: 'desc'}, {tmdbId: 'asc'}],
       take: limit - results.length,
     });
     results = [...results, ...tier2];
@@ -166,7 +192,7 @@ export async function getPopularTvSeries(limit = 20, excludeTmdbIds: readonly nu
           voteAverage: true,
           firstAirDate: true,
       },
-      orderBy: {popularity: 'desc'},
+      orderBy: [{popularity: 'desc'}, {tmdbId: 'asc'}],
       take: limit - results.length,
     });
     results = [...results, ...tier3];
@@ -185,7 +211,7 @@ export async function getTopRatedTvSeries(limit = 20) {
       voteAverage: true,
       firstAirDate: true,
     },
-    orderBy: {voteAverage: 'desc'},
+    orderBy: [{voteAverage: 'desc'}, {tmdbId: 'asc'}],
     take: limit,
   });
 }
@@ -212,6 +238,7 @@ export async function getMoviesList(
   genreId?: number,
   countryCodes?: string[],
   collectionId?: number,
+  options: ListQueryOptions = {},
 ) {
   const conditions: Record<string, unknown>[] = [];
   if (genreId) conditions.push({genres: {some: {genreId}}});
@@ -221,7 +248,26 @@ export async function getMoviesList(
   if (countryCodes?.length) {
     conditions.push({productionCountries: {some: {iso31661: {in: countryCodes}}}});
   }
+  if (options.year != null) {
+    conditions.push({
+      releaseDate: {
+        gte: new Date(Date.UTC(options.year, 0, 1)),
+        lt: new Date(Date.UTC(options.year + 1, 0, 1)),
+      },
+    });
+  }
+  if (options.minRating != null) {
+    conditions.push({voteAverage: {gte: options.minRating}});
+  }
   const where = conditions.length > 0 ? {AND: conditions} : {};
+  const orderBy =
+    options.sort === 'rating'
+      ? [{voteAverage: {sort: 'desc', nulls: 'last'} as const}, {tmdbId: 'asc' as const}]
+      : options.sort === 'year'
+        ? [{releaseDate: {sort: 'desc', nulls: 'last'} as const}, {tmdbId: 'asc' as const}]
+        : options.sort === 'title'
+          ? [{title: 'asc' as const}, {tmdbId: 'asc' as const}]
+          : [{popularity: 'desc' as const}, {tmdbId: 'asc' as const}];
   const [items, total] = await Promise.all([
     prisma.movie.findMany({
       where,
@@ -229,7 +275,7 @@ export async function getMoviesList(
         ...MEDIA_SELECT, releaseDate: true,
         productionCountries: {select: {iso31661: true}},
       },
-      orderBy: {popularity: 'desc'},
+      orderBy,
       take: limit,
       skip: offset,
     }),
@@ -243,13 +289,31 @@ export async function getTvSeriesList(
   offset = 0,
   genreId?: number,
   countryCodes?: string[],
+  options: ListQueryOptions = {},
 ) {
   const conditions: Record<string, unknown>[] = [];
   if (genreId) conditions.push({genres: {some: {genreId}}});
   if (countryCodes?.length) {
     conditions.push({productionCountries: {some: {iso31661: {in: countryCodes}}}});
   }
+  if (options.year != null) {
+    // firstAirDate is an ISO date string, so the year range compares lexically.
+    conditions.push({
+      firstAirDate: {gte: `${options.year}-01-01`, lt: `${options.year + 1}-01-01`},
+    });
+  }
+  if (options.minRating != null) {
+    conditions.push({voteAverage: {gte: options.minRating}});
+  }
   const where = conditions.length > 0 ? {AND: conditions} : {};
+  const orderBy =
+    options.sort === 'rating'
+      ? [{voteAverage: {sort: 'desc', nulls: 'last'} as const}, {tmdbId: 'asc' as const}]
+      : options.sort === 'year'
+        ? [{firstAirDate: {sort: 'desc', nulls: 'last'} as const}, {tmdbId: 'asc' as const}]
+        : options.sort === 'title'
+          ? [{name: 'asc' as const}, {tmdbId: 'asc' as const}]
+          : [{popularity: 'desc' as const}, {tmdbId: 'asc' as const}];
   const [items, total] = await Promise.all([
     prisma.tvSeries.findMany({
       where,
@@ -258,7 +322,7 @@ export async function getTvSeriesList(
         voteAverage: true, firstAirDate: true,
         productionCountries: {select: {iso31661: true}},
       },
-      orderBy: {popularity: 'desc'},
+      orderBy,
       take: limit,
       skip: offset,
     }),

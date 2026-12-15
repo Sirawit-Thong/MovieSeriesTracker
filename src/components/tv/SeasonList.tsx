@@ -172,6 +172,7 @@ function SeasonCard({
     <div className="bg-surface rounded-lg border border-border overflow-hidden">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
         className="w-full flex items-center gap-4 p-4 hover:bg-surface-hover transition-colors text-left"
       >
         <div className="relative flex-shrink-0 w-[60px] h-[80px] rounded overflow-hidden bg-muted">

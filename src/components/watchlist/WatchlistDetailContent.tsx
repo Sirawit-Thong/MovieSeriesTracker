@@ -133,6 +133,7 @@ export default function WatchlistDetailContent({locale, watchlist, initialMedia,
 
                 <button
                   type="button"
+                  aria-label={t.removeFromWatchlist}
                   onClick={() => handleRemove(item)}
                   className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white/70 hover:text-red-400
                     flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all text-xs"

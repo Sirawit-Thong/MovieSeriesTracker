@@ -168,6 +168,8 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
     <div className="relative">
       <button
         type="button"
+        aria-haspopup="true"
+        aria-expanded={showDropdown}
         onClick={() => setShowDropdown(!showDropdown)}
         disabled={isSaving}
         className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors disabled:opacity-50 ${currentStatus.color}`}

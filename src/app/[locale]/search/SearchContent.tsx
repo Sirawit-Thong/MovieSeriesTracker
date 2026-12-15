@@ -1,10 +1,10 @@
 'use client';
 
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {useSearchParams} from 'next/navigation';
 import SearchBar from '@/components/search/SearchBar';
-import SearchResults, {type SearchResultsData} from '@/components/search/SearchResults';
+import SearchResults, {type SearchResultsData, type SearchTypeFilter} from '@/components/search/SearchResults';
 
 /**
  * Client-side search content with debounced input, URL sync,
@@ -15,11 +15,25 @@ import SearchResults, {type SearchResultsData} from '@/components/search/SearchR
  */
 export default function SearchContent() {
   const t = useTranslations('Search');
+  const tCommon = useTranslations('Common');
   const searchParams = useSearchParams();
 
   const initialQuery = searchParams.get('q') ?? '';
+  const initialTypeParam = searchParams.get('type');
+  const initialType: SearchTypeFilter =
+    initialTypeParam === 'movie' || initialTypeParam === 'tv' || initialTypeParam === 'person'
+      ? initialTypeParam
+      : 'all';
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<SearchResultsData | null>(null);
+  const [typeFilter, setTypeFilter] = useState<SearchTypeFilter>(initialType);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const [resultsPage, setResultsPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
+  const loadMoreSeqRef = useRef(0);
   // Start loading when arriving with a query in the URL (initial fetch in flight)
   const [isLoading, setIsLoading] = useState(initialQuery !== '');
   const [prevQuery, setPrevQuery] = useState(initialQuery);
@@ -30,9 +44,15 @@ export default function SearchContent() {
   if (prevQuery !== query) {
     setPrevQuery(query);
     setIsLoading(query !== '');
+    // A new query supersedes any in-flight load-more: its seq-guarded
+    // finally would skip the reset and leave the button stuck disabled.
+    if (isLoadingMore) setIsLoadingMore(false);
   }
-  if (!query && results !== null) {
+  if (!query && (results !== null || loadError || hasMore || isLoadingMore)) {
     setResults(null);
+    setLoadError(false);
+    setHasMore(false);
+    setIsLoadingMore(false);
   }
 
   useEffect(() => {
@@ -40,17 +60,20 @@ export default function SearchContent() {
     if (query) {
       params.set('q', query);
     }
+    if (typeFilter !== 'all') {
+      params.set('type', typeFilter);
+    }
     const newUrl = query
       ? `${window.location.pathname}?${params.toString()}`
       : window.location.pathname;
     window.history.replaceState(null, '', newUrl);
-  }, [query]);
+  }, [query, typeFilter]);
 
   // Pure fetch — no setState, no hooks; returns data or null on failure
   const fetchResults = useCallback(
-    async (q: string): Promise<SearchResultsData | null> => {
+    async (q: string, page: number): Promise<SearchResultsData | null> => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page}`);
         if (!res.ok) return null;
         return (await res.json()) as SearchResultsData;
       } catch {
@@ -64,11 +87,20 @@ export default function SearchContent() {
     if (!query) return;
 
     let cancelled = false;
+    loadMoreSeqRef.current++; // invalidate any in-flight load-more
 
-    fetchResults(query)
+    fetchResults(query, 1)
       .then((data) => {
-        if (!cancelled) {
+        if (cancelled) return;
+        if (data) {
           setResults(data);
+          setResultsPage(data.page ?? 1);
+          setHasMore(!!data.hasMore);
+          setLoadMoreError(false);
+          setLoadError(false);
+        } else {
+          setResults(null);
+          setLoadError(true);
         }
       })
       .finally(() => {
@@ -80,12 +112,67 @@ export default function SearchContent() {
     return () => {
       cancelled = true;
     };
-  }, [query, fetchResults]);
+  }, [query, fetchResults, reloadNonce]);
 
   // SearchBar already debounces (300ms) before calling onSearch
   const handleSearch = useCallback((value: string) => {
     setQuery(value);
   }, []);
+
+  const handleRetry = useCallback(() => {
+    setLoadError(false);
+    setIsLoading(true);
+    setReloadNonce((n) => n + 1);
+  }, []);
+
+  async function handleLoadMore() {
+    if (isLoadingMore || !hasMore || !query) return;
+    const seq = ++loadMoreSeqRef.current;
+    const nextPage = resultsPage + 1;
+    setIsLoadingMore(true);
+    try {
+      const data = await fetchResults(query, nextPage);
+      if (seq !== loadMoreSeqRef.current) return; // stale: a new search superseded this
+      if (!data) {
+        setLoadMoreError(true); // keep loaded items; inline retry re-requests this page
+        return;
+      }
+      setResults((prev) => {
+        if (!prev) return data;
+        const appendDeduped = <T extends {tmdbId: number}>(existing: T[], incoming: T[]) => {
+          const seen = new Set(existing.map((i) => i.tmdbId));
+          return [...existing, ...incoming.filter((i) => !seen.has(i.tmdbId))];
+        };
+        return {
+          movies: appendDeduped(prev.movies, data.movies),
+          tvSeries: appendDeduped(prev.tvSeries, data.tvSeries),
+          persons: appendDeduped(prev.persons, data.persons),
+          page: data.page ?? nextPage,
+          hasMore: !!data.hasMore,
+        };
+      });
+      setResultsPage(data.page ?? nextPage);
+      setHasMore(!!data.hasMore);
+      setLoadMoreError(false);
+    } finally {
+      if (seq === loadMoreSeqRef.current) {
+        setIsLoadingMore(false);
+      }
+    }
+  }
+
+  const typeTabs: Array<{value: SearchTypeFilter; label: string; count: number}> = results
+    ? [
+        {
+          value: 'all',
+          label: t('all'),
+          count: results.movies.length + results.tvSeries.length + results.persons.length,
+        },
+        {value: 'movie', label: t('movies'), count: results.movies.length},
+        {value: 'tv', label: t('tvSeries'), count: results.tvSeries.length},
+        {value: 'person', label: t('people'), count: results.persons.length},
+      ]
+    : [];
 
   return (
     <div className="min-h-[calc(100vh-4rem)]">
@@ -100,13 +187,74 @@ export default function SearchContent() {
           isLoading={isLoading}
         />
 
-        <div className="mt-8">
-          <SearchResults
-            results={results}
-            isLoading={isLoading}
-            query={query}
-          />
-        </div>
+        {loadError && query && !isLoading ? (
+          <div className="mt-8 text-center py-20">
+            <p role="alert" className="text-foreground/70 text-lg mb-4">{t('loadFailed')}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="min-h-11 px-4 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors"
+            >
+              {tCommon('tryAgain')}
+            </button>
+          </div>
+        ) : (
+          <>
+            {results && query && !isLoading && (
+              <div className="mt-8 flex flex-wrap gap-1 bg-surface border border-border rounded-lg p-1 w-fit max-w-full" role="group" aria-label={t('title')}>
+                {typeTabs.map((tab) => (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    aria-pressed={typeFilter === tab.value}
+                    onClick={() => setTypeFilter(tab.value)}
+                    className={`min-h-11 px-3 rounded-md text-xs font-medium transition-colors ${
+                      typeFilter === tab.value ? 'bg-primary text-white' : 'text-foreground/60 hover:text-white'
+                    }`}
+                  >
+                    {tab.label} ({tab.count})
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-8">
+              <SearchResults
+                results={results}
+                isLoading={isLoading}
+                query={query}
+                activeType={typeFilter}
+              />
+            </div>
+
+            {results && query && !isLoading && (
+              <div className="mt-8 text-center">
+                {loadMoreError ? (
+                  <>
+                    <p role="alert" className="text-sm text-red-400 mb-3">{t('loadFailed')}</p>
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
+                      className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
+                    >
+                      {tCommon('tryAgain')}
+                    </button>
+                  </>
+                ) : hasMore ? (
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                    className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
+                  >
+                    {isLoadingMore ? t('searching') : t('loadMore')}
+                  </button>
+                ) : null}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

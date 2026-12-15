@@ -13,7 +13,10 @@ const VALID_ENTITIES = ['all', 'movie', 'tv', 'person', 'movies', 'persons'];
 function csvEscape(value: unknown): string {
   if (value === null || value === undefined) return '';
   const text = value instanceof Date ? value.toISOString() : String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  // Spreadsheet formula guard: a leading =, +, -, @ (after optional spaces)
+  // or a leading tab/CR would execute as a formula when opened in Excel.
+  const guarded = /^[\t\r]/.test(text) || /^[ \t]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return /[",\n\r]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
 }
 
 function parseDateRange(

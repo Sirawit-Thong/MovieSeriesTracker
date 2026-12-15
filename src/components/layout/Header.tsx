@@ -24,6 +24,7 @@ const isAdmin = (session: ReturnType<typeof useSession>['data']) => {
 
 export default function Header() {
   const t = useTranslations('Navigation');
+  const tCommon = useTranslations('Common');
   const pathname = usePathname();
   const {data: session} = useSession();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -140,6 +141,8 @@ export default function Header() {
             <div className="relative" ref={userMenuRef}>
               <button
                 type="button"
+                aria-haspopup="true"
+                aria-expanded={userMenuOpen}
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm
                   text-foreground/70 hover:text-white hover:bg-surface-hover transition-colors"
@@ -254,6 +257,7 @@ export default function Header() {
               </svg>
               <button
                 type="button"
+                aria-label={tCommon('close')}
                 onClick={() => {
                   setMobileSearchOpen(false);
                   setHeaderSearch('');
