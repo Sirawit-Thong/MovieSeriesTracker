@@ -1,16 +1,9 @@
-// Media Credit Sync Service
-// Fetches and stores cast/crew credits for movies and TV series from TMDB.
-// Creates Person records on-the-fly for unknown cast/crew members.
-// Used by movie/TV sync and on-demand credit loading.
 
 import { prisma } from '../db';
 import { TmdbClient } from '../tmdb/client';
 
 const LOG_PREFIX = '[media-credit-sync]';
 
-// ============================================================
-// Core: Sync cast/crew credits for a movie or TV series
-// ============================================================
 
 /**
  * Fetch cast/crew credits from TMDB and store them in the database.
@@ -28,21 +21,18 @@ export async function syncMediaCredits(
   client: TmdbClient,
 ): Promise<void> {
   try {
-    // Fetch credits from TMDB
     const credits = mediaType === 'movie'
       ? await client.getMovieCredits(tmdbId)
       : await client.getTvCredits(tmdbId);
 
     if (!credits) return;
 
-    // Collect unique person TMDB IDs
     const personTmdbIds = new Set<number>();
     for (const c of credits.cast) personTmdbIds.add(c.id);
     for (const c of credits.crew) personTmdbIds.add(c.id);
 
     if (personTmdbIds.size === 0) return;
 
-    // Batch lookup existing persons
     const existingPersons = await prisma.person.findMany({
       where: { tmdbId: { in: Array.from(personTmdbIds) } },
       select: { id: true, tmdbId: true },
@@ -50,10 +40,8 @@ export async function syncMediaCredits(
 
     const personIdMap = new Map(existingPersons.map((p) => [p.tmdbId, p.id]));
 
-    // Create stub persons for unknown cast/crew members
     const unknownIds = Array.from(personTmdbIds).filter((id) => !personIdMap.has(id));
 
-    // Build a map of all cast/crew by person TMDB ID to get their info
     const personInfoMap = new Map<number, { name: string; profilePath: string | null; popularity: number | null; gender: number | null }>();
     for (const c of credits.cast) {
       if (!personInfoMap.has(c.id)) {
@@ -76,7 +64,6 @@ export async function syncMediaCredits(
       }
     }
 
-    // Upsert unknown persons — fetch full details for each
     const personClient = new TmdbClient();
     for (const tmdbId of unknownIds) {
       const info = personInfoMap.get(tmdbId);
@@ -106,11 +93,9 @@ export async function syncMediaCredits(
             },
             update: {},
           });
-          // Get the internal ID for the credit mapping
           const person = await prisma.person.findUnique({ where: { tmdbId } });
           if (person) personIdMap.set(tmdbId, person.id);
 
-          // Fetch and store translations for this person
           try {
             const translations = await personClient.getPersonTranslations(tmdbId);
             if (translations?.translations && person) {
@@ -140,7 +125,6 @@ export async function syncMediaCredits(
         // Fall through to stub creation if full details fetch fails
       }
 
-      // Fallback: create minimal stub
       const person = await prisma.person.upsert({
         where: { tmdbId },
         create: {
@@ -164,7 +148,6 @@ export async function syncMediaCredits(
       personIdMap.set(tmdbId, person.id);
     }
 
-    // Deduplicate credits
     const seenCastCreditIds = new Set<string>();
     const seenCrewCreditIds = new Set<string>();
 
@@ -194,7 +177,6 @@ export async function syncMediaCredits(
       originalName: string | null;
     }> = [];
 
-    // Build cast data
     for (const cast of credits.cast) {
       if (seenCastCreditIds.has(cast.credit_id)) continue;
       seenCastCreditIds.add(cast.credit_id);
@@ -220,7 +202,6 @@ export async function syncMediaCredits(
       }
     }
 
-    // Build crew data
     for (const crew of credits.crew) {
       if (seenCrewCreditIds.has(crew.credit_id)) continue;
       seenCrewCreditIds.add(crew.credit_id);
@@ -246,7 +227,6 @@ export async function syncMediaCredits(
       }
     }
 
-    // Delete old credits and insert new ones
     const whereClause = mediaType === 'movie'
       ? { movieId: mediaId }
       : { tvSeriesId: mediaId };
@@ -275,15 +255,7 @@ export async function syncMediaCredits(
   }
 }
 
-// ============================================================
-// On-Demand: Ensure a movie/TV has credits in the DB
-// ============================================================
 
-/**
- * Check if a movie/TV has cast/crew credits in the database.
- * If not, fetch from TMDB and sync them.
- * This is used by the detail pages to ensure credits are available.
- */
 export async function ensureMediaCredits(
   mediaType: 'movie' | 'tv',
   mediaId: number,

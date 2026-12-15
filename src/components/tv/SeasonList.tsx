@@ -24,11 +24,6 @@ type SeasonListProps = {
   seasons: Season[];
 };
 
-/**
- * List of seasons with expandable episode lists.
- * Each season shows poster, name, episode count, air date, and rating.
- * Click to expand/collapse and reveal episodes.
- */
 export default function SeasonList({seasons}: SeasonListProps) {
   const t = useTranslations('Tv');
 
@@ -77,12 +72,10 @@ function SeasonCard({
 
   return (
     <div className="bg-surface rounded-lg border border-border overflow-hidden">
-      {/* Season header — clickable */}
       <button
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center gap-4 p-4 hover:bg-surface-hover transition-colors text-left"
       >
-        {/* Season poster */}
         <div className="relative flex-shrink-0 w-[60px] h-[80px] rounded overflow-hidden bg-muted">
           {posterSrc ? (
 <TmdbImage 
@@ -99,7 +92,6 @@ function SeasonCard({
           )}
         </div>
 
-        {/* Season info */}
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-medium text-foreground/90">
             {season.name}
@@ -120,7 +112,6 @@ function SeasonCard({
           </div>
         </div>
 
-        {/* Expand/collapse chevron */}
         <svg
           className={`w-5 h-5 text-foreground/40 transition-transform duration-200 flex-shrink-0 ${
             expanded ? 'rotate-180' : ''
@@ -134,7 +125,6 @@ function SeasonCard({
         </svg>
       </button>
 
-      {/* Expanded episode list */}
       {expanded && (
         <div className="px-4 pb-4 border-t border-border/50">
           {season.overview && (

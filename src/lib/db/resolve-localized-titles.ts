@@ -84,7 +84,6 @@ export async function resolveLocalizedTitles(
   movies.push(...fetchedMovies);
   tvSeries.push(...fetchedTvSeries);
 
-  // Batch fetch translations for all found records
   const movieDbIds = movies.map((m) => m.id);
   const tvDbIds = tvSeries.map((t) => t.id);
   const translationLocales = options?.filterTranslationsByLocale
@@ -115,7 +114,6 @@ export async function resolveLocalizedTitles(
       : [],
   ]);
 
-  // Group translations by entityId
   const movieTransByEntity = new Map<number, typeof movieTranslations>();
   for (const t of movieTranslations) {
     const existing = movieTransByEntity.get(t.entityId) || [];
@@ -129,7 +127,6 @@ export async function resolveLocalizedTitles(
     tvTransByEntity.set(t.entityId, existing);
   }
 
-  // Resolve localized titles
   const titles: Record<string, string> = {};
 
   for (const movie of movies) {

@@ -1,6 +1,3 @@
-// Watchlist Items API Route
-// POST   /api/watchlists/[id]/items  — add an item to a watchlist
-// DELETE /api/watchlists/[id]/items  — remove an item from a watchlist
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
@@ -9,7 +6,6 @@ import {prisma} from '@/lib/db';
 
 const VALID_ENTITY_TYPES = ['MOVIE', 'TV', 'PERSON'] as const;
 
-// ── POST ─────────────────────────────────────────────────────
 
 export async function POST(
   request: Request,
@@ -35,7 +31,6 @@ export async function POST(
     );
   }
 
-  // Ensure watchlist exists and belongs to user
   const watchlist = await prisma.watchlist.findUnique({where: {id: watchlistId}});
   if (!watchlist || watchlist.userId !== session.user.id) {
     return NextResponse.json(
@@ -81,7 +76,6 @@ export async function POST(
   }
 }
 
-// ── DELETE ───────────────────────────────────────────────────
 
 export async function DELETE(
   request: Request,
@@ -107,7 +101,6 @@ export async function DELETE(
     );
   }
 
-  // Ensure watchlist belongs to user
   const watchlist = await prisma.watchlist.findUnique({where: {id: watchlistId}});
   if (!watchlist || watchlist.userId !== session.user.id) {
     return NextResponse.json(

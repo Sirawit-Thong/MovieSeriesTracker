@@ -24,26 +24,22 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
 
-  // Edit name state
   const [editName, setEditName] = useState('');
   const [isSavingName, setIsSavingName] = useState(false);
   const [nameMessage, setNameMessage] = useState<{type: 'success' | 'error'; text: string} | null>(null);
 
-  // Change password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<{type: 'success' | 'error'; text: string} | null>(null);
 
-  // Redirect if not authenticated
   useEffect(() => {
     if (status === 'unauthenticated') {
       router.push('/login');
     }
   }, [status, router]);
 
-  // Fetch profile data
   useEffect(() => {
     if (status !== 'authenticated') return;
 
@@ -57,7 +53,6 @@ export default function ProfilePage() {
           setEditName(data.name ?? '');
         }
       } catch {
-        // Failed to load profile
       } finally {
         setIsLoadingProfile(false);
       }
@@ -141,12 +136,10 @@ export default function ProfilePage() {
     }
   }
 
-  // Loading state
   if (status === 'loading' || isLoadingProfile) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
         <div className="w-full max-w-2xl space-y-6">
-          {/* Skeleton loader */}
           <div className="h-8 w-48 bg-surface rounded animate-pulse" />
           <div className="bg-surface border border-border rounded-xl p-8 space-y-4">
             <div className="h-4 w-32 bg-background rounded animate-pulse" />
@@ -178,13 +171,11 @@ export default function ProfilePage() {
   return (
     <div className="min-h-[calc(100vh-4rem)] py-12 px-4">
       <div className="max-w-2xl mx-auto space-y-8">
-        {/* Header */}
         <div>
           <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
           <p className="mt-1 text-foreground/60">{t('subtitle')}</p>
         </div>
 
-        {/* User Info Card */}
         <div className="bg-surface border border-border rounded-xl p-6">
           <div className="flex items-center gap-4">
             {profile.image ? (
@@ -214,7 +205,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Edit Name */}
         <div className="bg-surface border border-border rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-4">{t('editName')}</h3>
           <form onSubmit={handleUpdateName} className="space-y-4">
@@ -282,7 +272,6 @@ export default function ProfilePage() {
           </form>
         </div>
 
-        {/* Change Password */}
         <div className="bg-surface border border-border rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-4">{t('changePassword')}</h3>
           <form onSubmit={handleChangePassword} className="space-y-4">
@@ -391,7 +380,6 @@ export default function ProfilePage() {
           </form>
         </div>
 
-        {/* Sign out */}
         <div className="bg-surface border border-border rounded-xl p-6">
           <button
             type="button"

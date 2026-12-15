@@ -4,18 +4,12 @@ import {useEffect, useRef, useState, useCallback} from 'react';
 import {useTranslations} from 'next-intl';
 
 type SearchBarProps = {
-  /** Current search query value. */
   value: string;
   /** Called when the debounced value changes. */
   onSearch: (query: string) => void;
-  /** Whether results are currently loading. */
   isLoading?: boolean;
 };
 
-/**
- * Search input with debounced onChange, clear button, and auto-focus.
- * Renders a full-width search bar with an icon and clear affordance.
- */
 export default function SearchBar({
   value,
   onSearch,
@@ -47,7 +41,6 @@ export default function SearchBar({
     return () => clearTimeout(timer);
   }, [localValue, value, onSearch]);
 
-  // Auto-focus on mount
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
@@ -60,7 +53,6 @@ export default function SearchBar({
 
   return (
     <div className="relative w-full">
-      {/* Search icon */}
       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
         <svg
           className="w-5 h-5 text-foreground/40"
@@ -77,7 +69,6 @@ export default function SearchBar({
         </svg>
       </div>
 
-      {/* Input */}
       <input
         ref={inputRef}
         type="text"
@@ -88,7 +79,6 @@ export default function SearchBar({
         aria-label={t('placeholder')}
       />
 
-      {/* Loading spinner or clear button */}
       <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
         {isLoading && localValue ? (
           <svg

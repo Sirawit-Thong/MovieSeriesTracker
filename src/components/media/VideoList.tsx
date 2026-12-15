@@ -18,11 +18,6 @@ type VideoListProps = {
   videos: VideoEntry[];
 };
 
-/**
- * Horizontal scrollable list of YouTube video thumbnails.
- * Each card shows a thumbnail with play button overlay and video name.
- * Clicking opens the video on YouTube in a new tab.
- */
 export default function VideoList({videos}: VideoListProps) {
   const t = useTranslations('Common');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,7 +58,6 @@ export default function VideoList({videos}: VideoListProps) {
 
   return (
     <div className="relative group/scroll">
-      {/* Left arrow */}
       {canScrollLeft && (
         <button
           type="button"
@@ -80,7 +74,6 @@ export default function VideoList({videos}: VideoListProps) {
         </button>
       )}
 
-      {/* Right arrow */}
       {canScrollRight && (
         <button
           type="button"
@@ -97,7 +90,6 @@ export default function VideoList({videos}: VideoListProps) {
         </button>
       )}
 
-      {/* Scrollable container */}
       <div
         ref={scrollRef}
         className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory -mx-4 px-4 pb-2 min-w-max
@@ -121,7 +113,6 @@ export default function VideoList({videos}: VideoListProps) {
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
               />
-              {/* Play button overlay */}
               <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors">
                 <div className="w-12 h-12 rounded-full bg-red-600/90 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
                   <svg
@@ -133,7 +124,6 @@ export default function VideoList({videos}: VideoListProps) {
                   </svg>
                 </div>
               </div>
-              {/* Video type badge */}
               {video.type && (
                 <div className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold bg-black/70 backdrop-blur-sm text-white/80 rounded">
                   {video.type}

@@ -39,7 +39,6 @@ export default async function TvSeriesPage({
   const totalPages = Math.ceil(total / pageSize);
   const activeGenre = genreId ? genres.find((g) => g.id === genreId) : null;
 
-  // Resolve localized titles
   const localizedTitles = await resolveLocalizedTitles(
     locale,
     items.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),
@@ -71,7 +70,6 @@ export default async function TvSeriesPage({
         )}
       </p>
 
-      {/* Genre filter pills */}
       <div className="flex flex-wrap gap-2 mb-4">
         <a
           href={basePath}
@@ -98,7 +96,6 @@ export default async function TvSeriesPage({
         ))}
       </div>
 
-      {/* Country filter */}
       <MediaFilterBar countries={countries} basePath={basePath} />
 
       {items.length === 0 ? (

@@ -1,5 +1,3 @@
-// TV Series Sync Service
-// Fetches popular + top-rated TV series from TMDB and stores with full nested data
 
 import { TmdbClient } from '../tmdb/client';
 import prisma from '../db';
@@ -15,19 +13,12 @@ import type {
 import type { SyncProgress, SyncResult, SyncError, SyncOptions } from './types';
 import { DEFAULT_SYNC_OPTIONS } from './types';
 
-// ============================================================
-// Constants
-// ============================================================
 
 const LOG_PREFIX = '[tv-sync]';
 const BATCH_SIZE = 10;
 const DETAIL_BATCH_SIZE = 5;
 
-// ============================================================
-// Local Types
-// ============================================================
 
-/** Season detail response with episodes (extends base season type) */
 interface TmdbTvSeasonDetail {
   _id: string;
   air_date: string | null;
@@ -40,7 +31,6 @@ interface TmdbTvSeasonDetail {
   id: number;
 }
 
-/** Episode detail from season endpoint */
 interface TmdbTvEpisodeDetail {
   air_date: string | null;
   episode_number: number;
@@ -57,9 +47,6 @@ interface TmdbTvEpisodeDetail {
   vote_count: number;
 }
 
-// ============================================================
-// Helper: Chunk Array
-// ============================================================
 
 function chunk<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -69,11 +56,7 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return chunks;
 }
 
-// ============================================================
-// Reference Entity Upserters
-// ============================================================
 
-/** Ensure all genres exist in the database */
 async function ensureGenresExist(
   genres: TmdbGenre[],
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -91,7 +74,6 @@ async function ensureGenresExist(
   );
 }
 
-/** Ensure all networks exist in the database */
 async function ensureNetworksExist(
   networks: TmdbTvNetwork[],
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -118,7 +100,6 @@ async function ensureNetworksExist(
   );
 }
 
-/** Ensure all production companies exist in the database */
 async function ensureProductionCompaniesExist(
   companies: TmdbProductionCompany[],
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -145,7 +126,6 @@ async function ensureProductionCompaniesExist(
   );
 }
 
-/** Ensure all production countries exist in the database */
 async function ensureProductionCountriesExist(
   countries: TmdbProductionCountry[],
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -166,7 +146,6 @@ async function ensureProductionCountriesExist(
   );
 }
 
-/** Ensure all spoken languages exist in the database */
 async function ensureSpokenLanguagesExist(
   languages: TmdbSpokenLanguage[],
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
@@ -188,11 +167,7 @@ async function ensureSpokenLanguagesExist(
   );
 }
 
-// ============================================================
-// Series Data Builder
-// ============================================================
 
-/** Extract scalar fields for TvSeries upsert */
 function buildSeriesScalarData(tmdbSeries: TmdbTvSeries) {
   return {
     adult: tmdbSeries.adult,
@@ -219,7 +194,6 @@ function buildSeriesScalarData(tmdbSeries: TmdbTvSeries) {
   };
 }
 
-/** Extract scalar fields for TvEpisode upsert */
 function buildEpisodeScalarData(episode: TmdbTvEpisodeDetail) {
   return {
     airDate: episode.air_date,
@@ -237,16 +211,11 @@ function buildEpisodeScalarData(episode: TmdbTvEpisodeDetail) {
   };
 }
 
-// ============================================================
-// Core Upsert Function
-// ============================================================
 
-/** Upsert a TV series with all nested data in a transaction */
 async function upsertTvSeriesWithNestedData(
   tmdbSeries: TmdbTvSeries,
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
 ): Promise<void> {
-  // 1. Ensure all reference entities exist
   await Promise.all([
     ensureGenresExist(tmdbSeries.genres || [], tx),
     ensureNetworksExist(tmdbSeries.networks || [], tx),
@@ -255,7 +224,6 @@ async function upsertTvSeriesWithNestedData(
     ensureSpokenLanguagesExist(tmdbSeries.spoken_languages || [], tx),
   ]);
 
-  // 2. Upsert the series record (without episode FKs for now)
   const seriesData = buildSeriesScalarData(tmdbSeries);
   const series = await tx.tvSeries.upsert({
     where: { tmdbId: tmdbSeries.id },
@@ -263,7 +231,6 @@ async function upsertTvSeriesWithNestedData(
     update: { ...seriesData, lastFetchedAt: new Date() },
   });
 
-  // 3. Rebuild junction tables (delete all, then create)
   await Promise.all([
     tx.tvSeriesGenre.deleteMany({ where: { tvSeriesId: series.id } }),
     tx.tvSeriesNetwork.deleteMany({ where: { tvSeriesId: series.id } }),
@@ -272,7 +239,6 @@ async function upsertTvSeriesWithNestedData(
     tx.tvSeriesSpokenLanguage.deleteMany({ where: { tvSeriesId: series.id } }),
   ]);
 
-  // 4. Create junction table rows
   const genreIds = (tmdbSeries.genres || []).map((g) => g.id);
   const networkIds = (tmdbSeries.networks || []).map((n) => n.id);
   const companyIds = (tmdbSeries.production_companies || []).map((c) => c.id);
@@ -322,7 +288,6 @@ async function upsertTvSeriesWithNestedData(
       : Promise.resolve(),
   ]);
 
-  // 5. Upsert createdBy records (delete old, create new)
   await tx.tvCreatedBy.deleteMany({ where: { tvSeriesId: series.id } });
   if ((tmdbSeries.created_by || []).length > 0) {
     await tx.tvCreatedBy.createMany({
@@ -337,7 +302,6 @@ async function upsertTvSeriesWithNestedData(
     });
   }
 
-  // 6. Upsert seasons (metadata from series detail)
   for (const season of tmdbSeries.seasons || []) {
     await tx.tvSeason.upsert({
       where: { tmdbId: season.id },
@@ -365,7 +329,6 @@ async function upsertTvSeriesWithNestedData(
     });
   }
 
-  // 7. Handle last_episode_to_air
   if (tmdbSeries.last_episode_to_air) {
     const ep = tmdbSeries.last_episode_to_air;
     const season = await tx.tvSeason.findFirst({
@@ -393,7 +356,6 @@ async function upsertTvSeriesWithNestedData(
     }
   }
 
-  // 8. Handle next_episode_to_air
   if (tmdbSeries.next_episode_to_air) {
     const ep = tmdbSeries.next_episode_to_air;
     const season = await tx.tvSeason.findFirst({
@@ -422,13 +384,7 @@ async function upsertTvSeriesWithNestedData(
   }
 }
 
-// ============================================================
-// Sub-Resource Storage for a single TV series
-// ============================================================
 
-/**
- * Helper: Extract fulfilled value from a settled promise, or null.
- */
 function getValue<T>(result: PromiseSettledResult<T>): T | null {
   return result.status === 'fulfilled' ? result.value : null;
 }
@@ -438,7 +394,6 @@ function getValue<T>(result: PromiseSettledResult<T>): T | null {
  * Each sub-resource is stored independently — one failure doesn't block others.
  */
 async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient): Promise<void> {
-  // Fetch all sub-resources in parallel
   const [
     contentRatingsResult,
     altTitlesResult,
@@ -459,17 +414,13 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
     client.getTvTranslations(tmdbSeries.id),
   ]);
 
-  // Find the series' internal DB id
   const series = await prisma.tvSeries.findUnique({ where: { tmdbId: tmdbSeries.id } });
   if (!series) return;
 
-  // Sync credits (cast/crew) — separate from the main transaction
   const { syncMediaCredits } = await import('./media-credit-sync');
   await syncMediaCredits('tv', series.id, tmdbSeries.id, client);
 
-  // Store all sub-resources in a single transaction
   await prisma.$transaction(async (tx) => {
-    // --- Content Ratings ---
     const contentRatings = getValue(contentRatingsResult);
     if (contentRatings?.results) {
       await tx.tvContentRating.deleteMany({ where: { tvSeriesId: series.id } });
@@ -491,7 +442,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       }
     }
 
-    // --- Alternative Titles ---
     const altTitles = getValue(altTitlesResult);
     if (altTitles?.titles) {
       await tx.tvAlternativeTitle.deleteMany({ where: { tvSeriesId: series.id } });
@@ -512,7 +462,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       }
     }
 
-    // --- External IDs ---
     const externalIds = getValue(externalIdsResult);
     if (externalIds) {
       await tx.externalId.upsert({
@@ -548,7 +497,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       });
     }
 
-    // --- Images (backdrops + posters, up to 20 each) ---
     const images = getValue(imagesResult);
     if (images) {
       await tx.mediaImage.deleteMany({ where: { entityType: 'tv', entityId: series.id } });
@@ -585,7 +533,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       }
     }
 
-    // --- Videos (up to 20) ---
     const videos = getValue(videosResult);
     if (videos?.results) {
       await tx.mediaVideo.deleteMany({ where: { entityType: 'tv', entityId: series.id } });
@@ -605,7 +552,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       }
     }
 
-    // --- Recommendations ---
     const recommendations = getValue(recommendationsResult);
     if (recommendations?.results) {
       await tx.recommendation.deleteMany({ where: { sourceType: 'tv', sourceId: series.id } });
@@ -621,7 +567,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       }
     }
 
-    // --- Watch Providers ---
     const watchProviders = getValue(watchProvidersResult);
     if (watchProviders?.results) {
       const region = watchProviders.results['US'] || Object.values(watchProviders.results)[0];
@@ -654,7 +599,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
             });
           }
         }
-        // Deduplicate by providerId
         const seenTvProviders = new Set<number>();
         const uniqueTvWp = wpData.filter((d) => {
           if (seenTvProviders.has(d.providerId)) return false;
@@ -667,7 +611,6 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
       }
     }
 
-    // --- Translations ---
     const translations = getValue(translationsResult);
     if (translations?.translations) {
       await tx.translation.deleteMany({ where: { entityType: 'tv', entityId: series.id } });
@@ -687,11 +630,7 @@ async function syncTvSubResources(tmdbSeries: TmdbTvSeries, client: TmdbClient):
   });
 }
 
-// ============================================================
-// Collection Functions
-// ============================================================
 
-/** Fetch all TV series IDs from popular + top-rated lists */
 async function collectTvSeriesIds(
   client: TmdbClient,
   options: SyncOptions,
@@ -701,7 +640,6 @@ async function collectTvSeriesIds(
   const seriesIds = new Set<number>();
   const shouldStop = options.shouldStop;
 
-  // Fetch popular TV series
   for (let page = 1; page <= pages; page++) {
     if (shouldStop && (await shouldStop())) break;
     try {
@@ -722,7 +660,6 @@ async function collectTvSeriesIds(
     }
   }
 
-  // Fetch top-rated TV series
   for (let page = 1; page <= pages; page++) {
     if (shouldStop && (await shouldStop())) break;
     try {
@@ -746,11 +683,7 @@ async function collectTvSeriesIds(
   return Array.from(seriesIds);
 }
 
-// ============================================================
-// Batch Processing
-// ============================================================
 
-/** Process a batch of TV series IDs */
 async function processBatch(
   seriesIds: number[],
   client: TmdbClient,
@@ -760,12 +693,10 @@ async function processBatch(
 ): Promise<number> {
   let successCount = 0;
 
-  // Fetch details in parallel batches
   const batches = chunk(seriesIds, DETAIL_BATCH_SIZE);
 
   for (const batch of batches) {
     if (shouldStop && (await shouldStop())) break;
-    // Fetch all details in parallel
     const detailPromises = batch.map((id) =>
       client.getTvDetails(id, 'keywords,external_ids').catch((error) => {
         errors.push({
@@ -780,7 +711,6 @@ async function processBatch(
 
     const details = await Promise.all(detailPromises);
 
-    // Process each series in a transaction
     for (const tmdbSeries of details) {
       if (!tmdbSeries) continue;
 
@@ -791,7 +721,6 @@ async function processBatch(
           },
           { timeout: 30000 },
         );
-        // Fetch and store sub-resources after the main upsert succeeds
         await syncTvSubResources(tmdbSeries as TmdbTvSeries, client);
         successCount++;
       } catch (error) {
@@ -817,13 +746,7 @@ async function processBatch(
   return successCount;
 }
 
-// ============================================================
-// Public API
-// ============================================================
 
-/**
- * Full TV series sync - fetches popular + top-rated series and stores all data
- */
 export async function syncTvSeries(
   client: TmdbClient,
   options: Partial<SyncOptions> = {},
@@ -836,7 +759,6 @@ export async function syncTvSeries(
   console.log(`${LOG_PREFIX} Starting TV series sync`);
 
   try {
-    // Phase 1: Collect all TV series IDs
     const allSeriesIds = await collectTvSeriesIds(client, syncOptions, onProgress);
     console.log(`${LOG_PREFIX} Collected ${allSeriesIds.length} unique TV series`);
 
@@ -852,12 +774,10 @@ export async function syncTvSeries(
       };
     }
 
-    // Apply limit if set
     const seriesIds =
       syncOptions.limit > 0 ? allSeriesIds.slice(0, syncOptions.limit) : allSeriesIds;
     console.log(`${LOG_PREFIX} Will process ${seriesIds.length} series`);
 
-    // Phase 2: Sync in batches
     let totalSynced = 0;
     let cancelled = false;
     const batches = chunk(seriesIds, BATCH_SIZE);
@@ -913,9 +833,6 @@ export async function syncTvSeries(
   }
 }
 
-/**
- * Sync a single TV season with all episodes
- */
 export async function syncTvSeasonDetails(
   client: TmdbClient,
   tvId: number,
@@ -928,13 +845,11 @@ export async function syncTvSeasonDetails(
   console.log(`${LOG_PREFIX} Syncing season ${seasonNumber} for TV series ${tvId}`);
 
   try {
-    // Look up the series by TMDB ID to get the internal database ID
     const series = await prisma.tvSeries.findUnique({ where: { tmdbId: tvId } });
     if (!series) {
       throw new Error(`TV series with TMDB ID ${tvId} not found in database`);
     }
 
-    // Fetch season details
     const seasonDetail = (await client.getTvSeasonDetails(
       tvId,
       seasonNumber,
@@ -949,10 +864,8 @@ export async function syncTvSeasonDetails(
       message: `Fetched season ${seasonNumber} details`,
     });
 
-    // Upsert in transaction
     await prisma.$transaction(
       async (tx) => {
-        // Find or create the season record
         const season = await tx.tvSeason.upsert({
           where: { tmdbId: seasonDetail.id },
           create: {
@@ -977,7 +890,6 @@ export async function syncTvSeasonDetails(
           },
         });
 
-        // Upsert all episodes
         for (const episode of seasonDetail.episodes || []) {
           await tx.tvEpisode.upsert({
             where: { tmdbId: episode.id },
@@ -1025,9 +937,6 @@ export async function syncTvSeasonDetails(
   }
 }
 
-// ============================================================
-// Public API: On-Demand Fetch (single TV series by TMDB ID)
-// ============================================================
 
 /**
  * Fetch a single TV series from TMDB and upsert it with all nested data.

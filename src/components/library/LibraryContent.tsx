@@ -93,9 +93,8 @@ export default function LibraryContent({locale}: {locale: string}) {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [libraryError, setLibraryError] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState(false);
-  const [reloadNonce, setReloadNonce] = useState(0); // Retry increments this
+  const [reloadNonce, setReloadNonce] = useState(0);
 
-  // Fetch available countries from user's library
   useEffect(() => {
     if (!session?.user) return;
     fetch('/api/library/countries')
@@ -104,14 +103,12 @@ export default function LibraryContent({locale}: {locale: string}) {
       .catch(() => {});
   }, [session]);
 
-  // Persist country filter to localStorage
   useEffect(() => {
     try {
       localStorage.setItem('library-country-filter', JSON.stringify(filterCountry));
     } catch {}
   }, [filterCountry]);
 
-  // TMDB search state
   const [tmdbQuery, setTmdbQuery] = useState('');
   const [tmdbResults, setTmdbResults] = useState<TmdbSearchResponse | null>(null);
   const [tmdbSearching, setTmdbSearching] = useState(false);
@@ -123,7 +120,6 @@ export default function LibraryContent({locale}: {locale: string}) {
   const tmdbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tmdbSearchSeqRef = useRef(0);
 
-  // Clear any pending TMDB search timer on unmount.
   useEffect(() => {
     return () => {
       if (tmdbSearchTimerRef.current) clearTimeout(tmdbSearchTimerRef.current);
@@ -233,7 +229,6 @@ export default function LibraryContent({locale}: {locale: string}) {
 
   const handleRetry = () => setReloadNonce((n) => n + 1);
 
-  // TMDB search with debounce
   const handleTmdbSearch = useCallback((query: string) => {
     setTmdbQuery(query);
     if (query.trim()) setTmdbSaveError(false);
@@ -276,7 +271,6 @@ export default function LibraryContent({locale}: {locale: string}) {
     }, 300);
   }, []);
 
-  // Save TMDB item to library and navigate
   const saveToLibrary = useCallback(async (entityType: 'movie' | 'tv', tmdbId: number) => {
     setSavingTmdbId(`${entityType}:${tmdbId}`);
     setTmdbSaveError(false);
@@ -300,7 +294,6 @@ export default function LibraryContent({locale}: {locale: string}) {
     }
   }, [router]);
 
-  // Inline status update — auto-syncs episode count
   const updateStatus = useCallback(async (annotationId: number, newStatus: string) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
@@ -345,7 +338,6 @@ export default function LibraryContent({locale}: {locale: string}) {
     }
   }, [items, pendingEditKey, filterStatus]);
 
-  // Inline episode update — auto-syncs watch status
   const updateEpisode = useCallback(async (annotationId: number, currentEpisode: number, totalEpisodes: number | null) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
@@ -394,7 +386,6 @@ export default function LibraryContent({locale}: {locale: string}) {
     }
   }, [items, pendingEditKey, filterStatus]);
 
-  // Inline rating update (1-5 stars)
   const updateRating = useCallback(async (annotationId: number, rating: number) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
@@ -435,7 +426,6 @@ export default function LibraryContent({locale}: {locale: string}) {
     }
   }, [items, pendingEditKey, sortBy]);
 
-  // Remove annotation from library
   const removeAnnotation = useCallback(async (annotationId: number) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
@@ -516,7 +506,6 @@ export default function LibraryContent({locale}: {locale: string}) {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-8">
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">{t('title')}</h1>
         <p className="text-foreground/50">{t('subtitle')}</p>
@@ -545,7 +534,6 @@ export default function LibraryContent({locale}: {locale: string}) {
         isRefiltering={isRefiltering}
       />
 
-      {/* Library Content */}
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {Array.from({length: 10}).map((_, i) => (
@@ -616,7 +604,6 @@ export default function LibraryContent({locale}: {locale: string}) {
           )}
           <div aria-busy={isRefiltering || undefined} className={isRefiltering ? 'opacity-50 transition-opacity' : undefined}>
           {viewMode === 'grid' ? (
-        /* ── GRID VIEW ── */
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {items.map((item) => {
             const poster = getPoster(item);
@@ -628,7 +615,6 @@ export default function LibraryContent({locale}: {locale: string}) {
 
             return (
               <div key={item.id} className="group flex flex-col [content-visibility:auto]">
-                {/* Poster */}
                 <Link href={link} className="block relative">
                   <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-surface mb-2">
                     {poster ? (
@@ -644,21 +630,18 @@ export default function LibraryContent({locale}: {locale: string}) {
                       <div className="w-full h-full flex items-center justify-center text-foreground/30 text-sm">{tCommon('noImage')}</div>
                     )}
 
-                    {/* Type badge — top left */}
                     <div className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm text-white ${
                       item.entityType === 'MOVIE' ? 'bg-blue-500/80' : 'bg-purple-500/80'
                     }`}>
                       {item.entityType === 'MOVIE' ? t('movie') : t('tv')}
                     </div>
 
-                    {/* Year badge — bottom left */}
                     {year && year > 0 && (
                       <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-white">
                         {year}
                       </div>
                     )}
 
-                    {/* Delete button — top right, visible on hover */}
                     {item.id > 0 && (
                       <button
                         type="button"
@@ -675,12 +658,10 @@ export default function LibraryContent({locale}: {locale: string}) {
                   </div>
                 </Link>
 
-                {/* Title */}
                 <Link href={link}>
                   <h3 className="text-sm font-medium text-white group-hover:text-primary transition-colors line-clamp-1">{title}</h3>
                 </Link>
 
-                {/* Status + Rating row */}
                 {item.id > 0 && (
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <select
@@ -698,7 +679,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                       <option value="DROPPED">{tAnnotation('dropped')}</option>
                     </select>
 
-                    {/* Rating stars */}
                     <div className="flex gap-0.5">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
@@ -720,7 +700,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                   </div>
                 )}
 
-                {/* Episode dropdown (TV only) */}
                 {item.entityType === 'TV' && item.id > 0 && totalEps && totalEps > 0 && (
                   <div className="mt-1.5">
                     <select
@@ -734,7 +713,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                         <option key={ep} value={ep}>{ep === 0 ? t('noEpisodes') : `EP ${ep} / ${totalEps}`}</option>
                       ))}
                     </select>
-                    {/* Mini progress bar */}
                     <div className="w-full bg-foreground/10 rounded-full h-1 mt-1">
                       <div
                         className="bg-primary h-1 rounded-full transition-all"
@@ -744,7 +722,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                   </div>
                 )}
 
-                {/* Notes preview */}
                 {item.notes && (
                   <p className="text-[10px] text-foreground/40 mt-1 line-clamp-1 italic">&quot;{item.notes}&quot;</p>
                 )}
@@ -753,7 +730,6 @@ export default function LibraryContent({locale}: {locale: string}) {
           })}
         </div>
       ) : (
-        /* ── LIST VIEW ── */
         <div className="space-y-3">
           {items.map((item) => {
             const poster = getPoster(item);
@@ -771,7 +747,6 @@ export default function LibraryContent({locale}: {locale: string}) {
 
             return (
               <div key={item.id} className="group flex gap-4 p-3 rounded-lg bg-surface border border-border hover:border-primary/30 transition-colors [content-visibility:auto]">
-                {/* Poster */}
                 <Link href={link} className="flex-shrink-0">
                   <div className="relative w-[80px] aspect-[2/3] rounded-lg overflow-hidden bg-background">
                     {poster ? (
@@ -794,7 +769,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                   </div>
                 </Link>
 
-                {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -813,7 +787,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                         {rating != null && rating > 0 && <span> · ★ {rating.toFixed(1)}</span>}
                       </p>
                     </div>
-                    {/* Delete button */}
                     {item.id > 0 && (
                       <button
                         type="button"
@@ -829,19 +802,15 @@ export default function LibraryContent({locale}: {locale: string}) {
                     )}
                   </div>
 
-                  {/* Notes preview */}
                   {item.notes && (
                     <p className="text-[11px] text-foreground/40 mt-1 line-clamp-1 italic">&quot;{item.notes}&quot;</p>
                   )}
 
-                  {/* Overview preview */}
                   {overview && (
                     <p className="text-[11px] text-foreground/30 mt-1 line-clamp-2">{overview}</p>
                   )}
 
-                  {/* Controls row */}
                   <div className="flex flex-wrap items-center gap-2 mt-2">
-                    {/* Status */}
                     {item.id > 0 && (
                       <select
                         value={item.watchStatus ?? ''}
@@ -859,7 +828,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                       </select>
                     )}
 
-                    {/* Episode dropdown (TV only) */}
                     {item.entityType === 'TV' && totalEps && totalEps > 0 && item.id > 0 && (
                       <select
                         value={item.currentEpisode ?? 0}
@@ -874,7 +842,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                       </select>
                     )}
 
-                    {/* Rating stars */}
                     {item.id > 0 && (
                       <div className="flex gap-0.5">
                         {[1, 2, 3, 4, 5].map((star) => (
@@ -896,7 +863,6 @@ export default function LibraryContent({locale}: {locale: string}) {
                       </div>
                     )}
 
-                    {/* Last updated */}
                     {updatedDate && (
                       <span className="text-[10px] text-foreground/30 ml-auto">{t('lastUpdated', {date: updatedDate})}</span>
                     )}
@@ -911,7 +877,6 @@ export default function LibraryContent({locale}: {locale: string}) {
         </>
       )}
 
-      {/* Load more */}
       {!isLoading && items.length > 0 && hasMore && (
         <div className="mt-8 text-center">
           <button
@@ -938,7 +903,6 @@ export default function LibraryContent({locale}: {locale: string}) {
         </div>
       )}
 
-      {/* TMDB Search Bar */}
       <div className="mt-12">
         <h2 className="text-xl font-bold text-white mb-4">{t('addToLibrary')}</h2>
         <div className="relative">
@@ -968,7 +932,6 @@ export default function LibraryContent({locale}: {locale: string}) {
           )}
         </div>
 
-        {/* TMDB Search Results */}
         {tmdbQuery && (
           <div className="mt-4">
             {tmdbSaveError && (

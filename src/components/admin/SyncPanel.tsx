@@ -113,7 +113,6 @@ export default function SyncPanel() {
       <h2 className="text-lg font-semibold text-white">{t('syncPanel.title')}</h2>
       <p className="mt-1 text-sm text-foreground/60">{t('syncPanel.subtitle')}</p>
 
-      {/* Controls */}
       <div className="mt-4 flex flex-wrap items-end gap-4">
         <div>
           <label
@@ -177,7 +176,6 @@ export default function SyncPanel() {
         )}
       </div>
 
-      {/* Status messages */}
       {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
 
       {result && (

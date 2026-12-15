@@ -14,7 +14,6 @@ export default function CountryFilterRestore() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    // Only restore if no country params in URL
     if (searchParams.getAll('country').length > 0) return;
 
     try {
@@ -22,7 +21,6 @@ export default function CountryFilterRestore() {
       if (!raw) return;
       const {codes, path} = JSON.parse(raw);
       if (!Array.isArray(codes) || codes.length === 0) return;
-      // Only restore for the same page type (movies or tv-series)
       if (path && !pathname.startsWith(path.split('?')[0])) return;
 
       const params = new URLSearchParams();

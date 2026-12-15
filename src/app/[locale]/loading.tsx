@@ -1,7 +1,6 @@
 export default function Loading() {
   return (
     <div className="min-h-[calc(100vh-4rem)]">
-      {/* Hero skeleton */}
       <section className="flex flex-col items-center justify-center py-24 px-4">
         <div className="h-12 w-80 bg-muted animate-pulse rounded-lg mb-4" />
         <div className="h-6 w-96 bg-muted animate-pulse rounded-lg mb-8" />
@@ -11,7 +10,6 @@ export default function Loading() {
         </div>
       </section>
 
-      {/* Content skeleton */}
       <div className="px-4 md:px-8 pb-16 space-y-12">
         {[1, 2, 3].map((section) => (
           <div key={section}>

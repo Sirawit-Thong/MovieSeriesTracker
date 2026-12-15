@@ -44,7 +44,6 @@ const STATUS_OPTIONS: {
   },
 ];
 
-/** Get the translation key for a watch status value. */
 function getStatusTranslationKey(status: WatchStatus): string {
   switch (status) {
     case 'WATCHED':
@@ -70,7 +69,6 @@ export default function WatchStatusButton({
   const [isSaving, setIsSaving] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -97,7 +95,6 @@ export default function WatchStatusButton({
         body: JSON.stringify({entityType, entityId, watchStatus: newStatus}),
       });
     } catch {
-      // Revert on failure
       setCurrentStatus(currentStatus);
       onStatusChange?.(currentStatus);
     } finally {
@@ -113,7 +110,6 @@ export default function WatchStatusButton({
         {t('annotation.watchStatus')}
       </span>
 
-      {/* Trigger button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -136,7 +132,6 @@ export default function WatchStatusButton({
         </svg>
       </button>
 
-      {/* Dropdown */}
       {isOpen && (
         <div className="absolute z-50 mt-1 w-full bg-surface border border-border rounded-lg shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1">
           {STATUS_OPTIONS.map((option) => (

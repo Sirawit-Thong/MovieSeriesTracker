@@ -1,9 +1,4 @@
-// TMDB API TypeScript Types
-// Based on TMDB API v3 documentation
 
-// ============================================================
-// Base Types
-// ============================================================
 
 export interface TmdbGenre {
   id: number;
@@ -73,9 +68,6 @@ export interface TmdbWatchProvidersListResponse {
   results: TmdbWatchProviderListItem[];
 }
 
-// ============================================================
-// Movie Types
-// ============================================================
 
 export interface TmdbMovie {
   id: number;
@@ -109,9 +101,6 @@ export interface TmdbMovie {
   watch_providers: TmdbWatchProviders;
 }
 
-// ============================================================
-// TV Series Types
-// ============================================================
 
 export interface TmdbTvCreatedBy {
   id: number;
@@ -194,9 +183,6 @@ export interface TmdbTvSeries {
   watch_providers: TmdbWatchProviders;
 }
 
-// ============================================================
-// Person Types
-// ============================================================
 
 export interface TmdbPerson {
   id: number;
@@ -219,9 +205,6 @@ export interface TmdbPerson {
   };
 }
 
-// ============================================================
-// Credit Types
-// ============================================================
 
 export interface TmdbCastCredit {
   id: number;
@@ -238,7 +221,6 @@ export interface TmdbCastCredit {
   title: string | null;
   vote_average: number;
   vote_count: number;
-  // For TV series credits
   name?: string;
   first_air_date?: string;
   origin_country?: string[];
@@ -259,15 +241,11 @@ export interface TmdbCrewCredit {
   title: string | null;
   vote_average: number;
   vote_count: number;
-  // For TV series credits
   name?: string;
   first_air_date?: string;
   origin_country?: string[];
 }
 
-// ============================================================
-// Response Types
-// ============================================================
 
 export interface TmdbPaginatedResponse<T> {
   page: number;
@@ -298,27 +276,21 @@ export interface TmdbMultiSearchResult {
   overview: string;
   vote_average: number;
   vote_count: number;
-  // Movie fields
   title?: string;
   original_title?: string;
   release_date?: string;
   adult?: boolean;
   backdrop_path?: string | null;
   original_language?: string;
-  // TV fields
   name?: string;
   original_name?: string;
   first_air_date?: string;
   origin_country?: string[];
-  // Person fields
   gender?: number;
   known_for_department?: string;
   profile_path?: string | null;
 }
 
-// ============================================================
-// Person List Types (from /person/popular endpoint)
-// ============================================================
 
 export interface TmdbPersonListItem {
   adult: boolean;
@@ -331,9 +303,6 @@ export interface TmdbPersonListItem {
   profile_path: string | null;
 }
 
-// ============================================================
-// Person Credits Response Types
-// ============================================================
 
 export interface TmdbPersonCreditsResponse {
   id: number;
@@ -341,9 +310,6 @@ export interface TmdbPersonCreditsResponse {
   crew: TmdbCrewCredit[];
 }
 
-// ============================================================
-// Query Parameter Types
-// ============================================================
 
 export interface TmdbDiscoverParams {
   page?: number;
@@ -357,14 +323,12 @@ export interface TmdbDiscoverParams {
   with_watch_providers?: string;
   watch_region?: string;
   with_watch_monetery_types?: string;
-  // Additional movie-specific params
   primary_release_date_gte?: string;
   primary_release_date_lte?: string;
   vote_average_gte?: number;
   vote_average_lte?: number;
   with_runtime_gte?: number;
   with_runtime_lte?: number;
-  // TV-specific params
   first_air_date_gte?: string;
   first_air_date_lte?: string;
 }
@@ -385,11 +349,7 @@ export interface TmdbTrendingParams {
   time_window: 'day' | 'week';
 }
 
-// ============================================================
-// Sub-Resource Types
-// ============================================================
 
-// --- Images ---
 
 export interface TmdbImageItem {
   aspect_ratio: number;
@@ -419,7 +379,6 @@ export interface TmdbPersonImagesResponse {
   profiles: TmdbImageItem[];
 }
 
-// --- Alternative Titles ---
 
 export interface TmdbAlternativeTitle {
   iso_3166_1: string;
@@ -432,7 +391,6 @@ export interface TmdbAlternativeTitlesResponse {
   titles: TmdbAlternativeTitle[];
 }
 
-// --- Content Ratings ---
 
 export interface TmdbContentRating {
   iso_3166_1: string;
@@ -444,7 +402,6 @@ export interface TmdbContentRatingsResponse {
   results: TmdbContentRating[];
 }
 
-// --- Release Dates ---
 
 export interface TmdbReleaseDateItem {
   certification: string;
@@ -464,7 +421,6 @@ export interface TmdbReleaseDatesResponse {
   results: TmdbReleaseDatesByCountry[];
 }
 
-// --- External IDs ---
 
 export interface TmdbExternalIds {
   id: number;
@@ -481,7 +437,6 @@ export interface TmdbExternalIds {
   youtube_id: string | null;
 }
 
-// --- Translations ---
 
 export interface TmdbTranslationData {
   title?: string;
@@ -504,7 +459,6 @@ export interface TmdbTranslationsResponse {
   translations: TmdbTranslation[];
 }
 
-// --- Videos ---
 
 export interface TmdbVideo {
   id: string;
@@ -525,7 +479,6 @@ export interface TmdbVideosResponse {
   results: TmdbVideo[];
 }
 
-// --- Recommendations / Similar ---
 
 export interface TmdbRecommendationItem {
   id: number;
@@ -550,7 +503,6 @@ export interface TmdbRecommendationsResponse {
   total_results: number;
 }
 
-// --- Credits (cast/crew for movies and TV) ---
 
 export interface TmdbCastMember {
   id: number;
@@ -586,7 +538,6 @@ export interface TmdbCreditsResponse {
   crew: TmdbCrewMember[];
 }
 
-// --- Configuration ---
 
 export interface TmdbPersonExternalIds {
   id: number;
@@ -617,9 +568,6 @@ export interface TmdbConfigurationResponse {
   change_keys: string[];
 }
 
-// ============================================================
-// Client Types
-// ============================================================
 
 export interface TmdbClientConfig {
   apiKey?: string;

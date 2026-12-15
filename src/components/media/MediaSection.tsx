@@ -79,7 +79,6 @@ function HorizontalScroll({
 
   return (
     <div className="relative group/scroll max-w-7xl mx-auto">
-      {/* Left arrow */}
       {canScrollLeft && (
         <button
           type="button"
@@ -101,7 +100,6 @@ function HorizontalScroll({
         </button>
       )}
 
-      {/* Right arrow */}
       {canScrollRight && (
         <button
           type="button"
@@ -118,7 +116,6 @@ function HorizontalScroll({
         </button>
       )}
 
-      {/* Scrollable container */}
       <div
         ref={scrollRef}
         className="grid grid-cols-2 gap-3 px-4 md:flex md:overflow-x-auto md:scroll-smooth md:snap-x md:snap-mandatory md:pb-4 [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:w-0 [-ms-overflow-style:none] [scrollbar-width:none]"
@@ -158,7 +155,6 @@ export default function MediaSection({
 
   return (
     <section className="w-full py-6 md:py-8">
-      {/* Section header */}
       <div className="max-w-7xl mx-auto px-4 mb-3 md:mb-4">
         <h2 className="text-lg md:text-2xl font-bold text-foreground">
           {title}

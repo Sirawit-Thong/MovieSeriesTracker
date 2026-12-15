@@ -28,7 +28,6 @@ function deduplicateByPersonId<T extends {person: {id: number}}>(items: T[]): T[
   });
 }
 
-/** Union of all Prisma relation types included by the page query. */
 export type TvSeriesWithRelations = {
   id: number;
   tmdbId: number;
@@ -118,7 +117,6 @@ export type TvSeriesWithRelations = {
     job: string | null;
     person: {id: number; tmdbId: number; name: string; profilePath: string | null};
   }>;
-  // Sub-resources
   watchProviders: Array<{
     providerId: number;
     providerType: string | null;
@@ -185,7 +183,6 @@ type TvDetailProps = {
   locale: string;
 };
 
-/** Format a date string to a locale-friendly display. */
 function formatDate(dateStr: string | null, locale: string = 'en'): string {
   if (!dateStr) return '—';
   try {
@@ -200,7 +197,6 @@ function formatDate(dateStr: string | null, locale: string = 'en'): string {
   }
 }
 
-/** Reusable label/value row for the sidebar. */
 function InfoRow({label, value}: {label: string; value: string}) {
   return (
     <div>
@@ -212,11 +208,6 @@ function InfoRow({label, value}: {label: string; value: string}) {
   );
 }
 
-/**
- * TV Series detail page — hero section with backdrop/poster, metadata, seasons, and cast/crew.
- * Extended with watch providers, content ratings, alternative titles,
- * images, videos, external links, and recommendations.
- */
 export default function TvDetail({series, locale}: TvDetailProps) {
   const t = useTranslations('Tv');
 
@@ -246,9 +237,7 @@ export default function TvDetail({series, locale}: TvDetailProps) {
 
   return (
     <div className="min-h-screen">
-      {/* ─── Hero Section ─────────────────────────────────── */}
       <section className="relative w-full h-[50vh] md:h-[70vh] overflow-hidden">
-        {/* Backdrop image */}
         {backdropSrc ? (
 <TmdbImage 
             src={backdropSrc}
@@ -263,13 +252,10 @@ export default function TvDetail({series, locale}: TvDetailProps) {
           <div className="w-full h-full bg-surface" />
         )}
 
-        {/* Gradient overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 to-transparent" />
 
-        {/* Poster + Title overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex gap-4 md:gap-8 max-w-7xl mx-auto">
-          {/* Poster */}
           {posterSrc && (
             <div className="relative flex-shrink-0 w-[120px] md:w-[200px] aspect-[2/3] rounded-lg overflow-hidden shadow-2xl border border-white/10">
     <TmdbImage 
@@ -284,7 +270,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
             </div>
           )}
 
-          {/* Title block */}
           <div className="flex flex-col justify-end pb-2 min-w-0">
             <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
               {displayName}
@@ -300,7 +285,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </p>
             )}
 
-            {/* Rating + Metadata row */}
             <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-foreground/70">
               {rating && (
                 <span className="flex items-center gap-1 text-yellow-400 font-semibold">
@@ -325,7 +309,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               )}
             </div>
 
-            {/* Add to Library button */}
             <div className="mt-4 flex items-center gap-2">
               <AddToLibraryButton entityType="TV" entityId={series.id} />
               <SyncButton type="tv" tmdbId={series.tmdbId} />
@@ -334,12 +317,9 @@ export default function TvDetail({series, locale}: TvDetailProps) {
         </div>
       </section>
 
-      {/* ─── Main Content ─────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Left: main content */}
           <div className="flex-1 min-w-0">
-            {/* Overview */}
             {displayOverview && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -351,7 +331,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Watch Providers */}
             {series.watchProviders.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -361,7 +340,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Next Episode to Air */}
             {series.nextEpisodeToAir && (
               <div className="mb-8 bg-surface/50 rounded-lg p-5 border border-primary/20">
                 <h2 className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">
@@ -401,7 +379,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Stats: Seasons, Episodes, Episode Runtime */}
             <div className="mb-8">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {series.numberOfSeasons !== null && (
@@ -441,7 +418,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             </div>
 
-            {/* Genres */}
             {genres.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -461,7 +437,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Videos */}
             {series.videos.length > 0 && (
               <div className="mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -471,7 +446,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Created By */}
             {series.createdBy.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -508,7 +482,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Networks */}
             {networks.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -538,7 +511,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Season List (expandable) */}
             {series.seasons.length > 0 && (
               <div className="mb-8">
                 <SeasonList
@@ -550,7 +522,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Content Ratings */}
             {series.contentRatings.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -574,7 +545,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Alternative Titles */}
             {series.altTitles.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -600,7 +570,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Production Companies */}
             {companies.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -630,7 +599,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Production Countries */}
             {countries.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -649,7 +617,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Spoken Languages */}
             {languages.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -671,7 +638,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Images */}
             {series.images.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -681,7 +647,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Cast */}
             {series.castCredits.length > 0 && (
               <div className="mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
@@ -701,7 +666,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Crew */}
             {crew.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
@@ -753,7 +717,6 @@ export default function TvDetail({series, locale}: TvDetailProps) {
               </div>
             )}
 
-            {/* Recommendations */}
             {series.recommendations.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
@@ -764,25 +727,18 @@ export default function TvDetail({series, locale}: TvDetailProps) {
             )}
           </div>
 
-          {/* Right: sidebar */}
           <aside className="w-full lg:w-80 flex-shrink-0 space-y-5">
-            {/* Annotation Panel (watch status, rating, episode tracking, notes) */}
             <AnnotationPanel entityType="TV" entityId={series.id} />
 
             <div className="bg-surface rounded-lg border border-border p-6 space-y-5 sticky top-24">
-              {/* Status */}
               <InfoRow label={t('status')} value={translateStatus(series.status, locale)} />
 
-              {/* Type */}
               <InfoRow label={t('type')} value={series.type ?? '—'} />
 
-              {/* First Air Date */}
               <InfoRow label={t('firstAirDate')} value={formatDate(series.firstAirDate, locale)} />
 
-              {/* Last Air Date */}
               <InfoRow label={t('lastAirDate')} value={formatDate(series.lastAirDate, locale)} />
 
-              {/* Seasons / Episodes */}
               <InfoRow
                 label={t('seasons')}
                 value={series.numberOfSeasons !== null ? String(series.numberOfSeasons) : '—'}
@@ -792,19 +748,16 @@ export default function TvDetail({series, locale}: TvDetailProps) {
                 value={series.numberOfEpisodes !== null ? String(series.numberOfEpisodes) : '—'}
               />
 
-              {/* Original Language */}
               <InfoRow
                 label={t('originalLanguage')}
                 value={series.originalLanguage.toUpperCase()}
               />
 
-              {/* Origin Country */}
               <InfoRow
                 label={t('originCountry')}
                 value={series.originCountry ?? '—'}
               />
 
-              {/* External Links */}
               <div className="pt-3 border-t border-border">
                 <h3 className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-3">
                   {t('externalLinks')}

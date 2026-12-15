@@ -13,7 +13,6 @@ type Watchlist = {
 type WatchlistButtonProps = {
   entityType: 'MOVIE' | 'TV' | 'PERSON';
   entityId: number;
-  /** IDs of watchlists that already contain this entity. */
   initialWatchlistIds?: number[];
   onWatchlistChange?: (watchlistIds: number[]) => void;
 };
@@ -36,7 +35,6 @@ export default function WatchlistButton({
   const [newWatchlistName, setNewWatchlistName] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -50,7 +48,6 @@ export default function WatchlistButton({
     }
   }, [isOpen]);
 
-  // Fetch watchlists when dropdown opens
   const fetchWatchlists = useCallback(async () => {
     setIsLoadingWatchlists(true);
     try {
@@ -59,7 +56,6 @@ export default function WatchlistButton({
       const data: Watchlist[] = await res.json();
       setWatchlists(data);
 
-      // Determine which watchlists contain this entity
       const ids: number[] = [];
       for (const wl of data) {
         try {
@@ -78,7 +74,6 @@ export default function WatchlistButton({
       setInWatchlistIds(new Set(ids));
       onWatchlistChange?.(ids);
     } catch {
-      // Failed to load watchlists
     } finally {
       setIsLoadingWatchlists(false);
     }
@@ -94,7 +89,6 @@ export default function WatchlistButton({
   async function handleToggleWatchlist(watchlistId: number) {
     const isCurrentlyIn = inWatchlistIds.has(watchlistId);
 
-    // Optimistic update
     const newIds = new Set(inWatchlistIds);
     if (isCurrentlyIn) {
       newIds.delete(watchlistId);
@@ -121,7 +115,6 @@ export default function WatchlistButton({
         if (!res.ok) throw new Error('Failed to add');
       }
     } catch {
-      // Revert on failure
       setInWatchlistIds(inWatchlistIds);
       onWatchlistChange?.(Array.from(inWatchlistIds));
     } finally {
@@ -142,7 +135,6 @@ export default function WatchlistButton({
       if (!createRes.ok) throw new Error('Failed to create');
       const newWatchlist: Watchlist = await createRes.json();
 
-      // Add entity to the new watchlist
       const addRes = await fetch(`/api/watchlists/${newWatchlist.id}/items`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -150,7 +142,6 @@ export default function WatchlistButton({
       });
       if (!addRes.ok) throw new Error('Failed to add to new watchlist');
 
-      // Update local state
       setWatchlists((prev) => [{...newWatchlist, itemCount: 1}, ...prev]);
       const newIds = new Set(inWatchlistIds);
       newIds.add(newWatchlist.id);
@@ -160,7 +151,6 @@ export default function WatchlistButton({
       setNewWatchlistName('');
       setShowCreateInput(false);
     } catch {
-      // Failed to create watchlist
     } finally {
       setIsSaving(false);
     }
@@ -170,7 +160,6 @@ export default function WatchlistButton({
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Trigger button */}
       <button
         type="button"
         onClick={handleToggle}
@@ -196,7 +185,6 @@ export default function WatchlistButton({
         <span>{t('annotation.addToWatchlist')}</span>
       </button>
 
-      {/* Dropdown */}
       {isOpen && (
         <div className="absolute z-50 mt-1 w-full bg-surface border border-border rounded-lg shadow-xl overflow-hidden">
           {isLoadingWatchlists ? (
@@ -246,7 +234,6 @@ export default function WatchlistButton({
                 </div>
               )}
 
-              {/* Create new watchlist */}
               {showCreateInput ? (
                 <div className="border-t border-border px-3 py-2">
                   <input

@@ -76,7 +76,6 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
     }
   }
 
-  // Now fetch the full person with all relations
   const fullPerson = await prisma.person.findUnique({
     where: {tmdbId: id},
     include: {
@@ -99,7 +98,6 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
 
   if (!fullPerson) return null;
 
-  // Polymorphic sub-resources
   const [externalIds, images, translations] = await Promise.all([
     prisma.externalId.findFirst({
       where: {entityType: 'person', entityId: fullPerson.id},
@@ -113,12 +111,10 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
     }),
   ]);
 
-  // Resolve localized titles for combined credits from our translations table
   const localizedTitles: Record<string, string> = {};
   if (fullPerson.combinedCredits.length > 0) {
     const uniqueMediaIds = [...new Set(fullPerson.combinedCredits.map(c => c.mediaId))];
     
-    // Batch fetch all movie/TV records and their translations
     const [movies, tvSeries] = await Promise.all([
       prisma.movie.findMany({
         where: { tmdbId: { in: uniqueMediaIds } },
@@ -130,11 +126,9 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
       }),
     ]);
 
-    // Build lookup maps
     const movieMap = new Map(movies.map(m => [m.tmdbId, m]));
     const tvMap = new Map(tvSeries.map(t => [t.tmdbId, t]));
 
-    // Fetch translations for all found media
     const movieIds = movies.map(m => m.id);
     const tvIds = tvSeries.map(t => t.id);
     
@@ -147,7 +141,6 @@ const getPersonById = cache(async function getPersonById(id: number, locale: str
       }) : [],
     ]);
 
-    // Group translations by entityId
     const movieTranslationsByEntity = new Map<number, typeof movieTranslations>();
     for (const t of movieTranslations) {
       const existing = movieTranslationsByEntity.get(t.entityId) || [];

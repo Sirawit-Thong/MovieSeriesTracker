@@ -273,9 +273,7 @@ export default function LibraryFilterBar({
 
   return (
     <>
-      {/* Sticky toolbar: one row on mobile, two rows on desktop. */}
       <div className="sticky top-14 md:top-16 z-40 bg-background/95 backdrop-blur-sm">
-        {/* Mobile row */}
         <div className="flex items-center gap-2 py-2 md:hidden">
           {renderSearchInput()}
           <button
@@ -302,14 +300,12 @@ export default function LibraryFilterBar({
           {renderViewSegmented()}
         </div>
 
-        {/* Desktop row 1: search, type, view */}
         <div className="hidden md:flex items-center gap-3 py-2">
           {renderSearchInput()}
           {renderTypeSegmented()}
           {renderViewSegmented()}
         </div>
 
-        {/* Desktop row 2: status, sort, country, result count */}
         <div className="hidden md:flex items-center gap-3 pb-2">
           <div className="flex items-center gap-2">
             <label htmlFor="library-status-filter" className="text-sm text-foreground/70">
@@ -365,14 +361,12 @@ export default function LibraryFilterBar({
         </div>
       </div>
 
-      {/* Mobile result count (static, below the sticky row) */}
       {resultTotal > 0 && (
         <p className="mt-3 text-sm text-foreground/50 md:hidden">
           {t('showingResults', { shown: resultShown, total: resultTotal })}
         </p>
       )}
 
-      {/* Unified filter pills */}
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-2 mt-3 mb-4">
           {trimmedSearch !== '' &&

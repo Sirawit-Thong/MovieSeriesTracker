@@ -1,5 +1,3 @@
-// Movie Sync Service
-// Fetches popular + top-rated movies from TMDB and stores them in the database.
 // Uses transaction batching for performance and per-item error handling.
 
 import { TmdbClient } from '../tmdb/client';
@@ -11,13 +9,9 @@ import { DEFAULT_SYNC_OPTIONS } from './types';
 const LOG_PREFIX = '[movie-sync]';
 const BATCH_SIZE = 15;
 
-// ============================================================
-// Helper: Build the nested upsert data for a single movie
-// ============================================================
 
 function buildMovieCreateData(tmdbMovie: TmdbMovie) {
   return {
-    // Scalar fields
     adult: tmdbMovie.adult,
     backdropPath: tmdbMovie.backdrop_path,
     budget: tmdbMovie.budget,
@@ -40,10 +34,6 @@ function buildMovieCreateData(tmdbMovie: TmdbMovie) {
   };
 }
 
-// ============================================================
-// Helper: Upsert reference entities (genres, companies, etc.)
-// Ensures the parent rows exist before creating junction rows.
-// ============================================================
 
 async function ensureGenresExist(genres: TmdbMovie['genres']) {
   await Promise.all(
@@ -127,13 +117,7 @@ async function ensureCollectionExists(collection: TmdbMovie['belongs_to_collecti
   return collection.id;
 }
 
-// ============================================================
-// Core: Sub-Resource Storage for a single movie
-// ============================================================
 
-/**
- * Helper: Extract fulfilled value from a settled promise, or null.
- */
 function getValue<T>(result: PromiseSettledResult<T>): T | null {
   return result.status === 'fulfilled' ? result.value : null;
 }
@@ -143,7 +127,6 @@ function getValue<T>(result: PromiseSettledResult<T>): T | null {
  * Each sub-resource is stored independently — one failure doesn't block others.
  */
 async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): Promise<void> {
-  // Fetch all sub-resources in parallel
   const [
     altTitlesResult,
     contentRatingsResult,
@@ -168,7 +151,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
     client.getMovieSimilar(tmdbMovie.id),
   ]);
 
-  // Find the movie's internal DB id
   const movie = await prisma.movie.findUnique({ where: { tmdbId: tmdbMovie.id } });
   if (!movie) return;
 
@@ -176,14 +158,11 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
   const { syncMediaCredits } = await import('./media-credit-sync');
   await syncMediaCredits('movie', movie.id, tmdbMovie.id, client);
 
-  // Store all sub-resources in a single transaction
   await prisma.$transaction(async (tx) => {
-    // --- Alternative Titles ---
     const altTitles = getValue(altTitlesResult);
     if (altTitles?.titles) {
       await tx.movieAlternativeTitle.deleteMany({ where: { movieId: movie.id } });
       if (altTitles.titles.length > 0) {
-        // Deduplicate by countryCode — keep first occurrence
         const seen = new Set<string>();
         const unique = altTitles.titles.filter((t) => {
           if (!t.iso_3166_1 || seen.has(t.iso_3166_1)) return false;
@@ -201,7 +180,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Content Ratings (from content_ratings endpoint) ---
     const contentRatings = getValue(contentRatingsResult);
     if (contentRatings?.results) {
       await tx.movieContentRating.deleteMany({ where: { movieId: movie.id } });
@@ -212,7 +190,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
           countryCode: r.iso_3166_1,
           rating: r.rating,
         }));
-      // Deduplicate by countryCode
       const seenRatings = new Set<string>();
       const uniqueRatings = ratingData.filter((r) => {
         if (seenRatings.has(r.countryCode)) return false;
@@ -224,7 +201,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Images (backdrops + posters, up to 20 each) ---
     const images = getValue(imagesResult);
     if (images) {
       await tx.mediaImage.deleteMany({ where: { entityType: 'movie', entityId: movie.id } });
@@ -261,7 +237,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Videos (up to 20) ---
     const videos = getValue(videosResult);
     if (videos?.results) {
       await tx.mediaVideo.deleteMany({ where: { entityType: 'movie', entityId: movie.id } });
@@ -281,7 +256,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- External IDs ---
     const externalIds = getValue(externalIdsResult);
     if (externalIds) {
       await tx.externalId.upsert({
@@ -317,7 +291,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       });
     }
 
-    // --- Release Dates ---
     const releaseDates = getValue(releaseDatesResult);
     if (releaseDates?.results) {
       await tx.movieReleaseDate.deleteMany({ where: { movieId: movie.id } });
@@ -336,7 +309,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Recommendations ---
     const recommendations = getValue(recommendationsResult);
     if (recommendations?.results) {
       await tx.recommendation.deleteMany({ where: { sourceType: 'movie', sourceId: movie.id } });
@@ -352,7 +324,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Watch Providers ---
     const watchProviders = getValue(watchProvidersResult);
     if (watchProviders?.results) {
       const region = watchProviders.results['US'] || Object.values(watchProviders.results)[0];
@@ -385,7 +356,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
             });
           }
         }
-        // Deduplicate by providerId — keep first occurrence
         const seenProviders = new Set<number>();
         const uniqueWp = wpData.filter((d) => {
           if (seenProviders.has(d.providerId)) return false;
@@ -398,7 +368,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Translations ---
     const translations = getValue(translationsResult);
     if (translations?.translations) {
       await tx.translation.deleteMany({ where: { entityType: 'movie', entityId: movie.id } });
@@ -416,7 +385,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
       }
     }
 
-    // --- Similar Movies (stored as recommendations with source 'movie_similar') ---
     const similar = getValue(similarResult);
     if (similar?.results) {
       await tx.recommendation.deleteMany({
@@ -436,9 +404,6 @@ async function syncMovieSubResources(tmdbMovie: TmdbMovie, client: TmdbClient): 
   });
 }
 
-// ============================================================
-// Core: Upsert a single movie (with all nested data)
-// ============================================================
 
 async function upsertMovie(tmdbMovie: TmdbMovie, client: TmdbClient): Promise<void> {
   // Ensure all parent reference rows exist first
@@ -451,9 +416,7 @@ async function upsertMovie(tmdbMovie: TmdbMovie, client: TmdbClient): Promise<vo
 
   const collectionId = await ensureCollectionExists(tmdbMovie.belongs_to_collection);
 
-  // Use a transaction to upsert the movie + rebuild all junction tables
   await prisma.$transaction(async (tx) => {
-    // Upsert the movie record itself
     const movie = await tx.movie.upsert({
       where: { tmdbId: tmdbMovie.id },
       create: {
@@ -469,7 +432,6 @@ async function upsertMovie(tmdbMovie: TmdbMovie, client: TmdbClient): Promise<vo
       },
     });
 
-    // Delete existing junction rows so we can rebuild cleanly
     await Promise.all([
       tx.movieGenre.deleteMany({ where: { movieId: movie.id } }),
       tx.movieProductionCompany.deleteMany({ where: { movieId: movie.id } }),
@@ -477,7 +439,6 @@ async function upsertMovie(tmdbMovie: TmdbMovie, client: TmdbClient): Promise<vo
       tx.movieSpokenLanguage.deleteMany({ where: { movieId: movie.id } }),
     ]);
 
-    // Re-create junction rows
     if (tmdbMovie.genres.length > 0) {
       await tx.movieGenre.createMany({
         data: tmdbMovie.genres.map((g) => ({
@@ -515,13 +476,9 @@ async function upsertMovie(tmdbMovie: TmdbMovie, client: TmdbClient): Promise<vo
     }
   });
 
-  // --- Sub-Resource Fetching (parallel, per-sub-resource error handling) ---
   await syncMovieSubResources(tmdbMovie, client);
 }
 
-// ============================================================
-// Fetch: Collect unique movie IDs from paginated lists
-// ============================================================
 
 async function fetchMovieIds(
   client: TmdbClient,
@@ -546,9 +503,6 @@ async function fetchMovieIds(
   return ids;
 }
 
-// ============================================================
-// Sync: Process a batch of movie IDs with detail fetch + upsert
-// ============================================================
 
 async function syncBatch(
   movieIds: number[],
@@ -566,10 +520,8 @@ async function syncBatch(
       return { processed, stopped: true };
     }
 
-    // Fetch full details in parallel within a sub-batch
     const details = await Promise.allSettled(subBatch.map((id) => client.getMovieDetails(id)));
 
-    // Collect successfully fetched movies
     const validMovies: TmdbMovie[] = [];
     for (let i = 0; i < details.length; i++) {
       const result = details[i];
@@ -585,7 +537,6 @@ async function syncBatch(
       }
     }
 
-    // Upsert each successfully fetched movie
     for (const movie of validMovies) {
       try {
         await upsertMovie(movie, client);
@@ -606,9 +557,6 @@ async function syncBatch(
   return { processed, stopped: false };
 }
 
-// ============================================================
-// Utility: Split array into chunks
-// ============================================================
 
 function chunk<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];
@@ -618,9 +566,6 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return result;
 }
 
-// ============================================================
-// Public API: Full Movie Sync
-// ============================================================
 
 export async function syncMovies(options: Partial<SyncOptions> = {}): Promise<SyncResult> {
   const opts: SyncOptions = { ...DEFAULT_SYNC_OPTIONS, ...options };
@@ -630,26 +575,22 @@ export async function syncMovies(options: Partial<SyncOptions> = {}): Promise<Sy
 
   console.log(`${LOG_PREFIX} Starting movie sync (fullSync=${opts.fullSync})`);
 
-  // ---- Phase 1: Collect unique movie IDs from popular + top-rated ----
   console.log(`${LOG_PREFIX} Fetching popular movies (pages 1-5)...`);
   const popularIds = await fetchMovieIds(client, 'popular', 5, opts.shouldStop);
 
   console.log(`${LOG_PREFIX} Fetching top-rated movies (pages 1-5)...`);
   const topRatedIds = await fetchMovieIds(client, 'top_rated', 5, opts.shouldStop);
 
-  // Deduplicate
   const allIds = [...new Set([...popularIds, ...topRatedIds])];
   console.log(
     `${LOG_PREFIX} Collected ${allIds.length} unique movie IDs (popular=${popularIds.length}, topRated=${topRatedIds.length})`,
   );
 
-  // Apply limit if set
   const movieIds = opts.limit > 0 ? allIds.slice(0, opts.limit) : allIds;
   const total = movieIds.length;
 
   console.log(`${LOG_PREFIX} Will process ${total} movies`);
 
-  // ---- Phase 2: Fetch details + upsert in batches ----
   const progress: SyncProgress = {
     current: 0,
     total,
@@ -683,17 +624,11 @@ export async function syncMovies(options: Partial<SyncOptions> = {}): Promise<Sy
   return { success, cancelled, errors, duration, moviesProcessed: progress.current };
 }
 
-// ============================================================
-// Public API: Incremental Sync
-// ============================================================
 
 export async function syncMoviesIncremental(): Promise<SyncResult> {
   return syncMovies({ fullSync: false });
 }
 
-// ============================================================
-// Public API: On-Demand Fetch (single movie by TMDB ID)
-// ============================================================
 
 /**
  * Fetch a single movie from TMDB and upsert it with all nested data.
@@ -704,14 +639,11 @@ export async function fetchAndUpsertMovie(tmdbId: number): Promise<number | null
   const client = new TmdbClient({ language: 'en-US' });
 
   try {
-    // Fetch full details from TMDB (same as batch sync)
     const tmdbMovie = await client.getMovieDetails(tmdbId, 'keywords,external_ids');
     if (!tmdbMovie) return null;
 
-    // Upsert movie + sub-resources (reuse existing functions)
     await upsertMovie(tmdbMovie, client);
 
-    // Return the internal DB ID
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
     return movie?.id ?? null;
   } catch (error) {

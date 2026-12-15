@@ -120,11 +120,9 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
   const t = useTranslations('Person');
   const locale = useLocale();
 
-  // Split into acting (has character) and crew (has department/job)
   const actingCredits = combinedCredits.filter((c) => c.character);
   const crewCredits = combinedCredits.filter((c) => !c.character && (c.department || c.job));
 
-  // Separate by media type
   const actingMovies = actingCredits.filter((c) => c.mediaType === 'movie');
   const actingTv = actingCredits.filter((c) => c.mediaType === 'tv');
 
@@ -186,9 +184,7 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                     key={credit.id}
                     className="flex items-center gap-4 px-4 py-3 hover:bg-surface-hover transition-colors group"
                   >
-                    {/* Clickable area */}
                     <Link href={href} className="flex items-center gap-4 flex-1 min-w-0">
-                      {/* Thumbnail */}
                       <div className="relative flex-shrink-0 w-10 h-14 rounded overflow-hidden bg-muted">
                         {credit.posterPath ? (
                           <TmdbImage
@@ -205,12 +201,10 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                         )}
                       </div>
 
-                      {/* Year */}
                       <span className="flex-shrink-0 w-12 text-sm text-foreground/50 font-mono">
                         {formatYear(credit.releaseDate)}
                       </span>
 
-                      {/* Title + Type badge */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium text-foreground/90 group-hover:text-white truncate transition-colors">
@@ -226,7 +220,6 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                         </div>
                       </div>
 
-                      {/* Character / Department · Job */}
                       <div className="hidden sm:block flex-shrink-0 w-[200px] text-right">
                         {section.isCast ? (
                           <span className="text-sm text-foreground/50 truncate block">
@@ -242,7 +235,6 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                         )}
                       </div>
 
-                      {/* Rating */}
                       <div className="flex-shrink-0 w-16 text-right">
                         {credit.voteAverage !== null && credit.voteAverage !== undefined && credit.voteAverage > 0 && (
                           <span className="text-sm text-yellow-400 font-medium">
@@ -252,7 +244,6 @@ export default function Filmography({combinedCredits, localizedTitles = {}}: Fil
                       </div>
                     </Link>
 
-                    {/* Bookmark / Save button */}
                     <BookmarkButton mediaType={credit.mediaType} mediaId={credit.mediaId} />
                   </div>
                 );

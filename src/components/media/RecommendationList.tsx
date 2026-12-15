@@ -18,11 +18,6 @@ type RecommendationListProps = {
   items: RecommendationItem[];
 };
 
-/**
- * Horizontal scrollable list of recommended/similar media items.
- * Each card shows poster, title, year, and rating badge.
- * Links to the appropriate detail page.
- */
 export default function RecommendationList({items}: RecommendationListProps) {
   if (!items || items.length === 0) return null;
 
@@ -47,7 +42,6 @@ export default function RecommendationList({items}: RecommendationListProps) {
               href={detailHref}
               className="group w-[130px] md:w-[150px] flex-shrink-0 bg-surface hover:bg-surface-hover rounded-lg overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 hover:scale-[1.03]"
             >
-              {/* Poster */}
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted">
                 {posterSrc ? (
 <TmdbImage 
@@ -62,7 +56,6 @@ export default function RecommendationList({items}: RecommendationListProps) {
                     —
                   </div>
                 )}
-                {/* Rating badge */}
                 {rating && (
                   <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
                     <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 20 20">
@@ -72,7 +65,6 @@ export default function RecommendationList({items}: RecommendationListProps) {
                   </div>
                 )}
               </div>
-              {/* Title + Year */}
               <div className="p-2">
                 <p className="text-xs font-medium text-foreground/90 group-hover:text-white line-clamp-2 transition-colors">
                   {item.title}

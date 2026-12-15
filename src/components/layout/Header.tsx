@@ -63,7 +63,6 @@ export default function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       <div className="max-w-7xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between">
-        {/* Logo */}
         <Link
           href="/"
           className="text-xl font-bold text-white hover:text-primary transition-colors shrink-0"
@@ -71,7 +70,6 @@ export default function Header() {
           <span className="text-primary">M</span>ST
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-1">
           {NAV_LINKS.map(({key, href}) => {
             const isActive = pathname === href || pathname.startsWith(href + '/');
@@ -119,7 +117,6 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Desktop Search */}
         <form onSubmit={handleHeaderSearch} className="hidden md:flex items-center">
           <div className="relative">
             <input
@@ -137,7 +134,6 @@ export default function Header() {
           </div>
         </form>
 
-        {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-3">
           <LanguageSwitcher />
           {session?.user ? (
@@ -213,7 +209,6 @@ export default function Header() {
           )}
         </div>
 
-        {/* Mobile: Search + Language */}
         <div className="flex md:hidden items-center gap-2">
           <LanguageSwitcher />
           <button
@@ -228,7 +223,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Search Overlay */}
       {mobileSearchOpen && (
         <div className="md:hidden bg-background border-t border-border">
           <form onSubmit={handleHeaderSearch} className="p-3">

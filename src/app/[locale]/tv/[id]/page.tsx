@@ -45,7 +45,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
       crewCredits: {
         include: {person: true},
       },
-      // Sub-resources: direct relations
       watchProviders: {include: {provider: true}},
       contentRatings: true,
       altTitles: true,
@@ -54,7 +53,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
 
   if (!series) return null;
 
-  // Ensure cast/crew credits exist — sync from TMDB if empty
   const hasCredits = series.castCredits.length > 0 || series.crewCredits.length > 0;
   if (!hasCredits) {
     await ensureMediaCredits('tv', series.id, id);
@@ -95,7 +93,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
       }),
     ]);
 
-  // Look up recommended targets
   const recMovieIds = recommendations
     .filter((r) => r.targetType === 'movie')
     .map((r) => r.targetId);
@@ -134,7 +131,6 @@ const getTvSeriesById = cache(async function getTvSeriesById(id: number, locale:
       : [],
   ]);
 
-  // Resolve localized titles for recommendations
   const recLocalizedTitles = await resolveLocalizedTitles(locale, [
     ...recMovies.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
     ...recTv.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),

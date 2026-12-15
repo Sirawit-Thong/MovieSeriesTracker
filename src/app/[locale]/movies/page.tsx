@@ -39,7 +39,6 @@ export default async function MoviesPage({
   const totalPages = Math.ceil(total / pageSize);
   const activeGenre = genreId ? genres.find((g) => g.id === genreId) : null;
 
-  // Resolve localized titles
   const localizedTitles = await resolveLocalizedTitles(
     locale,
     items.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
@@ -47,7 +46,6 @@ export default async function MoviesPage({
 
   const basePath = `/${locale}/movies`;
 
-  // Build pagination href preserving current filters
   const buildPageUrl = (p: number) => {
     const params = new URLSearchParams();
     if (p > 1) params.set('page', String(p));
@@ -72,7 +70,6 @@ export default async function MoviesPage({
         )}
       </p>
 
-      {/* Genre filter pills */}
       <div className="flex flex-wrap gap-2 mb-4">
         <a
           href={basePath}
@@ -99,7 +96,6 @@ export default async function MoviesPage({
         ))}
       </div>
 
-      {/* Country filter */}
       <MediaFilterBar countries={countries} basePath={basePath} />
 
       {items.length === 0 ? (
@@ -129,7 +125,6 @@ export default async function MoviesPage({
             ))}
           </div>
 
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center gap-2 mt-8">
               {currentPage > 1 && (

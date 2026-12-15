@@ -44,7 +44,6 @@ export default function MediaCard({
       href={detailHref}
       className="group relative flex flex-col rounded-lg overflow-hidden bg-surface border border-border hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 hover:scale-[1.03]"
     >
-      {/* Poster */}
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         {posterSrc ? (
 <TmdbImage 
@@ -65,7 +64,6 @@ export default function MediaCard({
         {/* Gradient overlay for text readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-        {/* Rating badge — top-right corner */}
         {rating && (
           <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
             <svg
@@ -79,7 +77,6 @@ export default function MediaCard({
           </div>
         )}
 
-        {/* Country badge — bottom-left */}
         {primaryCountry && (
           <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm text-[10px] font-bold text-white/80 px-1.5 py-0.5 rounded">
             {getDisplayName(primaryCountry, primaryCountry, locale)}
@@ -87,7 +84,6 @@ export default function MediaCard({
         )}
       </div>
 
-      {/* Title + Year */}
       <div className="p-3">
         <p className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
           {title}

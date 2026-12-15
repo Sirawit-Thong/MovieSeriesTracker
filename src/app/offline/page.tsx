@@ -3,7 +3,6 @@ import Link from 'next/link';
 export default function OfflinePage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] px-4 text-center">
-      {/* Offline icon */}
       <div className="mb-8">
         <svg
           className="w-24 h-24 text-primary"

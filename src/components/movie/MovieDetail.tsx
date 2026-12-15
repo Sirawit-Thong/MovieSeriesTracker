@@ -18,7 +18,6 @@ import AnnotationPanel from '@/components/user/AnnotationPanel';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
-/** Release date type labels (TMDB standard). */
 const RELEASE_TYPE_LABELS: Record<number, Record<string, string>> = {
   1: {en: 'Premiere', th: 'รอบปฐมทัศน์'},
   2: {en: 'Theatrical (limited)', th: 'เข้าฉาย (จำกัด)'},
@@ -38,7 +37,6 @@ function deduplicateByPersonId<T extends {person: {id: number}}>(items: T[]): T[
   });
 }
 
-/** Union of all Prisma relation types included by the page query. */
 type MovieWithRelations = {
   id: number;
   tmdbId: number;
@@ -82,7 +80,6 @@ type MovieWithRelations = {
     job: string | null;
     person: {id: number; tmdbId: number; name: string; profilePath: string | null};
   }>;
-  // Sub-resources
   watchProviders: Array<{
     providerId: number;
     providerType: string | null;
@@ -166,7 +163,6 @@ type MovieDetailProps = {
   locale: string;
 };
 
-/** Format a number as USD currency. */
 function formatCurrency(value: number | null): string {
   if (!value || value === 0) return '—';
   return new Intl.NumberFormat('en-US', {
@@ -176,7 +172,6 @@ function formatCurrency(value: number | null): string {
   }).format(value);
 }
 
-/** Format runtime minutes into "Xh Ym". */
 function formatRuntime(minutes: number | null): string {
   if (!minutes) return '—';
   const h = Math.floor(minutes / 60);
@@ -184,7 +179,6 @@ function formatRuntime(minutes: number | null): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-/** Format a date string to a locale-friendly display. */
 function formatDate(date: Date | null, locale: string = 'en'): string {
   if (!date) return '—';
   return new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-US', {
@@ -194,15 +188,9 @@ function formatDate(date: Date | null, locale: string = 'en'): string {
   }).format(date);
 }
 
-/**
- * Movie detail page — hero section with backdrop/poster, metadata, and cast/crew.
- * Extended with watch providers, release dates, content ratings, alternative titles,
- * translations, images, videos, external links, and recommendations.
- */
 export default function MovieDetail({movie, locale}: MovieDetailProps) {
   const t = useTranslations('Movie');
 
-  // Use localized fields when available, fallback to original
   const displayTitle = movie.localized?.title ?? movie.title;
   const displayOverview = movie.localized?.overview ?? movie.overview;
   const displayTagline = movie.localized?.tagline ?? movie.tagline;
@@ -226,7 +214,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
   const CREW_COLLAPSE_LIMIT = 20;
   const visibleCrew = showAllCrew ? crew : crew.slice(0, CREW_COLLAPSE_LIMIT);
 
-  // Group release dates by country
   const releaseDatesByCountry = movie.releaseDates.reduce<Record<string, typeof movie.releaseDates>>(
     (acc, rd) => {
       if (!acc[rd.countryCode]) acc[rd.countryCode] = [];
@@ -238,9 +225,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
   return (
     <div className="min-h-screen">
-      {/* ─── Hero Section ─────────────────────────────────── */}
       <section className="relative w-full h-[50vh] md:h-[70vh] overflow-hidden">
-        {/* Backdrop image */}
         {backdropSrc ? (
 <TmdbImage 
             src={backdropSrc}
@@ -255,13 +240,10 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
           <div className="w-full h-full bg-surface" />
         )}
 
-        {/* Gradient overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 to-transparent" />
 
-        {/* Poster + Title overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex gap-4 md:gap-8 max-w-7xl mx-auto">
-          {/* Poster */}
           {posterSrc && (
             <div className="relative flex-shrink-0 w-[120px] md:w-[200px] aspect-[2/3] rounded-lg overflow-hidden shadow-2xl border border-white/10">
     <TmdbImage 
@@ -276,7 +258,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
             </div>
           )}
 
-          {/* Title block */}
           <div className="flex flex-col justify-end pb-2 min-w-0">
             <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
               {displayTitle}
@@ -292,7 +273,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </p>
             )}
 
-            {/* Rating + Metadata row */}
             <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-foreground/70">
               {rating && (
                 <span className="flex items-center gap-1 text-yellow-400 font-semibold">
@@ -318,7 +298,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               )}
             </div>
 
-            {/* Add to Library button */}
             <div className="mt-4 flex items-center gap-2">
               <AddToLibraryButton entityType="MOVIE" entityId={movie.id} />
               <SyncButton type="movie" tmdbId={movie.tmdbId} />
@@ -327,12 +306,9 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
         </div>
       </section>
 
-      {/* ─── Main Content ─────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Left: main content */}
           <div className="flex-1 min-w-0">
-            {/* Overview */}
             {displayOverview && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -344,7 +320,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Watch Providers */}
             {movie.watchProviders.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -354,7 +329,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Genres */}
             {genres.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -374,7 +348,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Videos */}
             {movie.videos.length > 0 && (
               <div className="mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -384,7 +357,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Release Dates */}
             {movie.releaseDates.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -422,7 +394,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Content Ratings */}
             {movie.contentRatings.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -446,7 +417,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Alternative Titles */}
             {movie.altTitles.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -479,7 +449,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Translations */}
             {movie.translations.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -501,7 +470,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Images */}
             {movie.images.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -511,7 +479,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Budget & Revenue */}
             {(movie.budget && movie.budget > 0) ||
             (movie.revenue && movie.revenue > 0) ? (
               <div className="mb-8">
@@ -539,7 +506,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             ) : null}
 
-            {/* Production Companies */}
             {companies.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -569,7 +535,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Production Countries */}
             {countries.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -588,7 +553,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Spoken Languages */}
             {languages.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -610,7 +574,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Collection */}
             {movie.collection && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -638,7 +601,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Cast */}
             {cast.length > 0 && (
               <div className="mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
@@ -658,7 +620,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Crew */}
             {crew.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
@@ -710,7 +671,6 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {/* Recommendations */}
             {movie.recommendations.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
@@ -721,14 +681,11 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
             )}
           </div>
 
-          {/* Right: sidebar */}
           <aside className="w-full lg:w-80 flex-shrink-0 space-y-5">
-            {/* Annotation Panel (watch status, rating, notes) */}
             <AnnotationPanel entityType="MOVIE" entityId={movie.id} />
 
             <MovieInfo movie={movie} />
 
-            {/* External Links */}
             <div className="bg-surface rounded-lg border border-border p-6">
               <h3 className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-3">
                 {t('externalLinks')}

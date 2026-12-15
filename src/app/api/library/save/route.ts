@@ -1,5 +1,3 @@
-// Library Save API Route
-// POST /api/library/save — fetch entity from TMDB if needed, add to user's library
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
@@ -60,7 +58,6 @@ export async function POST(request: Request) {
   }
   const status = (watchStatus as WatchStatus) || 'WANT_TO_WATCH';
 
-  // Fetch entity from TMDB if not in DB yet
   let result;
   try {
     result = await fetchOnMiss(fetchEntityType, tmdbId);
@@ -77,7 +74,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Upsert annotation (add to library)
   try {
     const annotation = await upsertAnnotation(
       userId,

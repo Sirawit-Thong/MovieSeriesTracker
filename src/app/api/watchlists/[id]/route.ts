@@ -1,7 +1,3 @@
-// Single Watchlist API Route
-// GET    /api/watchlists/[id]  — get watchlist with items
-// PUT    /api/watchlists/[id]  — update watchlist
-// DELETE /api/watchlists/[id]  — delete watchlist and its items
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
@@ -11,7 +7,6 @@ import {
   deleteWatchlist,
 } from '@/lib/db/user-queries';
 
-// ── GET ──────────────────────────────────────────────────────
 
 export async function GET(
   _request: Request,
@@ -49,7 +44,6 @@ export async function GET(
   return NextResponse.json(watchlist);
 }
 
-// ── PUT ──────────────────────────────────────────────────────
 
 export async function PUT(
   request: Request,
@@ -75,7 +69,6 @@ export async function PUT(
     );
   }
 
-  // Ensure watchlist belongs to user
   const existing = await getWatchlistWithItems(id);
   if (!existing || existing.userId !== session.user.id) {
     return NextResponse.json(
@@ -93,7 +86,6 @@ export async function PUT(
 
   const {name, description} = body;
 
-  // At least one field must be provided
   if (name === undefined && description === undefined) {
     return NextResponse.json(
       {error: 'At least one of name or description must be provided'},
@@ -137,7 +129,6 @@ export async function PUT(
   }
 }
 
-// ── DELETE ───────────────────────────────────────────────────
 
 export async function DELETE(
   _request: Request,
@@ -163,7 +154,6 @@ export async function DELETE(
     );
   }
 
-  // Ensure watchlist belongs to user
   const existing = await getWatchlistWithItems(id);
   if (!existing || existing.userId !== session.user.id) {
     return NextResponse.json(

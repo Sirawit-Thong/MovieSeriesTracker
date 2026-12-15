@@ -1,5 +1,3 @@
-// Library API Route
-// GET /api/library — list user's annotated media + watchlist items with details
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
@@ -106,7 +104,6 @@ export async function GET(request: Request) {
       })
     : [];
 
-  // Batch fetch movie/TV data for annotations
   const annMovieIds = annotations
     .filter((a) => a.entityType === 'MOVIE')
     .map((a) => a.entityId);
@@ -114,7 +111,6 @@ export async function GET(request: Request) {
     .filter((a) => a.entityType === 'TV')
     .map((a) => a.entityId);
 
-  // Batch fetch movie/TV data for unannotated watchlist items
   const wlMovieIds = unannotatedWatchlistItems
     .filter((a) => a.entityType === 'MOVIE')
     .map((a) => a.entityId);
@@ -165,7 +161,6 @@ export async function GET(request: Request) {
     {filterTranslationsByLocale: true},
   );
 
-  // Merge annotation + media data
   const annotatedResults = annotations.map((a) => {
     let localizedTitle = '';
     if (a.entityType === 'MOVIE') {
@@ -188,7 +183,6 @@ export async function GET(request: Request) {
     };
   });
 
-  // Merge watchlist items + media data (with WANT_TO_WATCH status)
   const watchlistResults = unannotatedWatchlistItems.map((wi) => {
     let localizedTitle = '';
     if (wi.entityType === 'MOVIE') {
@@ -237,7 +231,6 @@ export async function GET(request: Request) {
     });
   }
 
-  // Filter by search term
   if (search) {
     const q = search.toLowerCase();
     filtered = filtered.filter((a) => {

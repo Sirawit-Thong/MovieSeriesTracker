@@ -15,7 +15,6 @@ type PersonInfoProps = {
   };
 };
 
-/** Format a date string using the given locale. */
 function formatDate(dateStr: string | null, locale: string): string {
   if (!dateStr) return '—';
   try {
@@ -30,7 +29,6 @@ function formatDate(dateStr: string | null, locale: string): string {
   }
 }
 
-/** Format gender number to readable string. */
 function formatGender(gender: number, t: ReturnType<typeof useTranslations>): string {
   switch (gender) {
     case 1:
@@ -44,16 +42,10 @@ function formatGender(gender: number, t: ReturnType<typeof useTranslations>): st
   }
 }
 
-/**
- * Sidebar displaying key person information:
- * known for department, birthday, deathday, place of birth,
- * gender, also known as, and IMDb link.
- */
 export default function PersonInfo({person}: PersonInfoProps) {
   const t = useTranslations('Person');
   const locale = useLocale();
 
-  /** Split comma-separated alsoKnownAs into an array. */
   const aliases = person.alsoKnownAs
     ? person.alsoKnownAs
         .split(',')
@@ -63,24 +55,18 @@ export default function PersonInfo({person}: PersonInfoProps) {
 
   return (
     <div className="bg-surface rounded-lg border border-border p-6 space-y-5 sticky top-24">
-      {/* Known For Department */}
       <InfoRow label={t('knownFor')} value={translateDepartment(person.knownForDepartment, locale) || '—'} />
 
-      {/* Birthday */}
       <InfoRow label={t('born')} value={formatDate(person.birthday, locale)} />
 
-      {/* Deathday (if applicable) */}
       {person.deathday && (
         <InfoRow label={t('died')} value={formatDate(person.deathday, locale)} />
       )}
 
-      {/* Place of Birth */}
       <InfoRow label={t('placeOfBirth')} value={person.placeOfBirth ?? '—'} />
 
-      {/* Gender */}
       <InfoRow label={t('gender')} value={formatGender(person.gender, t)} />
 
-      {/* Also Known As */}
       {aliases.length > 0 && (
         <div>
           <span className="block text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-1">
@@ -104,7 +90,6 @@ export default function PersonInfo({person}: PersonInfoProps) {
   );
 }
 
-/** Reusable label/value row for the sidebar. */
 function InfoRow({label, value}: {label: string; value: string}) {
   return (
     <div>

@@ -5,10 +5,6 @@ type TmdbPersonPageProps = {
   params: Promise<{locale: string; tmdbId: string}>;
 };
 
-/**
- * On-demand person lookup by TMDB ID.
- * Fetches person data from TMDB if not in DB, then redirects to canonical URL.
- */
 export default async function TmdbPersonPage({params}: TmdbPersonPageProps) {
   const {locale, tmdbId} = await params;
   const tmdbIdNum = Number(tmdbId);

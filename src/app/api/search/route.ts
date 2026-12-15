@@ -1,5 +1,3 @@
-// Search API Route
-// GET /api/search?q=query — Full-text search across local DB + TMDB.
 
 import {NextResponse} from 'next/server';
 import {searchAll} from '@/lib/db/search';
@@ -17,7 +15,6 @@ export async function GET(request: Request) {
     );
   }
 
-  // Run local DB search and TMDB multi-search in parallel
   const tmdbClient = new TmdbClient({language: 'en-US'});
 
   const [localResults, tmdbResults] = await Promise.all([
@@ -28,12 +25,10 @@ export async function GET(request: Request) {
     }),
   ]);
 
-  // Build set of TMDB IDs already in local results (for dedup)
   const localMovieTmdbIds = new Set(localResults.movies.map((m) => m.tmdbId));
   const localTvTmdbIds = new Set(localResults.tvSeries.map((s) => s.tmdbId));
   const localPersonIds = new Set(localResults.persons.map((p) => p.tmdbId));
 
-  // Extract TMDB-only results (not already in local DB)
   const tmdbOnlyMovies: Array<{
     id: number;
     tmdbId: number;
@@ -67,7 +62,6 @@ export async function GET(request: Request) {
   }> = [];
 
   if (tmdbResults?.results) {
-    // Filter to movies, TV, and persons; deduplicate against local results
     const seenMovieTmdbIds = new Set<number>();
     const seenTvTmdbIds = new Set<number>();
     const seenPersonTmdbIds = new Set<number>();
@@ -76,7 +70,6 @@ export async function GET(request: Request) {
       const tmdbItem = item as TmdbMultiSearchResult;
 
       if (tmdbItem.media_type === 'movie' && tmdbItem.id) {
-        // Skip if already in local DB or already added
         if (localMovieTmdbIds.has(tmdbItem.id) || seenMovieTmdbIds.has(tmdbItem.id)) continue;
         seenMovieTmdbIds.add(tmdbItem.id);
 

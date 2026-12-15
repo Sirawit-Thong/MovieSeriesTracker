@@ -1,5 +1,3 @@
-// Admin Stats API Route
-// GET /api/admin/stats — Return system statistics (admin only)
 
 import {NextResponse} from 'next/server';
 import {requireAdmin} from '@/lib/admin';

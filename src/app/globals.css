@@ -24,12 +24,10 @@ body {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Smooth scrolling */
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar for dark theme */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -47,7 +45,6 @@ html {
   background: var(--color-border);
 }
 
-/* Hide scrollbar for horizontal scroll sections */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

@@ -1,4 +1,3 @@
-// Prisma Seed Script Entry Point
 // Run via: npx prisma db seed
 // Requires TMDB_API_KEY environment variable
 

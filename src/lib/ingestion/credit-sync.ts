@@ -1,5 +1,3 @@
-// Credit Sync Service
-// Syncs movie and TV cast/crew credits for persons from TMDB.
 // Only links to movies/TV series that already exist in the database.
 // Credits are deduplicated by creditId and can be run independently of person sync.
 
@@ -8,18 +6,11 @@ import prisma from '../db';
 import type { SyncResult, SyncError, SyncOptions } from './types';
 import { DEFAULT_SYNC_OPTIONS } from './types';
 
-// ============================================================
-// Constants
-// ============================================================
 
 const LOG_PREFIX = '[credit-sync]';
 const PERSON_BATCH_SIZE = 10;
 
-// ============================================================
-// Helpers
-// ============================================================
 
-/** Split an array into fixed-size chunks */
 function chunk<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];
   for (let i = 0; i < arr.length; i += size) {
@@ -28,9 +19,6 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return result;
 }
 
-// ============================================================
-// Single-Person Credit Sync (Movie Credits)
-// ============================================================
 
 export async function syncPersonMovieCredits(
   tmdbPersonId: number,
@@ -40,7 +28,6 @@ export async function syncPersonMovieCredits(
   const errors: SyncError[] = [];
 
   try {
-    // Ensure the person exists in the database
     const person = await prisma.person.findUnique({
       where: { tmdbId: tmdbPersonId },
     });
@@ -50,14 +37,11 @@ export async function syncPersonMovieCredits(
       );
     }
 
-    // Fetch movie credits from TMDB
     const credits = await client.getPersonMovieCredits(tmdbPersonId);
 
-    // Deduplicate by creditId
     const seenCastCreditIds = new Set<string>();
     const seenCrewCreditIds = new Set<string>();
 
-    // Collect unique TMDB movie IDs from both cast and crew
     const movieTmdbIds = new Set<number>();
     for (const cast of credits.cast) {
       movieTmdbIds.add(cast.id);
@@ -66,7 +50,6 @@ export async function syncPersonMovieCredits(
       movieTmdbIds.add(crew.id);
     }
 
-    // Batch lookup existing movies in the database
     const existingMovies =
       movieTmdbIds.size > 0
         ? await prisma.movie.findMany({
@@ -77,7 +60,6 @@ export async function syncPersonMovieCredits(
 
     const movieIdMap = new Map(existingMovies.map((m) => [m.tmdbId, m.id]));
 
-    // Build deduplicated cast credit data (only for existing movies)
     const castData: Array<{
       personId: number;
       movieId: number;
@@ -102,7 +84,6 @@ export async function syncPersonMovieCredits(
       });
     }
 
-    // Build deduplicated crew credit data (only for existing movies)
     const crewData: Array<{
       personId: number;
       movieId: number;
@@ -127,7 +108,6 @@ export async function syncPersonMovieCredits(
       });
     }
 
-    // Delete existing movie credits for this person, then insert new ones
     await prisma.$transaction(async (tx) => {
       await tx.castCredit.deleteMany({
         where: { personId: person.id, movieId: { not: null } },
@@ -162,9 +142,6 @@ export async function syncPersonMovieCredits(
   }
 }
 
-// ============================================================
-// Single-Person Credit Sync (TV Credits)
-// ============================================================
 
 export async function syncPersonTvCredits(
   tmdbPersonId: number,
@@ -185,11 +162,9 @@ export async function syncPersonTvCredits(
 
     const credits = await client.getPersonTvCredits(tmdbPersonId);
 
-    // Deduplicate by creditId
     const seenCastCreditIds = new Set<string>();
     const seenCrewCreditIds = new Set<string>();
 
-    // Collect unique TMDB TV series IDs
     const tvTmdbIds = new Set<number>();
     for (const cast of credits.cast) {
       tvTmdbIds.add(cast.id);
@@ -198,7 +173,6 @@ export async function syncPersonTvCredits(
       tvTmdbIds.add(crew.id);
     }
 
-    // Batch lookup existing TV series in the database
     const existingTvSeries =
       tvTmdbIds.size > 0
         ? await prisma.tvSeries.findMany({
@@ -211,7 +185,6 @@ export async function syncPersonTvCredits(
       existingTvSeries.map((s) => [s.tmdbId, s.id]),
     );
 
-    // Build deduplicated cast credit data (only for existing series)
     const castData: Array<{
       personId: number;
       tvSeriesId: number;
@@ -237,7 +210,6 @@ export async function syncPersonTvCredits(
       });
     }
 
-    // Build deduplicated crew credit data (only for existing series)
     const crewData: Array<{
       personId: number;
       tvSeriesId: number;
@@ -262,7 +234,6 @@ export async function syncPersonTvCredits(
       });
     }
 
-    // Delete existing TV credits for this person, then insert new ones
     await prisma.$transaction(async (tx) => {
       await tx.castCredit.deleteMany({
         where: { personId: person.id, tvSeriesId: { not: null } },
@@ -297,9 +268,6 @@ export async function syncPersonTvCredits(
   }
 }
 
-// ============================================================
-// Combined Credit Sync (Movie + TV for a single person)
-// ============================================================
 
 export async function syncPersonCredits(
   tmdbPersonId: number,
@@ -318,13 +286,11 @@ export async function syncPersonCredits(
       );
     }
 
-    // Fetch movie and TV credits in parallel
     const [movieCredits, tvCredits] = await Promise.all([
       client.getPersonMovieCredits(tmdbPersonId),
       client.getPersonTvCredits(tmdbPersonId),
     ]);
 
-    // ---- Collect all unique TMDB IDs across both credit sets ----
     const movieTmdbIds = new Set<number>();
     const tvTmdbIds = new Set<number>();
 
@@ -333,7 +299,6 @@ export async function syncPersonCredits(
     for (const cast of tvCredits.cast) tvTmdbIds.add(cast.id);
     for (const crew of tvCredits.crew) tvTmdbIds.add(crew.id);
 
-    // Batch lookup existing movies and TV series
     const [existingMovies, existingTvSeries] = await Promise.all([
       movieTmdbIds.size > 0
         ? prisma.movie.findMany({
@@ -354,7 +319,6 @@ export async function syncPersonCredits(
       existingTvSeries.map((s) => [s.tmdbId, s.id]),
     );
 
-    // ---- Build deduplicated credit data ----
     const seenCastCreditIds = new Set<string>();
     const seenCrewCreditIds = new Set<string>();
 
@@ -376,7 +340,6 @@ export async function syncPersonCredits(
       creditId: string | null;
     }> = [];
 
-    // Movie cast credits
     for (const cast of movieCredits.cast) {
       if (seenCastCreditIds.has(cast.credit_id)) continue;
       seenCastCreditIds.add(cast.credit_id);
@@ -393,7 +356,6 @@ export async function syncPersonCredits(
       });
     }
 
-    // Movie crew credits
     for (const crew of movieCredits.crew) {
       if (seenCrewCreditIds.has(crew.credit_id)) continue;
       seenCrewCreditIds.add(crew.credit_id);
@@ -410,7 +372,6 @@ export async function syncPersonCredits(
       });
     }
 
-    // TV cast credits
     for (const cast of tvCredits.cast) {
       if (seenCastCreditIds.has(cast.credit_id)) continue;
       seenCastCreditIds.add(cast.credit_id);
@@ -427,7 +388,6 @@ export async function syncPersonCredits(
       });
     }
 
-    // TV crew credits
     for (const crew of tvCredits.crew) {
       if (seenCrewCreditIds.has(crew.credit_id)) continue;
       seenCrewCreditIds.add(crew.credit_id);
@@ -444,15 +404,12 @@ export async function syncPersonCredits(
       });
     }
 
-    // ---- Delete old credits + insert new ones in a transaction ----
     await prisma.$transaction(async (tx) => {
-      // Delete ALL existing credits for this person
       await Promise.all([
         tx.castCredit.deleteMany({ where: { personId: person.id } }),
         tx.crewCredit.deleteMany({ where: { personId: person.id } }),
       ]);
 
-      // Insert fresh deduplicated credits
       if (castData.length > 0) {
         await tx.castCredit.createMany({ data: castData });
       }
@@ -479,20 +436,11 @@ export async function syncPersonCredits(
   }
 }
 
-// ============================================================
-// On-Demand Credit Sync: Ensure a person has credits in the DB
-// ============================================================
 
-/**
- * Check if a person has any credits in the database.
- * If not, fetch from TMDB and sync them.
- * This is used by the person detail page to ensure credits are available.
- */
 export async function ensurePersonCredits(
   personId: number,
   tmdbPersonId: number,
 ): Promise<void> {
-  // Check if credits already exist
   const castCount = await prisma.castCredit.count({
     where: {personId},
   });
@@ -503,7 +451,6 @@ export async function ensurePersonCredits(
     where: {personId},
   });
 
-  // All credits already synced — nothing to do
   if (castCount > 0 || crewCount > 0 || combinedCount > 0) {
     return;
   }
@@ -515,7 +462,6 @@ export async function ensurePersonCredits(
   const client = new TmdbClient();
   const clientEn = new TmdbClient({language: 'en-US'});
 
-  // Fetch movie credits, TV credits, and combined credits in parallel
   const [movieCredits, tvCredits, personDetails, personDetailsEn] = await Promise.all([
     client.getPersonMovieCredits(tmdbPersonId),
     client.getPersonTvCredits(tmdbPersonId),
@@ -523,10 +469,8 @@ export async function ensurePersonCredits(
     clientEn.getPersonDetails(tmdbPersonId, 'combined_credits').catch(() => null),
   ]);
 
-  // Sync cast + crew credits (existing logic)
   await syncPersonCreditsFromData(personId, movieCredits, tvCredits);
 
-  // Sync combined credits (for "Known For" section)
   if (personDetails.combined_credits) {
     await syncCombinedCredits(
       personId,
@@ -545,7 +489,6 @@ export function isThaiOrEnglishTitle(title: string | null | undefined): boolean 
   if (!title || !title.trim()) return false;
   // If it contains Thai characters, it's valid Thai
   if (/[\u0E00-\u0E7F]/.test(title)) return true;
-  // If it contains non-Latin scripts (Chinese/Japanese/Korean, Cyrillic, Arabic, Devanagari, etc.)
   const nonLatinRegex =
     /[\u4E00-\u9FFF\u3400-\u4DBF\uAC00-\uD7AF\u1100-\u11FF\u3040-\u309F\u30A0-\u30FF\u0400-\u04FF\u0600-\u06FF\u0900-\u097F]/;
   if (nonLatinRegex.test(title)) {
@@ -649,7 +592,6 @@ export async function syncCombinedCredits(
 
   const seen = new Set<string>();
 
-  // Cast credits
   for (const cast of combinedCredits.cast) {
     const key = `${cast.media_type}-${cast.id}`;
     if (seen.has(key)) continue;
@@ -673,7 +615,6 @@ export async function syncCombinedCredits(
     });
   }
 
-  // Crew credits
   for (const crew of combinedCredits.crew) {
     const key = `${crew.media_type}-${crew.id}`;
     if (seen.has(key)) continue;
@@ -837,9 +778,6 @@ async function syncPersonCreditsFromData(
   );
 }
 
-// ============================================================
-// Bulk Credit Sync: Credits for all persons in the database
-// ============================================================
 
 export async function syncCreditsForAllPersons(
   options: Partial<SyncOptions> = {},
@@ -851,7 +789,6 @@ export async function syncCreditsForAllPersons(
 
   console.log(`${LOG_PREFIX} Starting bulk credit sync for all persons`);
 
-  // Fetch all persons from the database
   const persons = await prisma.person.findMany({
     select: { tmdbId: true, name: true },
     orderBy: { popularity: 'desc' },
@@ -868,7 +805,6 @@ export async function syncCreditsForAllPersons(
     return { success: true, errors: [], duration: Date.now() - startTime };
   }
 
-  // Process in batches to control API usage
   const batches = chunk(personIds, PERSON_BATCH_SIZE);
   let processed = 0;
 

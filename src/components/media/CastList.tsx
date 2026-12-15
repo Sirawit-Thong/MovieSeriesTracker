@@ -21,11 +21,6 @@ type CastListProps = {
   items: CastMember[];
 };
 
-/**
- * Horizontal scrollable list of cast members.
- * Each card shows profile image, actor name, character name, and billing order.
- * Links to person detail page.
- */
 export default function CastList({items}: CastListProps) {
   const t = useTranslations('Common');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,7 +58,6 @@ export default function CastList({items}: CastListProps) {
 
   return (
     <div className="relative group/scroll -mx-4">
-      {/* Left arrow */}
       {canScrollLeft && (
         <button
           type="button"
@@ -80,7 +74,6 @@ export default function CastList({items}: CastListProps) {
         </button>
       )}
 
-      {/* Right arrow */}
       {canScrollRight && (
         <button
           type="button"
@@ -97,7 +90,6 @@ export default function CastList({items}: CastListProps) {
         </button>
       )}
 
-      {/* Scrollable container */}
       <div
         ref={scrollRef}
         className="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 px-4
@@ -115,7 +107,6 @@ export default function CastList({items}: CastListProps) {
               href={`/person/${member.tmdbId}`}
               className="group w-[120px] md:w-[140px] flex-shrink-0 snap-start bg-surface hover:bg-surface-hover rounded-lg overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 hover:scale-[1.03]"
             >
-              {/* Profile image */}
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted">
                 {profileSrc ? (
                   <TmdbImage
@@ -131,7 +122,6 @@ export default function CastList({items}: CastListProps) {
                   </div>
                 )}
 
-                {/* Order badge */}
                 {member.order !== undefined && member.order !== null && (
                   <div className="absolute top-1.5 left-1.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-foreground/60 w-5 h-5 rounded-full flex items-center justify-center">
                     {member.order + 1}
@@ -139,7 +129,6 @@ export default function CastList({items}: CastListProps) {
                 )}
               </div>
 
-              {/* Info */}
               <div className="p-2">
                 <p className="text-xs font-medium text-foreground/90 group-hover:text-white line-clamp-1 transition-colors">
                   {member.name}

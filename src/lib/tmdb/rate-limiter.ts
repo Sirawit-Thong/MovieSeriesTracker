@@ -1,5 +1,3 @@
-// TMDB API Rate Limiter
-// Sliding window implementation for rate limiting
 
 import type { TmdbRateLimitConfig } from './types';
 
@@ -17,27 +15,20 @@ export class TmdbRateLimiter {
     this.windowMs = config.windowMs;
   }
 
-  /**
-   * Get the number of milliseconds until the next request can be made
-   */
   private getWaitTime(): number {
     const now = Date.now();
     
-    // Remove timestamps outside the window
     this.requests = this.requests.filter(
       (req) => now - req.timestamp < this.windowMs
     );
 
-    // If we're under the limit, no wait needed
     if (this.requests.length < this.maxRequests) {
       return 0;
     }
 
-    // Find the oldest request in the window
     const oldestRequest = this.requests[0];
     const timeSinceOldest = now - oldestRequest.timestamp;
     
-    // Wait until the oldest request falls outside the window
     return Math.max(0, this.windowMs - timeSinceOldest);
   }
 
@@ -52,17 +43,12 @@ export class TmdbRateLimiter {
       await new Promise((resolve) => setTimeout(resolve, waitTime));
     }
 
-    // Record this request
     this.requests.push({ timestamp: Date.now() });
   }
 
-  /**
-   * Get current rate limit status
-   */
   getStatus(): { used: number; remaining: number; resetIn: number } {
     const now = Date.now();
     
-    // Remove timestamps outside the window
     this.requests = this.requests.filter(
       (req) => now - req.timestamp < this.windowMs
     );
@@ -70,7 +56,6 @@ export class TmdbRateLimiter {
     const used = this.requests.length;
     const remaining = Math.max(0, this.maxRequests - used);
     
-    // Calculate when the oldest request in the window will expire
     let resetIn = 0;
     if (this.requests.length > 0) {
       const oldestRequest = this.requests[0];
@@ -81,9 +66,6 @@ export class TmdbRateLimiter {
     return { used, remaining, resetIn };
   }
 
-  /**
-   * Reset the rate limiter
-   */
   reset(): void {
     this.requests = [];
   }

@@ -1,12 +1,8 @@
-// Search Query Service Layer
-// Provides full-text search functions across movies, TV series, and persons.
 
 import {prisma} from '../db';
 
-/** Default number of results per entity type. */
 const DEFAULT_LIMIT = 10;
 
-/** Select fields for movie search results. */
 const MOVIE_SELECT = {
   id: true,
   tmdbId: true,
@@ -18,7 +14,6 @@ const MOVIE_SELECT = {
   overview: true,
 } as const;
 
-/** Select fields for TV series search results. */
 const TV_SERIES_SELECT = {
   id: true,
   tmdbId: true,
@@ -30,7 +25,6 @@ const TV_SERIES_SELECT = {
   overview: true,
 } as const;
 
-/** Select fields for person search results. */
 const PERSON_SELECT = {
   id: true,
   tmdbId: true,
@@ -40,9 +34,6 @@ const PERSON_SELECT = {
   knownForDepartment: true,
 } as const;
 
-// ============================================================
-// Individual Search Functions
-// ============================================================
 
 /**
  * Search movies by title or originalTitle (case-insensitive).
@@ -98,22 +89,13 @@ export async function searchPersons(query: string, limit = DEFAULT_LIMIT) {
   });
 }
 
-// ============================================================
-// Combined Search
-// ============================================================
 
-/** Search result types returned by searchAll. */
 export type SearchResult = {
   movies: Awaited<ReturnType<typeof searchMovies>>;
   tvSeries: Awaited<ReturnType<typeof searchTvSeries>>;
   persons: Awaited<ReturnType<typeof searchPersons>>;
 };
 
-/**
- * Combined search across all entity types.
- * Runs movie, TV series, and person searches in parallel.
- * @param query - Search string to match across all entities
- */
 export async function searchAll(query: string): Promise<SearchResult> {
   const [movies, tvSeries, persons] = await Promise.all([
     searchMovies(query),

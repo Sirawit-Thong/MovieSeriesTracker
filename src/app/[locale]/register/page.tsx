@@ -51,7 +51,6 @@ export default function RegisterPage() {
         return;
       }
 
-      // Auto sign-in after successful registration
       const signInResult = await signIn('credentials', {
         email: email.trim(),
         password,

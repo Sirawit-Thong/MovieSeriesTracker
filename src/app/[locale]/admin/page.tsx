@@ -128,7 +128,6 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">{t('dashboard.title')}</h1>
         <p className="mt-1 text-foreground/60">
@@ -136,7 +135,6 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
         </p>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
         {statCards.map((card) => (
           <Link
@@ -232,7 +230,6 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
         </div>
       </div>
 
-      {/* Admin Sections */}
       <div className="mb-10">
         <h2 className="text-lg font-semibold text-white mb-4">{t('dashboard.management')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -260,7 +257,6 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
         </div>
       </div>
 
-      {/* Recent Users */}
       <div className="bg-surface border border-border rounded-xl overflow-hidden mb-10">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="text-lg font-semibold text-white">{t('recentUsers')}</h2>
@@ -336,7 +332,6 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
         </div>
       </div>
 
-      {/* Sync Panel */}
       <SyncPanel />
     </div>
   );

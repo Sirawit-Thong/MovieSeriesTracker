@@ -22,13 +22,8 @@ type WatchProvidersProps = {
   providers: WatchProviderEntry[];
 };
 
-/** Provider type ordering priority. */
 const PROVIDER_TYPE_ORDER = ['flatrate', 'free', 'ads', 'rent', 'buy'];
 
-/**
- * Displays watch providers grouped by type (stream, rent, buy, etc.).
- * Each provider shows its logo and name.
- */
 export default function WatchProviders({providers}: WatchProvidersProps) {
   const t = useTranslations('WatchProviders');
   const providerTypeLabels: Record<string, string> = {
@@ -40,7 +35,6 @@ export default function WatchProviders({providers}: WatchProvidersProps) {
   };
   if (!providers || providers.length === 0) return null;
 
-  // Group by provider type
   const grouped = providers.reduce<Record<string, WatchProviderEntry[]>>((acc, entry) => {
     const type = entry.providerType ?? 'flatrate';
     if (!acc[type]) acc[type] = [];
@@ -48,7 +42,6 @@ export default function WatchProviders({providers}: WatchProvidersProps) {
     return acc;
   }, {});
 
-  // Sort types by predefined order
   const sortedTypes = Object.keys(grouped).sort(
     (a, b) =>
       (PROVIDER_TYPE_ORDER.indexOf(a) === -1 ? 99 : PROVIDER_TYPE_ORDER.indexOf(a)) -

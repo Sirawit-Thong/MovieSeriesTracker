@@ -1,4 +1,3 @@
-// Prisma Client Singleton
 // Prevents multiple Prisma Client instances in development (hot-reload)
 
 import { PrismaClient } from '../../../generated/prisma/client';

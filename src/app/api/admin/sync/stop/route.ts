@@ -1,5 +1,3 @@
-// Admin Sync Stop API Route
-// POST /api/admin/sync/stop — Request cancellation of a running TMDB sync (admin only)
 
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin';

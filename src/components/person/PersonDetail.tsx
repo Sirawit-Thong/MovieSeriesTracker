@@ -12,7 +12,6 @@ import SyncButton from '@/components/shared/SyncButton';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
-/** Union of all Prisma relation types included by the page query. */
 export type PersonWithRelations = {
   id: number;
   tmdbId: number;
@@ -71,7 +70,6 @@ export type PersonWithRelations = {
       voteAverage: number | null;
     } | null;
   }>;
-  // Sub-resources
   combinedCredits: Array<{
     id: number;
     mediaType: string;
@@ -131,11 +129,6 @@ function getKnownFor(credits: PersonWithRelations['combinedCredits']) {
     .slice(0, 8);
 }
 
-/**
- * Person detail page — hero section with profile image, name, biography,
- * personal details, full filmography, known for, external links, and profile gallery.
- * Follows the project dark theme (#0a0a0a background, Netflix-red primary).
- */
 export default function PersonDetail({person, locale: _locale}: PersonDetailProps) {
   const t = useTranslations('Person');
 
@@ -146,7 +139,6 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
     ? `${TMDB_IMAGE_BASE}/w500${person.profilePath}`
     : null;
 
-  /** Split comma-separated alsoKnownAs into an array. */
   const aliases = person.alsoKnownAs
     ? person.alsoKnownAs
         .split(',')
@@ -156,7 +148,6 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
 
   const knownFor = getKnownFor(person.combinedCredits);
 
-  // Known For horizontal scroll
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollBy = useCallback((direction: number) => {
@@ -168,10 +159,8 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
 
   return (
     <div className="min-h-screen">
-      {/* ─── Hero Section ─────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Profile Image */}
           <div className="flex-shrink-0 w-full lg:w-[300px]">
             <div className="relative aspect-[2/3] w-full max-w-[300px] lg:max-w-none mx-auto lg:mx-0 rounded-lg overflow-hidden shadow-2xl border border-white/10">
               {profileSrc ? (
@@ -194,20 +183,17 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
             </div>
           </div>
 
-          {/* Name + Biography */}
           <div className="flex-1 min-w-0">
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
               {displayName}
             </h1>
 
-            {/* Also known as aliases */}
             {aliases.length > 0 && (
               <p className="text-sm text-foreground/50 mt-2">
                 {t('alsoKnownAs')}: {aliases.join(', ')}
               </p>
             )}
 
-            {/* Popularity score */}
             {person.popularity !== null && (
               <div className="flex items-center gap-2 mt-3">
                 <span className="text-xs font-semibold text-foreground/50 uppercase tracking-wider">
@@ -219,7 +205,6 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
               </div>
             )}
 
-            {/* External links */}
             <div className="mt-4">
               <ExternalLinks
                 externalIds={person.externalIds}
@@ -229,12 +214,10 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
               />
             </div>
 
-            {/* Sync button */}
             <div className="mt-4">
               <SyncButton type="person" tmdbId={person.tmdbId} />
             </div>
 
-            {/* Biography */}
             {displayBiography && (
               <div className="mt-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -249,19 +232,15 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
         </div>
       </section>
 
-      {/* ─── Main Content ─────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 md:px-8 pb-12">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Left: Content */}
           <div className="flex-1 min-w-0">
-            {/* Known For */}
             {knownFor.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
                   {t('knownForSection')}
                 </h2>
                 <div className="relative group/scroll overflow-hidden">
-                  {/* Left arrow */}
                   <button
                     type="button"
                     onClick={() => scrollBy(-1)}
@@ -271,7 +250,6 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
-                  {/* Right arrow */}
                   <button
                     type="button"
                     onClick={() => scrollBy(1)}
@@ -343,13 +321,11 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
               </div>
             )}
 
-            {/* Filmography */}
             <Filmography
               combinedCredits={person.combinedCredits}
               localizedTitles={person.localizedTitles}
             />
 
-            {/* Profile Gallery */}
             {person.images.length > 0 && (
               <div className="mt-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
@@ -360,7 +336,6 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
             )}
           </div>
 
-          {/* Right: Sidebar */}
           <aside className="w-full lg:w-80 flex-shrink-0">
             <PersonInfo person={person} />
           </aside>

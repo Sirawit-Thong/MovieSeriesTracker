@@ -1,6 +1,3 @@
-// Annotations API Route
-// GET  /api/annotations              — list annotations (optional: entityType, entityId, status filters)
-// POST /api/annotations              — create or update an annotation
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
@@ -19,7 +16,6 @@ const VALID_WATCH_STATUSES: readonly WatchStatus[] = [
   'DROPPED',
 ] as const;
 
-// ── GET ──────────────────────────────────────────────────────
 
 export async function GET(request: Request) {
   let session;
@@ -39,7 +35,6 @@ export async function GET(request: Request) {
   const entityId = searchParams.get('entityId');
   const status = searchParams.get('status') as WatchStatus | null;
 
-  // Single-entity lookup: entityType + entityId
   if (entityType && entityId) {
     const id = Number(entityId);
     if (!VALID_ENTITY_TYPES.includes(entityType as typeof VALID_ENTITY_TYPES[number])) {
@@ -59,7 +54,6 @@ export async function GET(request: Request) {
     return NextResponse.json(annotation ?? null);
   }
 
-  // List annotations with optional status filter
   if (status && !VALID_WATCH_STATUSES.includes(status)) {
     return NextResponse.json(
       {error: `Invalid status: ${status}. Must be one of: ${VALID_WATCH_STATUSES.join(', ')}`},
@@ -74,7 +68,6 @@ export async function GET(request: Request) {
   return NextResponse.json(annotations);
 }
 
-// ── POST ─────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
   let session;
@@ -97,7 +90,6 @@ export async function POST(request: Request) {
 
   const {entityType, entityId, watchStatus, personalRating, currentEpisode, totalEpisodes, notes, watchDate} = body;
 
-  // Validate required fields
   if (!entityType || typeof entityType !== 'string') {
     return NextResponse.json(
       {error: 'entityType is required and must be a string'},
@@ -117,7 +109,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Validate optional fields
   if (watchStatus !== undefined && watchStatus !== null) {
     if (!VALID_WATCH_STATUSES.includes(watchStatus as WatchStatus)) {
       return NextResponse.json(

@@ -1,5 +1,3 @@
-// On-Demand Sync API Route
-// POST /api/sync — Re-fetch a single entity from TMDB with ALL sub-resources.
 
 import {NextResponse} from 'next/server';
 import {requireAdmin} from '@/lib/admin';

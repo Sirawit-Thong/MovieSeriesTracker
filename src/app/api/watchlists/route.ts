@@ -1,12 +1,8 @@
-// Watchlists API Route
-// GET  /api/watchlists  — list all watchlists with item counts
-// POST /api/watchlists  — create a new watchlist
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
 import {getWatchlists, createWatchlist} from '@/lib/db/user-queries';
 
-// ── GET ──────────────────────────────────────────────────────
 
 export async function GET() {
   let session;
@@ -30,7 +26,6 @@ export async function GET() {
   return NextResponse.json(result);
 }
 
-// ── POST ─────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
   let session;

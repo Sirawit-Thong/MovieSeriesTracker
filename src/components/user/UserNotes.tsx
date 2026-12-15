@@ -38,7 +38,6 @@ export default function UserNotes({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
       if (savedTimeoutRef.current) {
@@ -97,7 +96,6 @@ export default function UserNotes({
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // Allow Cmd/Ctrl+Enter to save immediately
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
       saveNotes(notes);
@@ -115,7 +113,6 @@ export default function UserNotes({
           {t('annotation.notes')}
         </span>
         <div className="flex items-center gap-2">
-          {/* Save indicator */}
           {isSaving && (
             <span className="text-xs text-foreground/40">
               <svg className="w-3 h-3 animate-spin inline-block mr-1" viewBox="0 0 24 24" fill="none">
@@ -129,7 +126,6 @@ export default function UserNotes({
               {t('annotation.saved')} ✓
             </span>
           )}
-          {/* Expand toggle */}
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
@@ -155,7 +151,6 @@ export default function UserNotes({
             ${isSaving ? 'opacity-70' : ''}`}
         />
 
-        {/* Character count */}
         <div className="flex items-center justify-between mt-1 px-1">
           <span className="text-xs text-foreground/30">
             {characterCount}/{MAX_CHARACTERS}

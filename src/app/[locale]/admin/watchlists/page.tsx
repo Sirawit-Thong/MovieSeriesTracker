@@ -78,7 +78,6 @@ export default function AdminWatchlistsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Link
@@ -114,7 +113,6 @@ export default function AdminWatchlistsPage() {
         </div>
       )}
 
-      {/* Watchlists Table */}
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -220,7 +218,6 @@ export default function AdminWatchlistsPage() {
           </table>
         </div>
 
-        {/* Pagination */}
         {data && (
           <AdminPagination
             page={data.page}

@@ -22,11 +22,6 @@ type EpisodeListProps = {
   episodes: Episode[];
 };
 
-/**
- * Compact list of episodes for a season.
- * Each episode shows number, name, air date, still image, overview (truncated), and rating.
- * Overview is expandable to show full text.
- */
 export default function EpisodeList({episodes}: EpisodeListProps) {
   const t = useTranslations('Tv');
 
@@ -69,7 +64,6 @@ function EpisodeCard({
 
   return (
     <div className="flex gap-3 bg-surface/50 rounded-lg p-3 border border-border/50">
-      {/* Still image */}
       <div className="relative flex-shrink-0 w-[120px] md:w-[160px] aspect-video rounded overflow-hidden bg-muted">
         {stillSrc ? (
 <TmdbImage 
@@ -86,7 +80,6 @@ function EpisodeCard({
         )}
       </div>
 
-      {/* Episode info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -111,7 +104,6 @@ function EpisodeCard({
           <p className="text-xs text-foreground/40 mt-1">{episode.airDate}</p>
         )}
 
-        {/* Overview */}
         {hasOverview && (
           <div className="mt-1.5">
             <p

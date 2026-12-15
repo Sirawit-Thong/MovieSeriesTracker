@@ -1,4 +1,3 @@
-// Create Admin User
 // Run: $env:DATABASE_URL="postgresql://postgres:postgres@localhost:5432/movie_series_tracker"; npx tsx prisma/create-admin.ts
 
 import { PrismaClient } from '../generated/prisma/client';

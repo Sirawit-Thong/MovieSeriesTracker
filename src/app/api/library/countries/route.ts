@@ -13,7 +13,6 @@ export async function GET() {
     return NextResponse.json({error: 'Unauthorized'}, {status: 401});
   }
 
-  // Get all movie/TV IDs from user's annotations + watchlists
   const [annotations, watchlistItems] = await Promise.all([
     prisma.userAnnotation.findMany({
       where: {userId: session.user.id},
@@ -36,7 +35,6 @@ export async function GET() {
   const uniqueMovieIds = [...new Set(movieIds)];
   const uniqueTvIds = [...new Set(tvIds)];
 
-  // Fetch production countries for user's items
   const [movieCountries, tvCountries] = await Promise.all([
     uniqueMovieIds.length > 0
       ? prisma.movieProductionCountry.findMany({
@@ -52,7 +50,6 @@ export async function GET() {
       : [],
   ]);
 
-  // Count per country
   const countMap = new Map<string, {movieCount: number; tvCount: number}>();
   for (const mc of movieCountries) {
     const entry = countMap.get(mc.iso31661) ?? {movieCount: 0, tvCount: 0};
@@ -69,7 +66,6 @@ export async function GET() {
     return NextResponse.json([]);
   }
 
-  // Fetch country names
   const codes = [...countMap.keys()];
   const countryNames = await prisma.productionCountry.findMany({
     where: {iso31661: {in: codes}},

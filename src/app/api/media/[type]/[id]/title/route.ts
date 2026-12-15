@@ -31,7 +31,6 @@ export async function GET(
   }
 
   try {
-    // Find the media in our database
     const media = type === 'movie'
       ? await prisma.movie.findUnique({ where: { tmdbId }, select: { id: true, title: true } })
       : await prisma.tvSeries.findUnique({ where: { tmdbId }, select: { id: true, name: true } });
@@ -40,7 +39,6 @@ export async function GET(
       return NextResponse.json({ title: null });
     }
 
-    // Get translations
     const translations = await prisma.translation.findMany({
       where: { entityType: type, entityId: media.id },
     });

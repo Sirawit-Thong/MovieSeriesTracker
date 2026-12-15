@@ -333,7 +333,6 @@ export default function AdminMediaPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Link
@@ -361,7 +360,6 @@ export default function AdminMediaPage() {
         </p>
       </div>
 
-      {/* Type Tabs + Search */}
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
           {TYPE_TABS.map((tab) => (
@@ -402,7 +400,6 @@ export default function AdminMediaPage() {
         </div>
       )}
 
-      {/* Media Table */}
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           {loading && !data ? (
@@ -418,7 +415,6 @@ export default function AdminMediaPage() {
           ) : null}
         </div>
 
-        {/* Pagination */}
         {data && (
           <AdminPagination
             page={data.page}

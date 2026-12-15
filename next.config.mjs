@@ -7,7 +7,6 @@ const withPwa = withPWA({
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development',
   runtimeCaching: [
-    // TMDB external API — NetworkFirst
     {
       urlPattern: /^https:\/\/api\.themoviedb\.org\/.*/i,
       handler: 'NetworkFirst',
@@ -16,11 +15,10 @@ const withPwa = withPWA({
         networkTimeoutSeconds: 10,
         expiration: {
           maxEntries: 100,
-          maxAgeSeconds: 24 * 60 * 60, // 1 day
+          maxAgeSeconds: 24 * 60 * 60,
         },
       },
     },
-    // Static assets (JS, CSS, WOFF) — CacheFirst
     {
       urlPattern: /\.(?:js|css|woff2?|ttf|eot)$/i,
       handler: 'CacheFirst',
@@ -28,11 +26,10 @@ const withPwa = withPWA({
         cacheName: 'static-assets',
         expiration: {
           maxEntries: 200,
-          maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+          maxAgeSeconds: 30 * 24 * 60 * 60,
         },
       },
     },
-    // Images — CacheFirst
     {
       urlPattern: /\.(?:png|jpg|jpeg|gif|svg|webp|avif)$/i,
       handler: 'CacheFirst',
@@ -40,7 +37,7 @@ const withPwa = withPWA({
         cacheName: 'images',
         expiration: {
           maxEntries: 200,
-          maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+          maxAgeSeconds: 30 * 24 * 60 * 60,
         },
       },
     },
@@ -49,7 +46,6 @@ const withPwa = withPWA({
       urlPattern: /^https?:\/\/.*\/api\/.*/i,
       handler: 'NetworkOnly',
     },
-    // Pages — NetworkFirst
     {
       urlPattern: /^https?:\/\/.*/i,
       handler: 'NetworkFirst',
@@ -58,7 +54,7 @@ const withPwa = withPWA({
         networkTimeoutSeconds: 10,
         expiration: {
           maxEntries: 50,
-          maxAgeSeconds: 24 * 60 * 60, // 1 day
+          maxAgeSeconds: 24 * 60 * 60,
         },
       },
     },

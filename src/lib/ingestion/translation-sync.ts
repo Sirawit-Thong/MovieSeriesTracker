@@ -1,10 +1,6 @@
-// Translation Sync Service
-// Fetches and stores Thai/English translations for movies, TV series, and persons.
 // Uses the existing Translation table with polymorphic entityType/entityId.
-//
 // Strategy:
 //   - Store Thai (th) and English (en) translations only
-//   - The `data` JSON field contains localized title/name, overview, tagline/biography
 //   - Detail pages resolve display fields based on locale from this table
 
 import type { TmdbClient } from '../tmdb/client';
@@ -12,9 +8,6 @@ import type { TmdbTranslationsResponse } from '../tmdb/types';
 
 const LOG_PREFIX = '[translation-sync]';
 
-// ============================================================
-// Supported locales (focus on Thai + English)
-// ============================================================
 
 const SUPPORTED_LOCALES = ['th', 'en'];
 const LOCALE_MAP: Record<string, { iso6391: string; iso31661: string }> = {
@@ -22,9 +15,6 @@ const LOCALE_MAP: Record<string, { iso6391: string; iso31661: string }> = {
   en: { iso6391: 'en', iso31661: 'US' },
 };
 
-// ============================================================
-// Core: Store translations for an entity
-// ============================================================
 
 /**
  * Store Thai and English translations for a given entity.
@@ -43,11 +33,9 @@ export async function storeTranslations(
   client: TmdbClient
 ): Promise<void> {
   try {
-    // Fetch translations from TMDB
     const response = await fetchTranslations(entityType, tmdbId, client);
     if (!response) return;
 
-    // Filter to supported locales only
     const supportedTranslations = response.translations.filter(
       (tr) => SUPPORTED_LOCALES.includes(tr.iso_639_1)
     );
@@ -57,7 +45,6 @@ export async function storeTranslations(
       return;
     }
 
-    // Upsert each translation
     const db = (await import('../db')).default;
     for (const tr of supportedTranslations) {
       const dataJson = JSON.stringify(tr.data);
@@ -104,9 +91,6 @@ export async function storeTranslations(
   }
 }
 
-// ============================================================
-// Helpers: Fetch translations from TMDB
-// ============================================================
 
 async function fetchTranslations(
   entityType: 'movie' | 'tv' | 'person',
@@ -133,9 +117,6 @@ async function fetchTranslations(
   }
 }
 
-// ============================================================
-// Helper: Parse translation data from JSON string
-// ============================================================
 
 export interface TranslationData {
   title?: string;
@@ -145,10 +126,6 @@ export interface TranslationData {
   biography?: string;
 }
 
-/**
- * Parse the `data` JSON string from a Translation record.
- * Returns null if data is empty or invalid.
- */
 export function parseTranslationData(data: string | null): TranslationData | null {
   if (!data) return null;
   try {
@@ -158,9 +135,6 @@ export function parseTranslationData(data: string | null): TranslationData | nul
   }
 }
 
-// ============================================================
-// Helper: Resolve localized field from translations
-// ============================================================
 
 /**
  * Get a localized field value from an entity's translations.
@@ -184,7 +158,6 @@ export function getLocalizedField(
   if (translation) {
     const data = parseTranslationData(translation.data);
     if (data) {
-      // Direct match
       if (data[field]) {
         return data[field]!;
       }

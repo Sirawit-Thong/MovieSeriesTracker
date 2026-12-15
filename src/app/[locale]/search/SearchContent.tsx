@@ -17,7 +17,6 @@ export default function SearchContent() {
   const t = useTranslations('Search');
   const searchParams = useSearchParams();
 
-  // Read initial query from URL
   const initialQuery = searchParams.get('q') ?? '';
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<SearchResultsData | null>(null);
@@ -36,7 +35,6 @@ export default function SearchContent() {
     setResults(null);
   }
 
-  // Sync URL when query changes
   useEffect(() => {
     const params = new URLSearchParams();
     if (query) {
@@ -62,7 +60,6 @@ export default function SearchContent() {
     []
   );
 
-  // Fetch results when query changes
   useEffect(() => {
     if (!query) return;
 
@@ -93,19 +90,16 @@ export default function SearchContent() {
   return (
     <div className="min-h-[calc(100vh-4rem)]">
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Page title */}
         <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
           {t('title')}
         </h1>
 
-        {/* Search bar — full width */}
         <SearchBar
           value={query}
           onSearch={handleSearch}
           isLoading={isLoading}
         />
 
-        {/* Results */}
         <div className="mt-8">
           <SearchResults
             results={results}

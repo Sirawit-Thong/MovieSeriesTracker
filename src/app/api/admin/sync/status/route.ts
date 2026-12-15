@@ -1,5 +1,3 @@
-// Admin Sync Status API Route
-// GET /api/admin/sync/status — Check whether a TMDB sync is currently running (admin only)
 
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin';

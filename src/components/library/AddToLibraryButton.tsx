@@ -174,7 +174,6 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
     }
   }, [session, annotation, applyAnnotation]);
 
-  // Don't show for non-logged-in users
   if (!session?.user) return null;
 
   // Loading state (provider fetch state when wrapped, local otherwise)
@@ -184,7 +183,6 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
     );
   }
 
-  // Not in library — show "Add to My Library" button
   if (!annotation) {
     return (
       <div>
@@ -215,7 +213,6 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
     );
   }
 
-  // In library — show status badge with dropdown
   const currentStatus = STATUS_OPTIONS.find((s) => s.value === annotation.watchStatus) ?? STATUS_OPTIONS[0];
 
   return (
@@ -254,12 +251,10 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
 
       {showDropdown && (
         <>
-          {/* Backdrop */}
           <div
             className="fixed inset-0 z-40"
             onClick={() => setShowDropdown(false)}
           />
-          {/* Dropdown */}
           <div className="absolute left-0 mt-1 w-56 bg-surface border border-border rounded-lg shadow-xl z-50 overflow-hidden">
             <div className="p-1">
               {STATUS_OPTIONS.map((option) => (

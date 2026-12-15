@@ -1,5 +1,3 @@
-// Reference Data Seeding Script
-// Fetches genres and watch providers from TMDB and stores in the database.
 // Idempotent — re-running will upsert existing records, not duplicate them.
 
 import { TmdbClient } from '../tmdb/client';
@@ -8,9 +6,6 @@ import type { TmdbGenre, TmdbWatchProviderListItem } from '../tmdb/types';
 
 const tmdb = new TmdbClient();
 
-// ============================================================
-// Genre Seeding
-// ============================================================
 
 /**
  * Fetch and store all movie genres from TMDB.
@@ -66,9 +61,6 @@ async function seedTvGenres(): Promise<number> {
   return upserted;
 }
 
-// ============================================================
-// Watch Provider Seeding
-// ============================================================
 
 /**
  * Fetch and store all watch providers from TMDB.
@@ -106,9 +98,6 @@ async function seedWatchProviders(): Promise<number> {
   return upserted;
 }
 
-// ============================================================
-// Main Seed Function
-// ============================================================
 
 /**
  * Seed all reference data: genres (movie + TV) and watch providers.

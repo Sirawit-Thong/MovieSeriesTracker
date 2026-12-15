@@ -23,11 +23,6 @@ type MediaGalleryProps = {
 
 type FilterType = 'all' | 'backdrop' | 'poster';
 
-/**
- * Image gallery with thumbnail grid and lightbox modal.
- * Supports filtering by image type (backdrop/poster).
- * Click an image to open a full-size modal preview.
- */
 export default function MediaGallery({images}: MediaGalleryProps) {
   const t = useTranslations('MediaGallery');
   const tCommon = useTranslations('Common');
@@ -66,7 +61,6 @@ export default function MediaGallery({images}: MediaGalleryProps) {
 
   return (
     <>
-      {/* Filter tabs */}
       <div className="flex gap-2 mb-4">
         <button
           onClick={() => setFilter('all')}
@@ -104,7 +98,6 @@ export default function MediaGallery({images}: MediaGalleryProps) {
         )}
       </div>
 
-      {/* Image grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {filteredImages.map((img) => (
           <button
@@ -139,13 +132,11 @@ export default function MediaGallery({images}: MediaGalleryProps) {
         ))}
       </div>
 
-      {/* Lightbox modal */}
       {selectedImage && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
           onClick={() => setSelectedImage(null)}
         >
-          {/* Close button */}
           <button
             onClick={() => setSelectedImage(null)}
             className="absolute top-4 right-4 text-white/70 hover:text-white z-10 p-2"
@@ -165,7 +156,6 @@ export default function MediaGallery({images}: MediaGalleryProps) {
               />
             </svg>
           </button>
-          {/* Full-size image */}
           <TmdbImage
             src={`${TMDB_IMAGE_BASE}/original${selectedImage.filePath}`}
             alt={t('fullSize')}

@@ -1,8 +1,3 @@
-// Admin Users API Route
-// GET    /api/admin/users       — List all users with pagination (admin only)
-// PUT    /api/admin/users       — Update a user's role (admin only)
-// DELETE /api/admin/users       — Delete a user (admin only)
-// PATCH  /api/admin/users       — Ban/unban a user (admin only)
 
 import {NextResponse} from 'next/server';
 import {requireAdmin} from '@/lib/admin';
@@ -14,7 +9,6 @@ const log = createLogger('admin:users');
 
 const PAGE_SIZE = 20;
 
-// ── GET ──────────────────────────────────────────────────────
 
 export async function GET(request: Request) {
   try {
@@ -75,7 +69,6 @@ export async function GET(request: Request) {
   }
 }
 
-// ── PUT ─────────────────────────────────────────────────────
 
 export async function PUT(request: Request) {
   try {
@@ -107,7 +100,6 @@ export async function PUT(request: Request) {
       );
     }
 
-    // Prevent self-demotion
     if (userId === sessionUser.id) {
       return NextResponse.json(
         {error: 'Cannot change your own role'},
@@ -138,7 +130,6 @@ export async function PUT(request: Request) {
   }
 }
 
-// ── DELETE ───────────────────────────────────────────────────
 
 export async function DELETE(request: Request) {
   try {
@@ -156,7 +147,6 @@ export async function DELETE(request: Request) {
       );
     }
 
-    // Prevent self-deletion
     if (userId === sessionUser.id) {
       return NextResponse.json(
         {error: 'Cannot delete your own account'},
@@ -176,7 +166,6 @@ export async function DELETE(request: Request) {
   }
 }
 
-// ── PATCH ────────────────────────────────────────────────────
 
 export async function PATCH(request: Request) {
   try {
@@ -207,7 +196,6 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // Prevent self-ban
     if (userId === sessionUser.id) {
       return NextResponse.json(
         {error: 'Cannot ban your own account'},

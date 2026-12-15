@@ -1,7 +1,3 @@
-// Single Annotation API Route
-// GET    /api/annotations/[id]  — get annotation by ID (owner only)
-// PUT    /api/annotations/[id]  — update annotation by ID (owner only)
-// DELETE /api/annotations/[id]  — delete annotation by ID (owner only)
 
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
@@ -17,7 +13,6 @@ const VALID_WATCH_STATUSES: readonly WatchStatus[] = [
   'DROPPED',
 ] as const;
 
-// ── GET ──────────────────────────────────────────────────────
 
 export async function GET(
   _request: Request,
@@ -62,7 +57,6 @@ export async function GET(
   return NextResponse.json(annotation);
 }
 
-// ── PUT ──────────────────────────────────────────────────────
 
 export async function PUT(
   request: Request,
@@ -88,7 +82,6 @@ export async function PUT(
     );
   }
 
-  // Ensure the annotation exists and belongs to the current user
   const existing = await prisma.userAnnotation.findUnique({where: {id}});
   if (!existing) {
     return NextResponse.json(
@@ -113,7 +106,6 @@ export async function PUT(
 
   const {watchStatus, personalRating, notes, watchDate, entityType, entityId, currentEpisode, totalEpisodes} = body;
 
-  // Build update data with validation
   const updateData: Record<string, unknown> = {};
 
   if (entityType !== undefined) {
@@ -219,7 +211,6 @@ export async function PUT(
   }
 }
 
-// ── DELETE ───────────────────────────────────────────────────
 
 export async function DELETE(
   _request: Request,
@@ -245,7 +236,6 @@ export async function DELETE(
     );
   }
 
-  // Ensure the annotation exists and belongs to the current user
   const existing = await prisma.userAnnotation.findUnique({where: {id}});
   if (!existing) {
     return NextResponse.json(

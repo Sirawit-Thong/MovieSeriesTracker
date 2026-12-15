@@ -1,5 +1,3 @@
-// Media Query Service Layer
-// Provides query functions for trending, popular, and top-rated media from the local database.
 
 import {prisma} from '../db';
 
@@ -16,14 +14,7 @@ const MEDIA_SELECT = {
   releaseDate: true,
 } as const;
 
-// ============================================================
-// Movie Queries
-// ============================================================
 
-/**
- * Get trending movies sorted by popularity descending.
- * @param limit - Maximum number of results (default: 20)
- */
 export async function getTrendingMovies(limit = 20) {
   return prisma.movie.findMany({
     select: MEDIA_SELECT,
@@ -89,10 +80,6 @@ export async function getPopularMovies(limit = 20, excludeTmdbIds: readonly numb
   return results;
 }
 
-/**
- * Get top-rated movies sorted by vote average descending.
- * @param limit - Maximum number of results (default: 20)
- */
 export async function getTopRatedMovies(limit = 20) {
   return prisma.movie.findMany({
     select: MEDIA_SELECT,
@@ -101,14 +88,7 @@ export async function getTopRatedMovies(limit = 20) {
   });
 }
 
-// ============================================================
-// TV Series Queries
-// ============================================================
 
-/**
- * Get trending TV series sorted by popularity descending.
- * @param limit - Maximum number of results (default: 20)
- */
 export async function getTrendingTvSeries(limit = 20) {
   return prisma.tvSeries.findMany({
     select: {
@@ -203,10 +183,6 @@ export async function getPopularTvSeries(limit = 20, excludeTmdbIds: readonly nu
   return results;
 }
 
-/**
- * Get top-rated TV series sorted by vote average descending.
- * @param limit - Maximum number of results (default: 20)
- */
 export async function getTopRatedTvSeries(limit = 20) {
   return prisma.tvSeries.findMany({
     select: {
@@ -224,13 +200,7 @@ export async function getTopRatedTvSeries(limit = 20) {
   });
 }
 
-// ============================================================
-// People Queries
-// ============================================================
 
-/**
- * Get popular people sorted by popularity descending.
- */
 export async function getPopularPeople(limit = 20) {
   return prisma.person.findMany({
     select: {
@@ -245,13 +215,7 @@ export async function getPopularPeople(limit = 20) {
   });
 }
 
-// ============================================================
-// Listing Queries (paginated)
-// ============================================================
 
-/**
- * Get movies for the listing page with pagination.
- */
 export async function getMoviesList(
   limit = 20,
   offset = 0,
@@ -280,9 +244,6 @@ export async function getMoviesList(
   return {items, total};
 }
 
-/**
- * Get TV series for the listing page with pagination.
- */
 export async function getTvSeriesList(
   limit = 20,
   offset = 0,
@@ -312,9 +273,6 @@ export async function getTvSeriesList(
   return {items, total};
 }
 
-/**
- * Get people for the listing page with pagination.
- */
 export async function getPeopleList(limit = 20, offset = 0) {
   const [items, total] = await Promise.all([
     prisma.person.findMany({
@@ -331,14 +289,7 @@ export async function getPeopleList(limit = 20, offset = 0) {
   return {items, total};
 }
 
-// ============================================================
-// Unified Types
-// ============================================================
 
-/**
- * Normalized media item used by card components.
- * Both Movie and TvSeries map to this shape after processing.
- */
 export type MediaItem = {
   id: number;
   tmdbId: number;
@@ -371,9 +322,6 @@ export function toMediaItem(
   };
 }
 
-/**
- * Get all genres for filter pills.
- */
 export async function getAllGenres() {
   return prisma.genre.findMany({
     orderBy: {name: 'asc'},

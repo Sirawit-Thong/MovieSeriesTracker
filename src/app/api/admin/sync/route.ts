@@ -1,5 +1,3 @@
-// Admin Sync API Route
-// POST /api/admin/sync — Trigger TMDB data sync (admin only)
 
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin';

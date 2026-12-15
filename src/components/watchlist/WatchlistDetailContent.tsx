@@ -74,7 +74,6 @@ export default function WatchlistDetailContent({locale, watchlist, initialMedia,
 
   return (
     <div className="min-h-[calc(100vh-4rem)] max-w-4xl mx-auto px-4 py-8">
-      {/* Header */}
       <div className="mb-8">
         <Link href="/watchlists" className="text-sm text-primary hover:text-primary-hover transition-colors mb-4 inline-block">
           ← {t.backToWatchlists}
@@ -88,7 +87,6 @@ export default function WatchlistDetailContent({locale, watchlist, initialMedia,
         </p>
       </div>
 
-      {/* Content */}
       {items.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-xl text-foreground/70 mb-2">{t.empty}</p>
@@ -133,7 +131,6 @@ export default function WatchlistDetailContent({locale, watchlist, initialMedia,
                   </p>
                 </Link>
 
-                {/* Remove button */}
                 <button
                   type="button"
                   onClick={() => handleRemove(item)}

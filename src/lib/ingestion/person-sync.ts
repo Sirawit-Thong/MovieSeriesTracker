@@ -1,5 +1,3 @@
-// Person Sync Service
-// Fetches popular persons from TMDB and stores them with all detail fields.
 // Uses upsert on tmdbId to prevent duplicates, rate-limit compliant via TmdbClient.
 
 import { TmdbClient } from '../tmdb/client';
@@ -8,19 +6,12 @@ import type { TmdbPerson } from '../tmdb/types';
 import type { SyncResult, SyncError, SyncOptions } from './types';
 import { DEFAULT_SYNC_OPTIONS } from './types';
 
-// ============================================================
-// Constants
-// ============================================================
 
 const LOG_PREFIX = '[person-sync]';
 const BATCH_SIZE = 10;
 const PAGES_TO_FETCH = 5;
 
-// ============================================================
-// Helpers
-// ============================================================
 
-/** Split an array into fixed-size chunks */
 function chunk<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];
   for (let i = 0; i < arr.length; i += size) {
@@ -29,9 +20,6 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return result;
 }
 
-// ============================================================
-// Core: Upsert a single person (all TMDB fields)
-// ============================================================
 
 function buildPersonData(person: TmdbPerson) {
   return {
@@ -64,19 +52,16 @@ async function upsertPerson(person: TmdbPerson, client: TmdbClient): Promise<voi
     update: { ...data, lastFetchedAt: new Date() },
   });
 
-  // --- Sub-Resource Fetching (external IDs + images + translations) ---
   const [externalIdsResult, imagesResult, translationsResult] = await Promise.allSettled([
     client.getPersonExternalIds(person.id),
     client.getPersonImages(person.id),
     client.getPersonTranslations(person.id),
   ]);
 
-  // Find person's internal DB id
   const personRecord = await prisma.person.findUnique({ where: { tmdbId: person.id } });
   if (!personRecord) return;
 
   await prisma.$transaction(async (tx) => {
-    // --- External IDs ---
     const extIds = externalIdsResult.status === 'fulfilled' ? externalIdsResult.value : null;
     if (extIds) {
       await tx.externalId.upsert({
@@ -110,7 +95,6 @@ async function upsertPerson(person: TmdbPerson, client: TmdbClient): Promise<voi
       });
     }
 
-    // --- Images (profiles, up to 20) ---
     const images = imagesResult.status === 'fulfilled' ? imagesResult.value : null;
     if (images?.profiles) {
       await tx.mediaImage.deleteMany({
@@ -134,7 +118,6 @@ async function upsertPerson(person: TmdbPerson, client: TmdbClient): Promise<voi
       }
     }
 
-    // --- Translations ---
     const translations =
       translationsResult.status === 'fulfilled' ? translationsResult.value : null;
     if (translations?.translations) {
@@ -157,9 +140,6 @@ async function upsertPerson(person: TmdbPerson, client: TmdbClient): Promise<voi
   });
 }
 
-// ============================================================
-// Phase 1: Collect unique person IDs from popular persons
-// ============================================================
 
 async function collectPopularPersonIds(
   client: TmdbClient,
@@ -186,9 +166,6 @@ async function collectPopularPersonIds(
   return Array.from(ids);
 }
 
-// ============================================================
-// Phase 2: Fetch full details + upsert in batches
-// ============================================================
 
 async function syncBatch(
   personIds: number[],
@@ -205,10 +182,8 @@ async function syncBatch(
       return { processed, stopped: true };
     }
 
-    // Fetch full details in parallel within sub-batch
     const details = await Promise.allSettled(batch.map((id) => client.getPersonDetails(id)));
 
-    // Process each result
     for (let i = 0; i < details.length; i++) {
       const result = details[i];
       if (result.status === 'fulfilled') {
@@ -239,9 +214,6 @@ async function syncBatch(
   return { processed, stopped: false };
 }
 
-// ============================================================
-// Public API: Full Person Sync
-// ============================================================
 
 export async function syncPersons(options: Partial<SyncOptions> = {}): Promise<SyncResult> {
   const opts: SyncOptions = { ...DEFAULT_SYNC_OPTIONS, ...options };
@@ -251,11 +223,9 @@ export async function syncPersons(options: Partial<SyncOptions> = {}): Promise<S
 
   console.log(`${LOG_PREFIX} Starting person sync (fullSync=${opts.fullSync})`);
 
-  // ---- Phase 1: Collect unique person IDs from popular persons (pages 1-5) ----
   console.log(`${LOG_PREFIX} Fetching popular persons (pages 1-${PAGES_TO_FETCH})...`);
   const allIds = await collectPopularPersonIds(client, PAGES_TO_FETCH, opts.shouldStop);
 
-  // Apply limit if set
   const personIds = opts.limit > 0 ? allIds.slice(0, opts.limit) : allIds;
   const total = personIds.length;
 
@@ -265,7 +235,6 @@ export async function syncPersons(options: Partial<SyncOptions> = {}): Promise<S
     return { success: true, errors: [], duration: Date.now() - startTime, moviesProcessed: 0 };
   }
 
-  // ---- Phase 2: Fetch details + upsert in batches ----
   let processed = 0;
   let cancelled = false;
 
@@ -297,17 +266,11 @@ export async function syncPersons(options: Partial<SyncOptions> = {}): Promise<S
   return { success, cancelled, errors, duration, moviesProcessed: processed };
 }
 
-// ============================================================
-// Public API: Incremental Sync
-// ============================================================
 
 export async function syncPersonsIncremental(): Promise<SyncResult> {
   return syncPersons({ fullSync: false });
 }
 
-// ============================================================
-// Public API: On-Demand Fetch (single person by TMDB ID)
-// ============================================================
 
 /**
  * Fetch a single person from TMDB and upsert them with all nested data.

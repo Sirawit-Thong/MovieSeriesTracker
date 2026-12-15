@@ -6,7 +6,6 @@ import {Link} from '@/i18n/navigation';
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
-/** A single movie search result. */
 type MovieResult = {
   id: number;
   tmdbId: number;
@@ -19,7 +18,6 @@ type MovieResult = {
   source?: 'db' | 'tmdb';
 };
 
-/** A single TV series search result. */
 type TvSeriesResult = {
   id: number;
   tmdbId: number;
@@ -32,7 +30,6 @@ type TvSeriesResult = {
   source?: 'db' | 'tmdb';
 };
 
-/** A single person search result. */
 type PersonResult = {
   id: number;
   tmdbId: number;
@@ -43,7 +40,6 @@ type PersonResult = {
   source?: 'db' | 'tmdb';
 };
 
-/** Full search results data. */
 export type SearchResultsData = {
   movies: MovieResult[];
   tvSeries: TvSeriesResult[];
@@ -56,10 +52,6 @@ type SearchResultsProps = {
   query: string;
 };
 
-/**
- * Displays search results grouped by entity type.
- * Shows loading spinner, empty state, or categorized result cards.
- */
 export default function SearchResults({
   results,
   isLoading,
@@ -67,7 +59,6 @@ export default function SearchResults({
 }: SearchResultsProps) {
   const t = useTranslations('Search');
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
@@ -95,12 +86,10 @@ export default function SearchResults({
     );
   }
 
-  // No query yet
   if (!query) {
     return null;
   }
 
-  // No results
   if (
     !results ||
     (results.movies.length === 0 &&
@@ -137,12 +126,10 @@ export default function SearchResults({
 
   return (
     <div className="space-y-10">
-      {/* Result count */}
       <p className="text-sm text-foreground/50">
         {t('resultsFor', {count: totalResults, query})}
       </p>
 
-      {/* Movies */}
       {results.movies.length > 0 && (
         <ResultSection title={t('movies')} badge="movie">
           {results.movies.map((movie) => (
@@ -151,7 +138,6 @@ export default function SearchResults({
         </ResultSection>
       )}
 
-      {/* TV Series */}
       {results.tvSeries.length > 0 && (
         <ResultSection title={t('tvSeries')} badge="tv">
           {results.tvSeries.map((series) => (
@@ -160,7 +146,6 @@ export default function SearchResults({
         </ResultSection>
       )}
 
-      {/* People */}
       {results.persons.length > 0 && (
         <ResultSection title={t('people')} badge="person">
           {results.persons.map((person) => (
@@ -172,9 +157,6 @@ export default function SearchResults({
   );
 }
 
-// ============================================================
-// Section Wrapper
-// ============================================================
 
 type ResultSectionProps = {
   title: string;
@@ -182,7 +164,6 @@ type ResultSectionProps = {
   children: React.ReactNode;
 };
 
-/** Groups results under a titled section with a colored type badge. */
 function ResultSection({title, badge, children}: ResultSectionProps) {
   const badgeColors = {
     movie: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
@@ -207,13 +188,9 @@ function ResultSection({title, badge, children}: ResultSectionProps) {
   );
 }
 
-// ============================================================
-// Individual Result Cards
-// ============================================================
 
 type MovieResultCardProps = {movie: MovieResult};
 
-/** Movie search result card linking to the movie detail page. */
 function MovieResultCard({movie}: MovieResultCardProps) {
   const t = useTranslations('Search');
   const tCommon = useTranslations('Common');
@@ -237,7 +214,6 @@ function MovieResultCard({movie}: MovieResultCardProps) {
       href={href}
       className="group relative flex flex-col rounded-lg overflow-hidden bg-surface border border-border hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 hover:scale-[1.03]"
     >
-      {/* Poster */}
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         {posterSrc ? (
 <TmdbImage 
@@ -253,19 +229,16 @@ function MovieResultCard({movie}: MovieResultCardProps) {
           </div>
         )}
 
-        {/* Type badge */}
         <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
           {t('movie')}
         </div>
 
-        {/* TMDB badge */}
         {movie.source === 'tmdb' && (
           <div className="absolute top-2 right-2 bg-orange-500/80 backdrop-blur-sm text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}
 
-        {/* Rating badge */}
         {rating && (
           <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 backdrop-blur-sm text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
             <svg
@@ -279,7 +252,6 @@ function MovieResultCard({movie}: MovieResultCardProps) {
         )}
       </div>
 
-      {/* Title + year */}
       <div className="p-3">
         <h3 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-blue-400 transition-colors">
           {movie.title}
@@ -294,7 +266,6 @@ function MovieResultCard({movie}: MovieResultCardProps) {
 
 type TvSeriesResultCardProps = {series: TvSeriesResult};
 
-/** TV series search result card linking to the series detail page. */
 function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
   const tCommon = useTranslations('Common');
   const rating = series.voteAverage !== null
@@ -316,7 +287,6 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
       href={href}
       className="group relative flex flex-col rounded-lg overflow-hidden bg-surface border border-border hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 hover:scale-[1.03]"
     >
-      {/* Poster */}
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         {posterSrc ? (
 <TmdbImage 
@@ -332,19 +302,16 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
           </div>
         )}
 
-        {/* Type badge */}
         <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
           TV
         </div>
 
-        {/* TMDB badge */}
         {series.source === 'tmdb' && (
           <div className="absolute top-2 right-2 bg-orange-500/80 backdrop-blur-sm text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}
 
-        {/* Rating badge */}
         {rating && (
           <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 backdrop-blur-sm text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
             <svg
@@ -358,7 +325,6 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
         )}
       </div>
 
-      {/* Name + year */}
       <div className="p-3">
         <h3 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-purple-400 transition-colors">
           {series.name}
@@ -373,7 +339,6 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
 
 type PersonResultCardProps = {person: PersonResult};
 
-/** Person search result card linking to the person detail page. */
 function PersonResultCard({person}: PersonResultCardProps) {
   const t = useTranslations('Search');
   const profileSrc = person.profilePath
@@ -389,7 +354,6 @@ function PersonResultCard({person}: PersonResultCardProps) {
       href={href}
       className="group relative flex flex-col rounded-lg overflow-hidden bg-surface border border-border hover:border-green-500/50 hover:shadow-lg hover:shadow-green-500/10 transition-all duration-300 hover:scale-[1.03]"
     >
-      {/* Profile image */}
       <div className="relative aspect-[2/3] w-full overflow-hidden">
         {profileSrc ? (
 <TmdbImage 
@@ -405,12 +369,10 @@ function PersonResultCard({person}: PersonResultCardProps) {
           </div>
         )}
 
-        {/* Type badge */}
         <div className="absolute top-2 left-2 bg-green-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
           {t('person')}
         </div>
 
-        {/* TMDB badge */}
         {person.source === 'tmdb' && (
           <div className="absolute top-2 right-2 bg-orange-500/80 backdrop-blur-sm text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
@@ -418,7 +380,6 @@ function PersonResultCard({person}: PersonResultCardProps) {
         )}
       </div>
 
-      {/* Name + department */}
       <div className="p-3">
         <h3 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-green-400 transition-colors">
           {person.name}

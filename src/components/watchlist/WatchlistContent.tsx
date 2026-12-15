@@ -145,7 +145,6 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
 
   return (
     <div className="min-h-[calc(100vh-4rem)] max-w-4xl mx-auto px-4 py-8">
-      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2">{t.title}</h1>
@@ -160,7 +159,6 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
         </button>
       </div>
 
-      {/* Create / Edit Dialog */}
       {(showCreateDialog || editingWatchlist) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-surface border border-border rounded-xl p-6 w-full max-w-md mx-4">
@@ -218,7 +216,6 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
         </div>
       )}
 
-      {/* Delete Confirm */}
       {deleteConfirm !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-surface border border-border rounded-xl p-6 w-full max-w-sm mx-4">
@@ -244,7 +241,6 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
         </div>
       )}
 
-      {/* Content */}
       {isLoading ? (
         <div className="space-y-3">
           {Array.from({length: 4}).map((_, i) => (

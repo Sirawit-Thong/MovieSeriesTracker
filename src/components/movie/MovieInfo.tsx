@@ -13,7 +13,6 @@ type MovieInfoProps = {
   };
 };
 
-/** Format a number as compact currency (e.g. $123M). */
 function formatCompactCurrency(value: number | null): string {
   if (!value || value === 0) return '—';
   if (value >= 1_000_000_000) {
@@ -28,7 +27,6 @@ function formatCompactCurrency(value: number | null): string {
   return `$${value}`;
 }
 
-/** Format runtime as "Xh Ym". */
 function formatRuntime(minutes: number | null): string {
   if (!minutes) return '—';
   const h = Math.floor(minutes / 60);
@@ -36,7 +34,6 @@ function formatRuntime(minutes: number | null): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-/** Format release date using the given locale. */
 function formatDate(date: Date | null, locale: string): string {
   if (!date) return '—';
   return new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-US', {
@@ -46,11 +43,6 @@ function formatDate(date: Date | null, locale: string): string {
   }).format(date);
 }
 
-/**
- * Sidebar displaying key movie information:
- * status, release date, runtime, budget, revenue,
- * original language, origin country, and external links.
- */
 export default function MovieInfo({movie}: MovieInfoProps) {
   const t = useTranslations('Movie');
   const locale = useLocale();
@@ -59,34 +51,27 @@ export default function MovieInfo({movie}: MovieInfoProps) {
 
   return (
     <div className="bg-surface rounded-lg border border-border p-6 space-y-5 sticky top-24">
-      {/* Status */}
       <InfoRow label={t('status')} value={translateStatus(movie.status, locale)} />
 
-      {/* Release Date */}
       <InfoRow label={t('releaseDate')} value={formatDate(movie.releaseDate, locale)} />
 
-      {/* Runtime */}
       <InfoRow label={t('runtime')} value={formatRuntime(movie.runtime)} />
 
-      {/* Budget */}
       <InfoRow
         label={t('budget')}
         value={formatCompactCurrency(movie.budget)}
       />
 
-      {/* Revenue */}
       <InfoRow
         label={t('revenue')}
         value={formatCompactCurrency(movie.revenue)}
       />
 
-      {/* Original Language */}
       <InfoRow
         label={t('originalLanguage')}
         value={movie.originalLanguage.toUpperCase()}
       />
 
-      {/* Origin Country */}
       <InfoRow
         label={t('originCountry')}
         value={
@@ -101,7 +86,6 @@ export default function MovieInfo({movie}: MovieInfoProps) {
   );
 }
 
-/** Reusable label/value row for the sidebar. */
 function InfoRow({label, value}: {label: string; value: string}) {
   return (
     <div>

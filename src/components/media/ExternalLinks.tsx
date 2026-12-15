@@ -25,10 +25,6 @@ type SocialLink = {
   icon: React.ReactNode;
 };
 
-/**
- * Displays external links for a media item or person:
- * IMDb, TMDB, homepage, and social media (Facebook, Instagram, Twitter, TikTok, YouTube).
- */
 export default function ExternalLinks({
   externalIds,
   tmdbId,
@@ -37,7 +33,6 @@ export default function ExternalLinks({
 }: ExternalLinksProps) {
   const links: SocialLink[] = [];
 
-  // IMDb
   if (externalIds?.imdbId) {
     const path =
       mediaType === 'person'
@@ -55,7 +50,6 @@ export default function ExternalLinks({
     });
   }
 
-  // TMDB
   if (tmdbId) {
     const tmdbPath = mediaType === 'person' ? 'person' : mediaType;
     links.push({
@@ -72,7 +66,6 @@ export default function ExternalLinks({
     });
   }
 
-  // Facebook
   if (externalIds?.facebookId) {
     links.push({
       label: 'Facebook',
@@ -86,7 +79,6 @@ export default function ExternalLinks({
     });
   }
 
-  // Instagram
   if (externalIds?.instagramId) {
     links.push({
       label: 'Instagram',
@@ -100,7 +92,6 @@ export default function ExternalLinks({
     });
   }
 
-  // Twitter/X
   if (externalIds?.twitterId) {
     links.push({
       label: 'Twitter',
@@ -114,7 +105,6 @@ export default function ExternalLinks({
     });
   }
 
-  // TikTok
   if (externalIds?.tiktokId) {
     links.push({
       label: 'TikTok',
@@ -128,7 +118,6 @@ export default function ExternalLinks({
     });
   }
 
-  // YouTube
   if (externalIds?.youtubeId) {
     links.push({
       label: 'YouTube',
@@ -142,7 +131,6 @@ export default function ExternalLinks({
     });
   }
 
-  // Wikidata
   if (externalIds?.wikidataId) {
     links.push({
       label: 'Wikidata',
@@ -156,7 +144,6 @@ export default function ExternalLinks({
     });
   }
 
-  // Homepage (external)
   if (homepage) {
     links.push({
       label: 'Homepage',

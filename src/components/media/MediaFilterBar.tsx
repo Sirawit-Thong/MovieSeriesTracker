@@ -43,7 +43,6 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
     codes.forEach((c) => params.append('country', c));
     const qs = params.toString();
     router.push(`${pathname}${qs ? `?${qs}` : ''}`);
-    // Persist to localStorage for restore on next visit
     try {
       localStorage.setItem('media-country-filter', JSON.stringify({
         codes,
@@ -88,7 +87,6 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
           );
         })}
       </div>
-      {/* Quick-select top countries */}
       {topCountries.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-2">
           {topCountries.map((c) => (

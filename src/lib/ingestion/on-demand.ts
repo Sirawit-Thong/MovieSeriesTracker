@@ -1,7 +1,3 @@
-// On-Demand Fetch Service
-// Fetches a single movie/TV/person from TMDB on cache miss,
-// stores it in PostgreSQL, and returns the internal DB ID.
-//
 // Flow:
 //   1. Look up by TMDB ID in DB
 //   2. If found and fresh (lastFetchedAt < 7 days) → return immediately
@@ -16,26 +12,18 @@ import { fetchAndUpsertPerson } from './person-sync';
 const LOG_PREFIX = '[on-demand]';
 const STALENESS_DAYS = 7;
 
-// ============================================================
-// Types
-// ============================================================
 
 export type EntityType = 'movie' | 'tv' | 'person';
 
 export interface OnDemandResult {
   /** Internal DB ID (always returned if the entity exists, even if stale) */
   dbId: number;
-  /** TMDB ID */
   tmdbId: number;
   /** Whether the data was freshly fetched (true) or served stale (false) */
   fresh: boolean;
-  /** Whether a background re-fetch was triggered */
   revalidating: boolean;
 }
 
-// ============================================================
-// Helpers
-// ============================================================
 
 function isStale(lastFetchedAt: Date | null): boolean {
   if (!lastFetchedAt) return true;
@@ -70,19 +58,11 @@ function triggerBackgroundRefetch(entity: EntityType, tmdbId: number): void {
   }, 0);
 }
 
-// ============================================================
-// Core: Fetch on miss
-// ============================================================
 
-/**
- * Look up an entity by TMDB ID. If not found, fetch from TMDB and upsert.
- * Returns the internal DB ID and freshness info.
- */
 export async function fetchOnMiss(
   entity: EntityType,
   tmdbId: number
 ): Promise<OnDemandResult | null> {
-  // Step 1: Check DB
   let record: { id: number; lastFetchedAt: Date | null } | null = null;
 
   switch (entity) {
@@ -106,7 +86,6 @@ export async function fetchOnMiss(
       break;
   }
 
-  // Step 2a: Found and fresh
   if (record && !isStale(record.lastFetchedAt)) {
     return {
       dbId: record.id,
@@ -127,7 +106,6 @@ export async function fetchOnMiss(
     };
   }
 
-  // Step 3: Not found — fetch from TMDB (blocking)
   console.log(`${LOG_PREFIX} ${entity} ${tmdbId} not in DB, fetching from TMDB...`);
   const startTime = Date.now();
 
@@ -161,26 +139,16 @@ export async function fetchOnMiss(
   return null;
 }
 
-/**
- * Convenience wrapper for movie detail pages.
- * Returns the internal DB ID for a movie, fetching from TMDB if needed.
- */
 export async function getMovieDbId(tmdbId: number): Promise<number | null> {
   const result = await fetchOnMiss('movie', tmdbId);
   return result?.dbId ?? null;
 }
 
-/**
- * Convenience wrapper for TV detail pages.
- */
 export async function getTvSeriesDbId(tmdbId: number): Promise<number | null> {
   const result = await fetchOnMiss('tv', tmdbId);
   return result?.dbId ?? null;
 }
 
-/**
- * Convenience wrapper for person detail pages.
- */
 export async function getPersonDbId(tmdbId: number): Promise<number | null> {
   const result = await fetchOnMiss('person', tmdbId);
   return result?.dbId ?? null;

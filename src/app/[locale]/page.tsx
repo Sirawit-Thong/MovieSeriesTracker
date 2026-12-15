@@ -168,7 +168,6 @@ function HomePageContent({
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] md:min-h-[calc(100vh-4rem)]">
-      {/* Hero Section */}
       <section className="relative flex flex-col items-center justify-center py-14 md:py-24 px-4 text-center">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
         <h1 className="text-3xl md:text-6xl font-bold tracking-tight mb-3 md:mb-4 bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
@@ -193,7 +192,6 @@ function HomePageContent({
         </div>
       </section>
 
-      {/* Trending Movies — horizontal scroll */}
       <MediaSection
         title={t('trendingMovies')}
         items={trendingMovies}
@@ -203,7 +201,6 @@ function HomePageContent({
         priority
       />
 
-      {/* Trending TV Series — horizontal scroll */}
       <MediaSection
         title={t('trendingTv')}
         items={trendingTv}
@@ -212,7 +209,6 @@ function HomePageContent({
         localizedTitles={localizedTitles}
       />
 
-      {/* Popular Movies — horizontal scroll */}
       <MediaSection
         title={t('popularMovies')}
         items={popularMovies}
@@ -221,7 +217,6 @@ function HomePageContent({
         localizedTitles={localizedTitles}
       />
 
-      {/* Popular TV Series — horizontal scroll */}
       <MediaSection
         title={t('popularTv')}
         items={popularTv}
@@ -230,7 +225,6 @@ function HomePageContent({
         localizedTitles={localizedTitles}
       />
 
-      {/* Top Rated Movies — grid */}
       <MediaSection
         title={t('topRatedMovies')}
         items={topRatedMovies}
@@ -238,7 +232,6 @@ function HomePageContent({
         localizedTitles={localizedTitles}
       />
 
-      {/* Top Rated TV Series — grid */}
       <MediaSection
         title={t('topRatedTv')}
         items={topRatedTv}

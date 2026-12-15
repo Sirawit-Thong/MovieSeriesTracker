@@ -1,5 +1,3 @@
-// Crew job and department translation mappings (EN → TH)
-// Used by movie/TV detail pages to display localized crew roles.
 
 const JOB_TRANSLATIONS: Record<string, Record<string, string>> = {
   th: {
