@@ -119,6 +119,33 @@ npx tsx prisma/seed.ts
 
 ---
 
+## Schema Additions: EpisodeWatch / AdminAuditLog (Wave 4)
+
+Wave 4 adds two additive tables (`episode_watches`, `admin_audit_logs`) with
+a committed migration at
+`prisma/migrations/20261215130511_episode_watch_admin_audit/`. The Vercel
+build command runs only `prisma generate` (no migrate-deploy-in-build), so
+after deploying, the owner applies the schema once against the production
+database:
+
+```bash
+DATABASE_URL="<prod connection string>" npx prisma migrate deploy
+```
+
+`migrate deploy` is the way: this repo carries full migration history under
+`prisma/migrations/`. Do **not** mix `npm run db:push` into a database that
+migrations manage — schema-syncing outside migration history drifts the
+database from the recorded migrations and breaks future `migrate deploy`
+runs.
+
+Until the tables are applied the features are dormant but safe: episode
+reads return empty (TV pages fall back to read-only episode lists), episode
+toggles fail with the generic 500 and the detail UI shows its honest error
+state, audit writes are swallowed after logging, and the admin audit page
+renders its empty state.
+
+---
+
 ## Build Verification
 
 Before deploying, verify the build works locally:
