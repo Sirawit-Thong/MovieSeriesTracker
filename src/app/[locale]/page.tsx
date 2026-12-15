@@ -1,3 +1,4 @@
+import {unstable_cache} from 'next/cache';
 import {setRequestLocale} from 'next-intl/server';
 import {useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
@@ -6,8 +7,6 @@ import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
 import {
   getTrendingMovies,
   getTrendingTvSeries,
-  getPopularMovies,
-  getPopularTvSeries,
   getTopRatedMovies,
   getTopRatedTvSeries,
   type MediaItem,
@@ -30,6 +29,20 @@ function toMediaItem(tv: {id: number; tmdbId: number; name: string; posterPath: 
   };
 }
 
+function toMovieMediaItem(
+  m: Awaited<ReturnType<typeof getTrendingMovies>>[number],
+): MediaItem {
+  return {
+    id: m.id,
+    tmdbId: m.tmdbId,
+    title: m.title,
+    posterPath: m.posterPath,
+    voteAverage: m.voteAverage,
+    // ISO string so the cached payload stays plain serializable data.
+    releaseDate: m.releaseDate ? m.releaseDate.toISOString() : null,
+  };
+}
+
 export default async function HomePage({
   params,
 }: {
@@ -38,43 +51,74 @@ export default async function HomePage({
   const {locale} = await params;
   setRequestLocale(locale);
 
-  // Fetch all media data in parallel
-  const [
-    trendingMovies,
-    trendingTv,
-    popularMovies,
-    popularTv,
-    topRatedMovies,
-    topRatedTv,
-  ] = await Promise.all([
-    getTrendingMovies(SECTION_LIMIT),
-    getTrendingTvSeries(SECTION_LIMIT),
-    getPopularMovies(SECTION_LIMIT),
-    getPopularTvSeries(SECTION_LIMIT),
-    getTopRatedMovies(SECTION_LIMIT),
-    getTopRatedTvSeries(SECTION_LIMIT),
-  ]);
+  // The page itself stays force-dynamic (no DB available to prerender ISR
+  // at build time); the homepage data unit is cached for 1h instead.
+  // Popular is the same ranking as trending in this schema (see
+  // media-queries.ts), so it is fetched once and reused below.
+  const getCachedHomepageData = unstable_cache(
+    async () => {
+      const [trendingMovies, trendingTv, topRatedMovies, topRatedTv] =
+        await Promise.all([
+          getTrendingMovies(SECTION_LIMIT),
+          getTrendingTvSeries(SECTION_LIMIT),
+          getTopRatedMovies(SECTION_LIMIT),
+          getTopRatedTvSeries(SECTION_LIMIT),
+        ]);
 
-  // Resolve localized titles for all media
-  const allItems = [
-    ...trendingMovies.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
-    ...trendingTv.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),
-    ...popularMovies.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
-    ...popularTv.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),
-    ...topRatedMovies.map((m) => ({tmdbId: m.tmdbId, type: 'movie' as const})),
-    ...topRatedTv.map((t) => ({tmdbId: t.tmdbId, type: 'tv' as const})),
-  ];
-  const localizedTitles = await resolveLocalizedTitles(locale, allItems);
+      // Passing DB ids + base titles lets the resolver skip its
+      // tmdbId→DB-id re-lookups for every item.
+      const allItems = [
+        ...trendingMovies.map((m) => ({
+          id: m.id,
+          tmdbId: m.tmdbId,
+          title: m.title,
+          type: 'movie' as const,
+        })),
+        ...trendingTv.map((t) => ({
+          id: t.id,
+          tmdbId: t.tmdbId,
+          name: t.name,
+          type: 'tv' as const,
+        })),
+        ...topRatedMovies.map((m) => ({
+          id: m.id,
+          tmdbId: m.tmdbId,
+          title: m.title,
+          type: 'movie' as const,
+        })),
+        ...topRatedTv.map((t) => ({
+          id: t.id,
+          tmdbId: t.tmdbId,
+          name: t.name,
+          type: 'tv' as const,
+        })),
+      ];
+      const localizedTitles = await resolveLocalizedTitles(locale, allItems, {
+        filterTranslationsByLocale: true,
+      });
+
+      return {
+        trendingMovies: trendingMovies.map(toMovieMediaItem),
+        trendingTv: trendingTv.map(toMediaItem),
+        topRatedMovies: topRatedMovies.map(toMovieMediaItem),
+        topRatedTv: topRatedTv.map(toMediaItem),
+        localizedTitles,
+      };
+    },
+    ['homepage-data', locale, String(SECTION_LIMIT)],
+    {revalidate: 3600},
+  );
+  const data = await getCachedHomepageData();
 
   return (
     <HomePageContent
-      trendingMovies={trendingMovies}
-      trendingTv={trendingTv.map(toMediaItem)}
-      popularMovies={popularMovies}
-      popularTv={popularTv.map(toMediaItem)}
-      topRatedMovies={topRatedMovies}
-      topRatedTv={topRatedTv.map(toMediaItem)}
-      localizedTitles={localizedTitles}
+      trendingMovies={data.trendingMovies}
+      trendingTv={data.trendingTv}
+      popularMovies={data.trendingMovies}
+      popularTv={data.trendingTv}
+      topRatedMovies={data.topRatedMovies}
+      topRatedTv={data.topRatedTv}
+      localizedTitles={data.localizedTitles}
     />
   );
 }
@@ -135,6 +179,7 @@ function HomePageContent({
         type="movie"
         horizontal
         localizedTitles={localizedTitles}
+        priority
       />
 
       {/* Trending TV Series — horizontal scroll */}

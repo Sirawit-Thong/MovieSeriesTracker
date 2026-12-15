@@ -12,9 +12,7 @@ const MEDIA_SELECT = {
   tmdbId: true,
   title: true,
   posterPath: true,
-  backdropPath: true,
   voteAverage: true,
-  overview: true,
   releaseDate: true,
 } as const;
 
@@ -246,9 +244,10 @@ export type MediaItem = {
   tmdbId: number;
   title: string;
   posterPath: string | null;
-  backdropPath: string | null;
+  // Optional: card consumers don't render these, and MEDIA_SELECT no longer fetches them.
+  backdropPath?: string | null;
   voteAverage: number | null;
-  overview: string | null;
+  overview?: string | null;
   releaseDate?: string | Date | null;
 };
 

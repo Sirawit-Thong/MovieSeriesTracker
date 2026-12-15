@@ -66,7 +66,7 @@ export default function MediaCard({
 
         {/* Rating badge — top-right corner */}
         {rating && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 backdrop-blur-sm text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
+          <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
             <svg
               className="w-3 h-3 fill-current"
               viewBox="0 0 20 20"

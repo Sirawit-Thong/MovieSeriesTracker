@@ -18,26 +18,41 @@ type MediaSectionProps = {
   type: 'movie' | 'tv';
   horizontal?: boolean;
   localizedTitles?: Record<number, string>;
+  /** Gates all per-branch priority thresholds; only the first section sets it. */
+  priority?: boolean;
 };
 
 function HorizontalScroll({
   items,
   type,
   localizedTitles,
+  priority = false,
 }: {
   items: MediaSectionProps['items'];
   type: 'movie' | 'tv';
   localizedTitles: Record<number, string>;
+  priority?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  // Refs mirror the state so the scroll handler only sets state on an actual flip.
+  const canScrollLeftRef = useRef(false);
+  const canScrollRightRef = useRef(true);
 
   const checkScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 10);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
+    const nextCanScrollLeft = el.scrollLeft > 10;
+    const nextCanScrollRight = el.scrollLeft < el.scrollWidth - el.clientWidth - 10;
+    if (nextCanScrollLeft !== canScrollLeftRef.current) {
+      canScrollLeftRef.current = nextCanScrollLeft;
+      setCanScrollLeft(nextCanScrollLeft);
+    }
+    if (nextCanScrollRight !== canScrollRightRef.current) {
+      canScrollRightRef.current = nextCanScrollRight;
+      setCanScrollRight(nextCanScrollRight);
+    }
   }, []);
 
   useEffect(() => {
@@ -115,7 +130,7 @@ function HorizontalScroll({
               voteAverage={item.voteAverage}
               type={type}
               releaseDate={item.releaseDate ?? item.firstAirDate}
-              priority={index < 4}
+              priority={priority && index < 4}
             />
           </div>
         ))}
@@ -135,6 +150,7 @@ export default function MediaSection({
   type,
   horizontal = false,
   localizedTitles = {},
+  priority = false,
 }: MediaSectionProps) {
   if (!items || items.length === 0) return null;
 
@@ -160,7 +176,7 @@ export default function MediaSection({
               voteAverage={item.voteAverage}
               type={type}
               releaseDate={item.releaseDate ?? item.firstAirDate}
-              priority={index < 2}
+              priority={priority && index < 2}
             />
           ))}
         </div>
@@ -174,6 +190,7 @@ export default function MediaSection({
               items={items}
               type={type}
               localizedTitles={localizedTitles}
+              priority={priority}
             />
           </div>
         ) : (
@@ -188,7 +205,7 @@ export default function MediaSection({
                   voteAverage={item.voteAverage}
                   type={type}
                   releaseDate={item.releaseDate ?? item.firstAirDate}
-                  priority={index < 6}
+                  priority={priority && index < 6}
                 />
               ))}
             </div>
