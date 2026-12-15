@@ -1,25 +1,21 @@
 # State
 
 - Updated: 2026-12-15
-- Standing authorization (user): commit + push automatically after every completed+reviewed bundle; report hashes + CI result. Plus: after each job finishes, continue autonomously through remaining backlog ("ถ้างานเสร็จให้ทำพีเจอร์ให้ครบได้ทั้งหมดเลย") — stop only at hardstops or owner-decision gates.
-- Active phase: MEGA-BATCH done + reviewer PASS — committing in split commits + pushing now. HEAD before: b79352c (B3 riders). NEXT (automatic per standing instruction): Serwist follow-up bundle, then B3-full optimizer enable+live-verify loop, then remaining small items (SearchBar dedupe assessment, ghost-session, Popular tiebreak needs DB counts).
-- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up).
-- Working on: nothing in flight after push except planned follow-up bundles above.
-- Last gate: lint/typecheck/test 129/build exit 0 on mega tree; audit 34→3 (prisma upstream chain only). format:check red 140 (not in CI, untouched).
-- Blockers: none. Owed manual/live checks: proxy prod smoke (banned 403/429/intl), detail-cap visuals, Prisma 7.10 adapter runtime, phone manifest check, B3 retina, redesign M1–M12, B1 cache-hit years, B2 V5–V8, rating-survives-status, spoofed-header curl, banned curls, banned OAuth first sign-in, TH copy spot-check.
+- Standing authorization (user): commit + push automatically after every completed+reviewed bundle; report hashes + CI result. Plus: after each job, continue autonomously through remaining backlog ("ถ้างานเสร็จให้ทำพีเจอร์ให้ครบได้ทั้งหมดเลย") — stop only at hardstops/owner decisions/live breakage.
+- Active phase: Serwist real SW DONE + reviewer PASS — committing/pushing now. NEXT automatic: B3-full optimizer enable → push → CEO live-verify loop (curl /_next/image on prod; revert commit if broken).
+- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). SW goes live on push (webpack build now).
+- Working on: nothing else in flight after push.
+- Last gate: lint/typecheck/test 129/build (webpack) exit 0; sw.js 43,956B/90 precache entries proven; smoke /sw.js+/manifest+/offline 200. format:check red 140 (not in CI, untouched).
+- Blockers: none. Owed manual checks: SW browser registration+offline (DevTools), proxy prod smoke, detail-cap visuals, Prisma 7.10 runtime, B3 retina, redesign M1–M12, B1 cache-hit years, B2 V5–V8, rating-survives-status, spoofed-header curl, banned curls, banned OAuth first sign-in, TH copy spot-check.
 
-## Decisions applied this round
+## Next backlog (automatic order)
 
-- PWA: Serwist @serwist/next cannot generate SW under Turbopack (webpack hook only, proven) → fallback executed: next-pwa removed, manifest/icons kept (home-screen app unchanged, no SW as today). Follow-up: Serwist configurator mode (Turbopack-supported) or prod `--webpack` build switch — try configurator first in follow-up bundle.
-- Sync-lock single-global + null-status default WANT_TO_WATCH: already shipped in correctness bundle (recorded for continuity).
-
-## Remaining backlog
-
-1. Serwist real SW (next, automatic): try @serwist/next configurator mode keeping Turbopack build; runtime rules already designed in mega P6 (api NetworkOnly, RSC NetworkOnly, navigations NetworkOnly+offline fallback precache, images CacheFirst 30d, _next/static CacheFirst 1y, fonts SWR, skipWaiting+clientsClaim); proof = public/sw.js generated under DEFAULT build. Fallback if configurator fails: prod build switch to `next build --webpack` in package.json build script + vercel.json buildCommand (proven generation, slower build) — implement, gate, note CI time. Manual install/offline test owed post-deploy.
-2. B3-full images (after Serwist, same standing instruction): enable optimizer (remotePatterns tmdb+youtube+google avatars, remove unoptimized pin from TmdbImage) → push → CEO live-curls /_next/image on prod → keep if 200s, revert commit if broken. Right-size riders already shipped (w342/w185).
-3. Small follow-ups: SearchBar dedupe assessment (Header submit vs SearchBar debounce variants — do only if clean variant design emerges), ghost-session client termination (optional, risky session-callback semantics), Popular tier tiebreak/null-order DB spot-check (needs prod DB counts — owner data), tmdb/client catch-retry (deferred with proof-doubt, leave), root not-found/global-error/offline locale-by-cookie (owner chose cookie-read — implement small client text swap), AnnotationProvider dead-fallback already deleted in mega (verify no resurrect needed).
-4. Manual-checks sweep (owner): one signed-in pass covering M1–M12 + B1/B2/B3/B5/correctness visuals listed in mission records.
+1. B3-full optimizer: remove TmdbImage unoptimized pin, add images.remotePatterns (image.tmdb.org, img.youtube.com, lh3.googleusercontent.com — verify every external image host via grep first), keep sizes already at call sites; build gate; CEO commits+pushes then curls live `/_next/image?url=<tmdb w342 poster>&w=256&q=75` expecting 200 optimized image — if 500/DNS fail, CEO git-reverts that commit immediately and reports (optimizer stays off, riders remain). Note: SW images CacheFirst rule also covers optimizer responses (/_next/image same-origin).
+2. SearchBar dedupe assessment (Header inline submit ×2 vs SearchBar debounce — variants design; do only if clean, else defer with reason).
+3. Ghost-session client termination (optional; session callback semantics risk — assess, only if safe pattern exists in shipped NextAuth docs).
+4. Popular tier tiebreak/null-ordering: needs prod DB spot-check (owner counts) — cannot do from here; list for owner.
+5. Final rescan + manual-checks master list for owner (one signed-in pass covering all owed items).
 
 ## Evidence
 
-Mission records docs/missions/2026-12-15-{verify-plan,annotations-wipe,security-validation,deps-bundle1,library-redesign,perf-b1-homepage,correctness-bundle,perf-b2,perf-b4,correctness-i18n,test-bundle,comment-sweep,perf-b3-riders,mega-batch}/. CI green through b79352c.
+Mission records docs/missions/2026-12-15-{verify-plan,annotations-wipe,security-validation,deps-bundle1,library-redesign,perf-b1-homepage,correctness-bundle,perf-b2,perf-b4,correctness-i18n,test-bundle,comment-sweep,perf-b3-riders,mega-batch,serwist-sw}/. CI green through 431715a + mega 49522296417.

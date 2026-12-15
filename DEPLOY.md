@@ -127,11 +127,11 @@ Before deploying, verify the build works locally:
 # Generate Prisma client
 npx prisma generate
 
-# Build the project
-next build
+# Build the project (`--webpack` is required so Serwist generates public/sw.js)
+next build --webpack
 ```
 
-The `vercel.json` configuration runs `npx prisma generate && next build` automatically during Vercel deployment.
+The `vercel.json` configuration runs `npx prisma generate && next build --webpack` automatically during Vercel deployment.
 
 ---
 
@@ -169,7 +169,7 @@ After deploying, verify the following:
 | Setting | Value | Purpose |
 |---|---|---|
 | `framework` | `nextjs` | Auto-detect Next.js build settings |
-| `buildCommand` | `npx prisma generate && next build` | Generate Prisma client before build |
+| `buildCommand` | `npx prisma generate && next build --webpack` | Generate Prisma client before build; `--webpack` required for Serwist SW generation |
 | `installCommand` | `npm install` | Install dependencies |
 | `regions` | `sin1` | Deploy to Singapore region |
 | `rewrites` | `/(.*) → /[locale]` | i18n locale routing fallback |
