@@ -183,6 +183,95 @@ After deploying, verify the following:
 
 ---
 
+## Registration and Google Sign-In
+
+Registration is **open by default**. It is closed only when the exact
+string `false` is set:
+
+| Variable | Where it is read |
+|---|---|
+| `ALLOW_REGISTRATION` | Server-side gate (`'false'` closes registration) |
+| `NEXT_PUBLIC_ALLOW_REGISTRATION` | Build-time mirror used to hide Sign up links in the Header and on the login page |
+
+Unset, empty, or any other value (e.g. `true`) keeps registration open.
+`NEXT_PUBLIC_*` values are inlined at build time, so changing
+`NEXT_PUBLIC_ALLOW_REGISTRATION` requires a rebuild/redeploy. The UI
+hiding is cosmetic only — the server-side gate is authoritative.
+
+When closed:
+
+- **Credentials:** `POST /api/auth/register` returns
+  `403 {error: 'Registration is closed'}` immediately after the JSON body
+  is parsed, before validation, duplicate-email checks, or user creation.
+- **Google:** new Google users are rejected in the NextAuth `signIn`
+  callback in `src/lib/auth/config.ts`. That callback is a clean gate
+  point: in the shipped `@auth/core` callback handler
+  (`node_modules/@auth/core/lib/actions/callback/index.js`), the `signIn`
+  callback runs via `handleAuthorized(...)` **before**
+  `handleLoginOrRegister(...)` calls the adapter's `createUser`. Rejecting
+  there creates no orphan user/account row, so a retry cannot bypass the
+  gate. Existing Google users (linked account, or an existing user with
+  the same email) can still sign in while registration is closed; only
+  brand-new Google identities are blocked. Linking a *new* Google
+  identity to an already signed-in account is also blocked while closed
+  (the callback cannot distinguish that case).
+- **Full Google lockdown alternative:** unsetting `GOOGLE_CLIENT_ID` /
+  `GOOGLE_CLIENT_SECRET` removes the Google provider entirely (the
+  provider is only registered when both are set). Tradeoff: **existing
+  Google users also lose Google sign-in completely**, not just new ones.
+
+---
+
+## Break-Glass: Manual Password Recovery
+
+There is no password-reset email flow. An operator with shell/database
+access can set a new password directly. Run from the repo root, with the
+same environment the app uses (`DATABASE_URL`, and in production also
+`AUTH_SECRET` / `TMDB_API_KEY` — `src/lib/db` asserts these):
+
+```bash
+cat > reset-password.mts <<'EOF'
+import {hashPassword} from './src/lib/auth/password';
+import prisma from './src/lib/db';
+
+const email = process.env.RESET_EMAIL;
+const password = process.env.NEW_PASSWORD;
+if (!email || !password) {
+  throw new Error('RESET_EMAIL and NEW_PASSWORD are required');
+}
+
+const passwordHash = await hashPassword(password);
+await prisma.user.update({where: {email}, data: {passwordHash}});
+await prisma.$disconnect();
+console.log(`Password updated for ${email}`);
+EOF
+
+RESET_EMAIL='user@example.com' NEW_PASSWORD='<temporary password>' npx tsx reset-password.mts
+rm reset-password.mts
+```
+
+Then have the user sign in with the temporary password and change it
+from their profile. Setting a password on a Google-only account
+(`passwordHash` is null) also enables email/password sign-in for it.
+
+Warnings:
+
+- **Existing sessions stay valid.** Sessions use the JWT strategy
+  (`session: {strategy: 'jwt'}` in `src/lib/auth/config.ts`), and there
+  is no `sessionVersion` column on `User`. Changing the password does
+  **not** revoke tokens already issued; they remain valid until they
+  expire. Deleting rows from the `sessions` table does **not** sign
+  anyone out under the JWT strategy (there are no server-side session
+  rows backing these logins).
+- **To force one user out now:** ban the account in Admin → Users. The
+  proxy redirects banned sessions to the login page and blocks their
+  API calls, and the `jwt` callback re-reads the `banned` flag from the
+  database. Unban after handover if appropriate.
+- **To force everyone out:** rotate `AUTH_SECRET` and redeploy. This
+  invalidates every JWT (all users must sign in again).
+
+---
+
 ## Troubleshooting
 
 ### Build Fails with Prisma Error
