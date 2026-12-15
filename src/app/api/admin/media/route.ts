@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {requireAdmin} from '@/lib/admin';
 import {parsePageParam} from '@/lib/admin-params';
 import prisma from '@/lib/db';
+import {logAdminAction} from '@/lib/admin-audit';
 
 export async function GET(request: Request) {
   try {
@@ -156,25 +157,37 @@ export async function DELETE(request: Request) {
     }
     const id = Number(rawId);
 
+    let snapshot: {tmdbId: number; title: string | null} | null = null;
     if (type === 'movies') {
-      const existing = await prisma.movie.findUnique({where: {id}, select: {id: true}});
+      const existing = await prisma.movie.findUnique({where: {id}, select: {id: true, tmdbId: true, title: true}});
       if (!existing) {
         return NextResponse.json({error: 'Media not found'}, {status: 404});
       }
+      snapshot = {tmdbId: existing.tmdbId, title: existing.title};
       await prisma.movie.delete({where: {id}});
     } else if (type === 'tv') {
-      const existing = await prisma.tvSeries.findUnique({where: {id}, select: {id: true}});
+      const existing = await prisma.tvSeries.findUnique({where: {id}, select: {id: true, tmdbId: true, name: true}});
       if (!existing) {
         return NextResponse.json({error: 'Media not found'}, {status: 404});
       }
+      snapshot = {tmdbId: existing.tmdbId, title: existing.name};
       await prisma.tvSeries.delete({where: {id}});
     } else {
-      const existing = await prisma.person.findUnique({where: {id}, select: {id: true}});
+      const existing = await prisma.person.findUnique({where: {id}, select: {id: true, tmdbId: true, name: true}});
       if (!existing) {
         return NextResponse.json({error: 'Media not found'}, {status: 404});
       }
+      snapshot = {tmdbId: existing.tmdbId, title: existing.name};
       await prisma.person.delete({where: {id}});
     }
+
+    await logAdminAction({
+      actorId: auth.user.id,
+      action: 'media.delete',
+      targetType: type === 'movies' ? 'movie' : type === 'tv' ? 'tv' : 'person',
+      targetId: String(id),
+      metadata: {type, tmdbId: snapshot?.tmdbId ?? null, title: snapshot?.title ?? null},
+    });
 
     return NextResponse.json({success: true});
   } catch (error) {

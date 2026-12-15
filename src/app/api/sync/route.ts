@@ -7,6 +7,7 @@ import {fetchAndUpsertPerson} from '@/lib/ingestion/person-sync';
 import {syncPersonCredits, syncCombinedCredits} from '@/lib/ingestion/credit-sync';
 import {acquireSyncLock, finishSyncLog} from '@/lib/ingestion/sync-lock';
 import {TmdbClient} from '@/lib/tmdb/client';
+import {logAdminAction} from '@/lib/admin-audit';
 import {revalidateTag} from 'next/cache';
 
 export async function POST(request: Request) {
@@ -38,6 +39,14 @@ export async function POST(request: Request) {
         {status: 409}
       );
     }
+
+    await logAdminAction({
+      actorId: auth.user.id,
+      action: 'sync.item',
+      targetType: type,
+      targetId: String(lock.id),
+      metadata: {type, tmdbId, source: 'legacy-sync'},
+    });
 
     const start = Date.now();
     let dbId: number | null = null;

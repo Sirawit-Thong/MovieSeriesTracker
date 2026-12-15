@@ -4,6 +4,7 @@ import {requireAdmin} from '@/lib/admin';
 import {parsePageParam} from '@/lib/admin-params';
 import prisma from '@/lib/db';
 import {createLogger} from '@/lib/logger';
+import {logAdminAction} from '@/lib/admin-audit';
 
 const log = createLogger('admin:users');
 
@@ -124,6 +125,11 @@ export async function PUT(request: Request) {
       );
     }
 
+    const existingUser = await prisma.user.findUnique({
+      where: {id: userId},
+      select: {role: true},
+    });
+
     const updatedUser = await prisma.user.update({
       where: {id: userId},
       data: {role},
@@ -135,6 +141,14 @@ export async function PUT(request: Request) {
         banned: true,
         createdAt: true,
       },
+    });
+
+    await logAdminAction({
+      actorId: sessionUser.id,
+      action: 'user.role_update',
+      targetType: 'user',
+      targetId: userId,
+      metadata: {from: existingUser?.role ?? null, to: role},
     });
 
     return NextResponse.json(updatedUser);
@@ -171,7 +185,20 @@ export async function DELETE(request: Request) {
       );
     }
 
+    const existingUser = await prisma.user.findUnique({
+      where: {id: userId},
+      select: {email: true},
+    });
+
     await prisma.user.delete({where: {id: userId}});
+
+    await logAdminAction({
+      actorId: sessionUser.id,
+      action: 'user.delete',
+      targetType: 'user',
+      targetId: userId,
+      metadata: {email: existingUser?.email ?? null},
+    });
 
     return NextResponse.json({success: true});
   } catch (error) {
@@ -231,6 +258,14 @@ export async function PATCH(request: Request) {
         banned: true,
         createdAt: true,
       },
+    });
+
+    await logAdminAction({
+      actorId: sessionUser.id,
+      action: updatedUser.banned ? 'user.ban' : 'user.unban',
+      targetType: 'user',
+      targetId: userId,
+      metadata: {banned: updatedUser.banned},
     });
 
     return NextResponse.json(updatedUser);

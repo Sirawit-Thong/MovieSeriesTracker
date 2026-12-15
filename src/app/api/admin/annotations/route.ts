@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {requireAdmin} from '@/lib/admin';
 import {parsePageParam} from '@/lib/admin-params';
 import prisma from '@/lib/db';
+import {logAdminAction} from '@/lib/admin-audit';
 
 export async function GET(request: Request) {
   try {
@@ -83,12 +84,20 @@ export async function DELETE(request: Request) {
     }
     const id = Number(rawId);
 
-    const existing = await prisma.userAnnotation.findUnique({where: {id}, select: {id: true}});
+    const existing = await prisma.userAnnotation.findUnique({where: {id}, select: {id: true, entityType: true, entityId: true}});
     if (!existing) {
       return NextResponse.json({error: 'Annotation not found'}, {status: 404});
     }
 
     await prisma.userAnnotation.delete({where: {id}});
+
+    await logAdminAction({
+      actorId: auth.user.id,
+      action: 'annotation.delete',
+      targetType: 'annotation',
+      targetId: String(id),
+      metadata: {entityType: existing.entityType, entityId: existing.entityId},
+    });
 
     return NextResponse.json({success: true});
   } catch (error) {

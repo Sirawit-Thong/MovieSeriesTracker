@@ -11,6 +11,7 @@ import {
   touchSyncHeartbeat,
 } from '@/lib/ingestion/sync-lock';
 import { TmdbClient } from '@/lib/tmdb/client';
+import { logAdminAction } from '@/lib/admin-audit';
 import { revalidateTag } from 'next/cache';
 
 export async function POST(request: Request) {
@@ -41,6 +42,14 @@ export async function POST(request: Request) {
 
     const syncLog = lock;
     await touchSyncHeartbeat(syncLog.id).catch(() => {});
+
+    await logAdminAction({
+      actorId: auth.user.id,
+      action: 'sync.start',
+      targetType: 'sync',
+      targetId: String(syncLog.id),
+      metadata: {entity, limit},
+    });
 
     const results: Record<string, unknown> = {};
     let totalProcessed = 0;

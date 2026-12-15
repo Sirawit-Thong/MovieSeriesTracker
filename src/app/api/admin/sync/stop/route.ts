@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin';
 import { requestSyncCancellation } from '@/lib/ingestion/sync-lock';
 import prisma from '@/lib/db';
+import { logAdminAction } from '@/lib/admin-audit';
 
 export async function POST() {
   try {
@@ -26,6 +27,13 @@ export async function POST() {
         { status: 409 },
       );
     }
+
+    await logAdminAction({
+      actorId: auth.user.id,
+      action: 'sync.stop',
+      targetType: 'sync',
+      targetId: String(running.id),
+    });
 
     return NextResponse.json({
       success: true,

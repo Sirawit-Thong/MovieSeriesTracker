@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {requireAdmin} from '@/lib/admin';
 import {parsePageParam} from '@/lib/admin-params';
 import prisma from '@/lib/db';
+import {logAdminAction} from '@/lib/admin-audit';
 
 export async function GET(request: Request) {
   try {
@@ -58,12 +59,20 @@ export async function DELETE(request: Request) {
     }
     const id = Number(rawId);
 
-    const existing = await prisma.watchlist.findUnique({where: {id}, select: {id: true}});
+    const existing = await prisma.watchlist.findUnique({where: {id}, select: {id: true, name: true}});
     if (!existing) {
       return NextResponse.json({error: 'Watchlist not found'}, {status: 404});
     }
 
     await prisma.watchlist.delete({where: {id}});
+
+    await logAdminAction({
+      actorId: auth.user.id,
+      action: 'watchlist.delete',
+      targetType: 'watchlist',
+      targetId: String(id),
+      metadata: {name: existing.name},
+    });
 
     return NextResponse.json({success: true});
   } catch (error) {
