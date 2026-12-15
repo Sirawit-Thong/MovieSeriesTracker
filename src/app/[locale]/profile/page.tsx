@@ -184,7 +184,6 @@ export default function ProfilePage() {
                 alt={profile.name ?? t('user')}
                 width={64}
                 height={64}
-                unoptimized
                 loading="eager"
                 className="w-16 h-16 rounded-full border-2 border-border"
               />

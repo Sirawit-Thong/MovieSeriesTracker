@@ -164,6 +164,7 @@ export default function MediaGallery({images, counts}: MediaGalleryProps) {
             alt={t('fullSize')}
             width={selectedImage.width ?? 1280}
             height={selectedImage.height ?? 720}
+            sizes="90vw"
             className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg"
             onClick={(e) => e.stopPropagation()}
           />
