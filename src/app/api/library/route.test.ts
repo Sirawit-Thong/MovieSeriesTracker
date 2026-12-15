@@ -48,7 +48,11 @@ function makeAnnotation(
   };
 }
 
-function makeMovie(id: number, title: string) {
+function makeMovie(
+  id: number,
+  title: string,
+  productionCountries: Array<{ iso31661: string }> = [],
+) {
   return {
     id,
     title,
@@ -59,11 +63,15 @@ function makeMovie(id: number, title: string) {
     releaseDate: null,
     runtime: null,
     tmdbId: id,
-    productionCountries: [],
+    productionCountries,
   };
 }
 
-function makeTvSeries(id: number, name: string) {
+function makeTvSeries(
+  id: number,
+  name: string,
+  productionCountries: Array<{ iso31661: string }> = [],
+) {
   return {
     id,
     name,
@@ -75,7 +83,7 @@ function makeTvSeries(id: number, name: string) {
     numberOfSeasons: null,
     numberOfEpisodes: null,
     tmdbId: id,
-    productionCountries: [],
+    productionCountries,
   };
 }
 
@@ -340,6 +348,127 @@ describe('GET /api/library', () => {
     expect(page0.items[0].entityId).toBe(2);
     expect(page1.items[0].entityType).toBe('TV');
     expect(page1.items[0].entityId).toBe(1);
+  });
+
+  it('filters by country in JS before totalling, without production-country re-queries', async () => {
+    setupLibraryFixtures(
+      [
+        makeAnnotation('MOVIE', 1),
+        makeAnnotation('MOVIE', 2),
+        makeAnnotation('MOVIE', 3),
+        makeAnnotation('TV', 10),
+        makeAnnotation('TV', 11),
+      ],
+      [
+        makeMovie(1, 'Thai Movie', [{ iso31661: 'TH' }]),
+        makeMovie(2, 'US Movie', [{ iso31661: 'US' }]),
+        makeMovie(3, 'No Country Movie', []),
+      ],
+      [makeTvSeries(10, 'JP Series', [{ iso31661: 'JP' }]), makeTvSeries(11, 'Thai Series', [{ iso31661: 'TH' }])],
+    );
+
+    const response = await GET(makeRequest('?country=TH'));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.total).toBe(2);
+    expect(
+      body.items.map((i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`).sort(),
+    ).toEqual(['MOVIE:1', 'TV:11']);
+    expect(mocks.prisma.movieProductionCountry.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.tvSeriesProductionCountry.findMany).not.toHaveBeenCalled();
+  });
+
+  it('skips the dedupe annotations query without a status filter but runs it with one', async () => {
+    setupLibraryFixtures([makeAnnotation('MOVIE', 1)], [makeMovie(1, 'Alpha')], []);
+
+    const noStatus = await GET(makeRequest());
+    expect(noStatus.status).toBe(200);
+    await noStatus.json();
+    expect(mocks.prisma.userAnnotation.findMany).toHaveBeenCalledTimes(1);
+
+    mocks.prisma.userAnnotation.findMany.mockClear();
+    const withStatus = await GET(makeRequest('?status=WATCHED'));
+    expect(withStatus.status).toBe(200);
+    await withStatus.json();
+    expect(mocks.prisma.userAnnotation.findMany).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips the watchlist query under a non-WANT_TO_WATCH status but runs it for WANT_TO_WATCH', async () => {
+    setupLibraryFixtures([makeAnnotation('MOVIE', 1)], [makeMovie(1, 'Alpha')], []);
+
+    const watched = await GET(makeRequest('?status=WATCHED'));
+    expect(watched.status).toBe(200);
+    await watched.json();
+    expect(mocks.prisma.watchlistItem.findMany).not.toHaveBeenCalled();
+
+    mocks.prisma.watchlistItem.findMany.mockClear();
+    const wantToWatch = await GET(makeRequest('?status=WANT_TO_WATCH'));
+    expect(wantToWatch.status).toBe(200);
+    await wantToWatch.json();
+    expect(mocks.prisma.watchlistItem.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves th localized titles with en fallback via lean locale-filtered translation selects', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('MOVIE', 2)],
+      [makeMovie(1, 'Zebra'), makeMovie(2, 'Middle')],
+      [],
+      [
+        {
+          entityType: 'movie',
+          entityId: 1,
+          iso6391: 'th',
+          iso31661: 'TH',
+          data: JSON.stringify({ name: 'AlphaTH' }),
+        },
+        {
+          entityType: 'movie',
+          entityId: 2,
+          iso6391: 'en',
+          iso31661: 'US',
+          data: JSON.stringify({ name: 'BetaEN' }),
+        },
+      ],
+    );
+
+    const response = await GET(makeRequest('?sortBy=title&locale=th'));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    const byEntityId = new Map(body.items.map((i: { entityId: number; localizedTitle: string }) => [i.entityId, i.localizedTitle]));
+    expect(byEntityId.get(1)).toBe('AlphaTH');
+    expect(byEntityId.get(2)).toBe('BetaEN');
+    // Boundary-observable trim: locale+'en' filter and only needed columns.
+    const translationCalls = mocks.prisma.translation.findMany.mock.calls.map((c) => c[0]);
+    expect(translationCalls.length).toBeGreaterThan(0);
+    for (const arg of translationCalls) {
+      expect(arg.where.iso6391).toEqual({ in: expect.arrayContaining(['th', 'en']) });
+      expect(Object.keys(arg.select ?? {}).sort()).toEqual(['data', 'entityId', 'iso6391']);
+    }
+  });
+
+  it('does not select backdropPath or runtime for movies or TV, but keeps overview', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('TV', 2)],
+      [makeMovie(1, 'Alpha')],
+      [makeTvSeries(2, 'Beta Series')],
+    );
+
+    const response = await GET(makeRequest());
+    expect(response.status).toBe(200);
+    await response.json();
+
+    const movieArg = mocks.prisma.movie.findMany.mock.calls[0][0];
+    const tvArg = mocks.prisma.tvSeries.findMany.mock.calls[0][0];
+    expect(movieArg.select).not.toHaveProperty('backdropPath');
+    expect(movieArg.select).not.toHaveProperty('runtime');
+    expect(movieArg.select.overview).toBe(true);
+    expect(movieArg.select.productionCountries).toEqual({ select: { iso31661: true } });
+    expect(tvArg.select).not.toHaveProperty('backdropPath');
+    expect(tvArg.select).not.toHaveProperty('runtime');
+    expect(tvArg.select.overview).toBe(true);
+    expect(tvArg.select.productionCountries).toEqual({ select: { iso31661: true } });
   });
 
   it('returns 500 JSON when auth() rejects', async () => {

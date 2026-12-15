@@ -31,11 +31,9 @@ type LibraryItem = {
     id: number;
     title: string;
     posterPath: string | null;
-    backdropPath: string | null;
     voteAverage: number | null;
     overview: string | null;
     releaseDate: string | null;
-    runtime: number | null;
     tmdbId: number;
     productionCountries: Array<{iso31661: string}>;
   } | null;
@@ -43,7 +41,6 @@ type LibraryItem = {
     id: number;
     name: string;
     posterPath: string | null;
-    backdropPath: string | null;
     voteAverage: number | null;
     overview: string | null;
     firstAirDate: string | null;
@@ -119,8 +116,18 @@ export default function LibraryContent({locale}: {locale: string}) {
   const [tmdbSearching, setTmdbSearching] = useState(false);
   const [tmdbSearchError, setTmdbSearchError] = useState(false);
   const [tmdbSaveError, setTmdbSaveError] = useState(false);
-  const [savingTmdbId, setSavingTmdbId] = useState<number | null>(null);
+  const [savingTmdbId, setSavingTmdbId] = useState<string | null>(null);
+  const [editError, setEditError] = useState(false);
+  const [pendingEditKey, setPendingEditKey] = useState<string | null>(null);
   const tmdbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tmdbSearchSeqRef = useRef(0);
+
+  // Clear any pending TMDB search timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (tmdbSearchTimerRef.current) clearTimeout(tmdbSearchTimerRef.current);
+    };
+  }, []);
 
   const fetchSeqRef = useRef(0); // stale-response guard
   const hasSettledOnceRef = useRef(false);
@@ -234,36 +241,43 @@ export default function LibraryContent({locale}: {locale: string}) {
     }
 
     if (!query.trim()) {
+      tmdbSearchSeqRef.current++; // invalidate any in-flight search
       setTmdbResults(null);
       setTmdbSearchError(false);
       setTmdbSaveError(false);
+      setTmdbSearching(false);
       return;
     }
 
+    const seq = ++tmdbSearchSeqRef.current;
     tmdbSearchTimerRef.current = setTimeout(async () => {
+      if (seq !== tmdbSearchSeqRef.current) return;
       setTmdbSearching(true);
       setTmdbSearchError(false);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        if (seq !== tmdbSearchSeqRef.current) return; // stale: ignore entirely
         if (res.ok) {
           const data = await res.json();
+          if (seq !== tmdbSearchSeqRef.current) return;
           setTmdbResults(data);
         } else {
           setTmdbResults(null);
           setTmdbSearchError(true);
         }
       } catch {
+        if (seq !== tmdbSearchSeqRef.current) return;
         setTmdbResults(null);
         setTmdbSearchError(true);
       } finally {
-        setTmdbSearching(false);
+        if (seq === tmdbSearchSeqRef.current) setTmdbSearching(false);
       }
     }, 300);
   }, []);
 
   // Save TMDB item to library and navigate
   const saveToLibrary = useCallback(async (entityType: 'movie' | 'tv', tmdbId: number) => {
-    setSavingTmdbId(tmdbId);
+    setSavingTmdbId(`${entityType}:${tmdbId}`);
     setTmdbSaveError(false);
     try {
       const res = await fetch('/api/library/save', {
@@ -289,6 +303,9 @@ export default function LibraryContent({locale}: {locale: string}) {
   const updateStatus = useCallback(async (annotationId: number, newStatus: string) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
+    const pendingKey = `${item.entityType}:${item.entityId}`;
+    if (pendingEditKey === pendingKey) return;
+    const snapshot = {...item};
 
     const patch: Record<string, unknown> = {watchStatus: newStatus};
     if (newStatus === 'WATCHED' && item.tvSeries?.numberOfEpisodes) {
@@ -300,24 +317,41 @@ export default function LibraryContent({locale}: {locale: string}) {
       // Keep current episode count when dropping
     }
 
+    setPendingEditKey(pendingKey);
+    setItems((prev) =>
+      prev.map((i) => i.id === annotationId ? {...i, ...patch} : i)
+    );
     try {
       const res = await fetch(`/api/annotations/${annotationId}`, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(patch),
       });
-      if (res.ok) {
-        setItems((prev) =>
-          prev.map((i) => i.id === annotationId ? {...i, ...patch} : i)
-        );
+      if (!res.ok) throw new Error('Failed to update status');
+      if (filterStatus !== 'ALL' && newStatus !== filterStatus) {
+        setItems((prev) => prev.filter((i) => i.id !== annotationId));
+        setTotal((n) => Math.max(0, n - 1));
+        setNextOffset((n) => Math.max(0, n - 1));
       }
+      setEditError(false);
     } catch {
-      // ignore
+      setItems((prev) =>
+        prev.map((i) => i.id === annotationId ? snapshot : i)
+      );
+      setEditError(true);
+    } finally {
+      setPendingEditKey(null);
     }
-  }, [items]);
+  }, [items, pendingEditKey, filterStatus]);
 
   // Inline episode update — auto-syncs watch status
   const updateEpisode = useCallback(async (annotationId: number, currentEpisode: number, totalEpisodes: number | null) => {
+    const item = items.find((i) => i.id === annotationId);
+    if (!item) return;
+    const pendingKey = `${item.entityType}:${item.entityId}`;
+    if (pendingEditKey === pendingKey) return;
+    const snapshot = {...item};
+
     const patch: Record<string, unknown> = {currentEpisode, totalEpisodes};
 
     if (totalEpisodes && currentEpisode >= totalEpisodes) {
@@ -329,57 +363,105 @@ export default function LibraryContent({locale}: {locale: string}) {
       patch.watchStatus = 'WANT_TO_WATCH';
     }
 
+    setPendingEditKey(pendingKey);
+    setItems((prev) =>
+      prev.map((i) => i.id === annotationId ? {...i, ...patch} : i)
+    );
     try {
       const res = await fetch(`/api/annotations/${annotationId}`, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(patch),
       });
-      if (res.ok) {
-        setItems((prev) =>
-          prev.map((i) => i.id === annotationId ? {...i, ...patch} : i)
-        );
-      }
+      if (!res.ok) throw new Error('Failed to update episode');
+      setEditError(false);
     } catch {
-      // ignore
+      setItems((prev) =>
+        prev.map((i) => i.id === annotationId ? snapshot : i)
+      );
+      setEditError(true);
+    } finally {
+      setPendingEditKey(null);
     }
-  }, []);
+  }, [items, pendingEditKey]);
 
   // Inline rating update (1-5 stars)
   const updateRating = useCallback(async (annotationId: number, rating: number) => {
+    const item = items.find((i) => i.id === annotationId);
+    if (!item) return;
+    const pendingKey = `${item.entityType}:${item.entityId}`;
+    if (pendingEditKey === pendingKey) return;
+    const snapshot = {...item};
+
+    setPendingEditKey(pendingKey);
+    setItems((prev) =>
+      prev.map((i) => i.id === annotationId ? {...i, personalRating: rating} : i)
+    );
     try {
       const res = await fetch(`/api/annotations/${annotationId}`, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({personalRating: rating}),
       });
-      if (res.ok) {
+      if (!res.ok) throw new Error('Failed to update rating');
+      if (sortBy === 'rating') {
         setItems((prev) =>
-          prev.map((i) => i.id === annotationId ? {...i, personalRating: rating} : i)
+          [...prev].sort((a, b) => {
+            const primary = (b.personalRating ?? -Infinity) - (a.personalRating ?? -Infinity);
+            if (primary && !Number.isNaN(primary)) return primary;
+            return a.entityType === b.entityType
+              ? a.entityId - b.entityId
+              : a.entityType < b.entityType ? -1 : 1;
+          })
         );
       }
+      setEditError(false);
     } catch {
-      // ignore
+      setItems((prev) =>
+        prev.map((i) => i.id === annotationId ? snapshot : i)
+      );
+      setEditError(true);
+    } finally {
+      setPendingEditKey(null);
     }
-  }, []);
+  }, [items, pendingEditKey, sortBy]);
 
   // Remove annotation from library
   const removeAnnotation = useCallback(async (annotationId: number) => {
+    const item = items.find((i) => i.id === annotationId);
+    if (!item) return;
+    const pendingKey = `${item.entityType}:${item.entityId}`;
+    if (pendingEditKey === pendingKey) return;
     if (!window.confirm(t('removeConfirm'))) return;
+    const snapshot = {...item};
+    const snapshotIndex = items.findIndex((i) => i.id === annotationId);
 
+    setPendingEditKey(pendingKey);
+    setItems((prev) => prev.filter((i) => i.id !== annotationId));
+    setTotal((n) => Math.max(0, n - 1));
+    setNextOffset((n) => Math.max(0, n - 1));
     try {
       const res = await fetch(`/api/annotations/${annotationId}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        setItems((prev) => prev.filter((i) => i.id !== annotationId));
-        setTotal((n) => Math.max(0, n - 1));
-        setNextOffset((n) => Math.max(0, n - 1));
-      }
+      if (!res.ok) throw new Error('Failed to remove annotation');
+      setEditError(false);
     } catch {
-      // ignore
+      setItems((prev) => {
+        if (prev.some((i) => i.id === annotationId)) {
+          return prev.map((i) => i.id === annotationId ? snapshot : i);
+        }
+        const next = [...prev];
+        next.splice(Math.min(snapshotIndex, next.length), 0, snapshot);
+        return next;
+      });
+      setTotal((n) => n + 1);
+      setNextOffset((n) => n + 1);
+      setEditError(true);
+    } finally {
+      setPendingEditKey(null);
     }
-  }, [t]);
+  }, [items, pendingEditKey, t]);
 
   if (!session?.user) {
     return (
@@ -496,6 +578,20 @@ export default function LibraryContent({locale}: {locale: string}) {
         </div>
       ) : (
         <>
+          {editError && (
+            <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-4 flex items-start justify-between gap-4">
+              <p className="text-sm font-medium text-red-400">{t('editFailed')}</p>
+              <button
+                type="button"
+                onClick={() => setEditError(false)}
+                className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-red-400/70 hover:text-red-400 transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          )}
           {libraryError && (
             <div role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-4">
               <p className="text-sm font-medium text-red-400">{t('loadError')}</p>
@@ -519,9 +615,10 @@ export default function LibraryContent({locale}: {locale: string}) {
             const link = getLink(item);
             const year = getYear(item);
             const totalEps = item.tvSeries?.numberOfEpisodes;
+            const isPendingEdit = pendingEditKey === `${item.entityType}:${item.entityId}`;
 
             return (
-              <div key={item.id} className="group flex flex-col">
+              <div key={item.id} className="group flex flex-col [content-visibility:auto]">
                 {/* Poster */}
                 <Link href={link} className="block relative">
                   <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-surface mb-2">
@@ -556,8 +653,9 @@ export default function LibraryContent({locale}: {locale: string}) {
                     {item.id > 0 && (
                       <button
                         type="button"
+                        disabled={isPendingEdit}
                         onClick={(e) => { e.preventDefault(); removeAnnotation(item.id); }}
-                        className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 text-white/60 hover:text-red-400 hover:bg-black/80 opacity-0 group-hover:opacity-100 transition-all z-10"
+                        className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 text-white/60 hover:text-red-400 hover:bg-black/80 opacity-0 group-hover:opacity-100 transition-all z-10 disabled:opacity-50"
                         title={t('remove')}
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -578,9 +676,10 @@ export default function LibraryContent({locale}: {locale: string}) {
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <select
                       value={item.watchStatus ?? ''}
+                      disabled={isPendingEdit}
                       onChange={(e) => { const val = e.target.value; if (val) updateStatus(item.id, val); }}
                       style={{colorScheme: 'dark'}}
-                      className={`flex-1 px-2 py-1 rounded border text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer ${
+                      className={`flex-1 px-2 py-1 rounded border text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer disabled:opacity-50 ${
                         item.watchStatus ? STATUS_COLORS[item.watchStatus] ?? 'border-border bg-surface text-foreground' : 'border-border bg-surface text-foreground'
                       }`}
                     >
@@ -596,8 +695,9 @@ export default function LibraryContent({locale}: {locale: string}) {
                         <button
                           key={star}
                           type="button"
+                          disabled={isPendingEdit}
                           onClick={() => updateRating(item.id, star)}
-                          className="cursor-pointer transition-colors"
+                          className="cursor-pointer transition-colors disabled:opacity-50"
                         >
                           <svg
                             className={`w-3 h-3 ${(item.personalRating ?? 0) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-foreground/20 fill-current'}`}
@@ -616,9 +716,10 @@ export default function LibraryContent({locale}: {locale: string}) {
                   <div className="mt-1.5">
                     <select
                       value={item.currentEpisode ?? 0}
+                      disabled={isPendingEdit}
                       onChange={(e) => { const ep = Number(e.target.value); updateEpisode(item.id, ep, totalEps); }}
                       style={{colorScheme: 'dark'}}
-                      className="w-full px-2 py-1 rounded border border-border bg-surface text-foreground text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                      className="w-full px-2 py-1 rounded border border-border bg-surface text-foreground text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer disabled:opacity-50"
                     >
                       {Array.from({length: totalEps + 1}, (_, i) => i).map((ep) => (
                         <option key={ep} value={ep}>{ep === 0 ? t('noEpisodes') : `EP ${ep} / ${totalEps}`}</option>
@@ -657,9 +758,10 @@ export default function LibraryContent({locale}: {locale: string}) {
             const updatedDate = item.updatedAt
               ? new Date(item.updatedAt).toLocaleDateString(locale === 'th' ? 'th-TH' : 'en-US', {year: 'numeric', month: 'short', day: 'numeric'})
               : null;
+            const isPendingEdit = pendingEditKey === `${item.entityType}:${item.entityId}`;
 
             return (
-              <div key={item.id} className="group flex gap-4 p-3 rounded-lg bg-surface border border-border hover:border-primary/30 transition-colors">
+              <div key={item.id} className="group flex gap-4 p-3 rounded-lg bg-surface border border-border hover:border-primary/30 transition-colors [content-visibility:auto]">
                 {/* Poster */}
                 <Link href={link} className="flex-shrink-0">
                   <div className="relative w-[80px] aspect-[2/3] rounded-lg overflow-hidden bg-background">
@@ -706,8 +808,9 @@ export default function LibraryContent({locale}: {locale: string}) {
                     {item.id > 0 && (
                       <button
                         type="button"
+                        disabled={isPendingEdit}
                         onClick={() => removeAnnotation(item.id)}
-                        className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-foreground/30 hover:text-red-400 transition-colors"
+                        className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-foreground/30 hover:text-red-400 transition-colors disabled:opacity-50"
                         title={t('remove')}
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -733,9 +836,10 @@ export default function LibraryContent({locale}: {locale: string}) {
                     {item.id > 0 && (
                       <select
                         value={item.watchStatus ?? ''}
+                        disabled={isPendingEdit}
                         onChange={(e) => { const val = e.target.value; if (val) updateStatus(item.id, val); }}
                         style={{colorScheme: 'dark'}}
-                        className={`px-2 py-1 rounded border text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer ${
+                        className={`px-2 py-1 rounded border text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer disabled:opacity-50 ${
                           item.watchStatus ? STATUS_COLORS[item.watchStatus] ?? 'border-border bg-background text-foreground' : 'border-border bg-background text-foreground'
                         }`}
                       >
@@ -750,9 +854,10 @@ export default function LibraryContent({locale}: {locale: string}) {
                     {item.entityType === 'TV' && totalEps && totalEps > 0 && item.id > 0 && (
                       <select
                         value={item.currentEpisode ?? 0}
+                        disabled={isPendingEdit}
                         onChange={(e) => { const ep = Number(e.target.value); updateEpisode(item.id, ep, totalEps); }}
                         style={{colorScheme: 'dark'}}
-                        className="px-2 py-1 rounded border border-border bg-background text-foreground text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                        className="px-2 py-1 rounded border border-border bg-background text-foreground text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer disabled:opacity-50"
                       >
                         {Array.from({length: totalEps + 1}, (_, i) => i).map((ep) => (
                           <option key={ep} value={ep}>{ep === 0 ? t('noEpisodes') : `EP ${ep} / ${totalEps}`}</option>
@@ -767,8 +872,9 @@ export default function LibraryContent({locale}: {locale: string}) {
                           <button
                             key={star}
                             type="button"
+                            disabled={isPendingEdit}
                             onClick={() => updateRating(item.id, star)}
-                            className="cursor-pointer transition-colors"
+                            className="cursor-pointer transition-colors disabled:opacity-50"
                           >
                             <svg
                               className={`w-3.5 h-3.5 ${(item.personalRating ?? 0) >= star ? 'text-yellow-400 fill-yellow-400' : 'text-foreground/20 fill-current'}`}
@@ -843,7 +949,7 @@ export default function LibraryContent({locale}: {locale: string}) {
           {tmdbQuery && (
             <button
               type="button"
-              onClick={() => { setTmdbQuery(''); setTmdbResults(null); setTmdbSearchError(false); setTmdbSaveError(false); }}
+              onClick={() => handleTmdbSearch('')}
               className="absolute inset-y-0 right-0 pr-4 flex items-center text-foreground/40 hover:text-foreground"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -881,7 +987,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                       key={`movie-${movie.tmdbId}`}
                       type="button"
                       onClick={() => saveToLibrary('movie', movie.tmdbId)}
-                      disabled={savingTmdbId === movie.tmdbId}
+                      disabled={savingTmdbId === `movie:${movie.tmdbId}`}
                       className="group relative flex flex-col rounded-lg overflow-hidden bg-background border border-border hover:border-blue-500/50 transition-all text-left disabled:opacity-50"
                     >
                       <div className="relative aspect-[2/3] w-full overflow-hidden">
@@ -900,7 +1006,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
                           {t('movie')}
                         </div>
-                        {savingTmdbId === movie.tmdbId && (
+                        {savingTmdbId === `movie:${movie.tmdbId}` && (
                           <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                             <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
                               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -925,7 +1031,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                       key={`tv-${series.tmdbId}`}
                       type="button"
                       onClick={() => saveToLibrary('tv', series.tmdbId)}
-                      disabled={savingTmdbId === series.tmdbId}
+                      disabled={savingTmdbId === `tv:${series.tmdbId}`}
                       className="group relative flex flex-col rounded-lg overflow-hidden bg-background border border-border hover:border-purple-500/50 transition-all text-left disabled:opacity-50"
                     >
                       <div className="relative aspect-[2/3] w-full overflow-hidden">
@@ -944,7 +1050,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
                           {t('tv')}
                         </div>
-                        {savingTmdbId === series.tmdbId && (
+                        {savingTmdbId === `tv:${series.tmdbId}` && (
                           <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                             <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
                               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />

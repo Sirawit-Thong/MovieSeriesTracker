@@ -4,7 +4,7 @@
 import {NextResponse} from 'next/server';
 import {auth} from '@/lib/auth/config';
 import {prisma} from '@/lib/db';
-import {getLocalizedField} from '@/lib/ingestion/translation-sync';
+import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
 import type {WatchStatus} from '../../../../generated/prisma/client';
 
 const VALID_ENTITY_TYPES = ['MOVIE', 'TV'] as const;
@@ -54,43 +54,48 @@ export async function GET(request: Request) {
   const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 100, 1), 500);
   const offset = Math.max(Math.floor(Number(searchParams.get('offset')) || 0), 0);
 
-  // Fetch annotations
-  const annotations = await prisma.userAnnotation.findMany({
-    where: {
-      userId: session.user.id,
-      ...(entityType ? {entityType} : {}),
-      ...(status ? {watchStatus: status} : {}),
-    },
-    orderBy: sortBy === 'rating' ? {personalRating: 'desc'} : {updatedAt: 'desc'},
-  });
+  // Synthetic watchlist items are WANT_TO_WATCH: only include them when no
+  // status filter is requested or the filter is WANT_TO_WATCH.
+  const includeWatchlistItems = !status || status === 'WANT_TO_WATCH';
 
-  // Fetch watchlist items (treated as WANT_TO_WATCH if not already annotated)
-  const watchlistItems = await prisma.watchlistItem.findMany({
-    where: {
-      watchlist: {userId: session.user.id},
-      ...(entityType ? {entityType: entityType === 'MOVIE' ? 'MOVIE' : 'TV'} : {}),
-    },
-    include: {watchlist: {select: {name: true}}},
-  });
-
-  // Build set of already-annotated entity keys under ANY status to avoid
-  // duplicating a watchlist item the user has annotated with another status
-  // (annotations above may be status-filtered).
-  const allAnnotations = await prisma.userAnnotation.findMany({
-    where: {
-      userId: session.user.id,
-      ...(entityType ? {entityType} : {}),
-    },
-    select: {entityType: true, entityId: true},
-  });
+  // Fetch annotations, watchlist items, and (only under a status filter) the
+  // dedupe keys under ANY status — in parallel where independent. Without a
+  // status filter the main annotations are already unfiltered, so the dedupe
+  // keys derive from them and no second query is needed.
+  const [annotations, watchlistItems, allAnnotations] = await Promise.all([
+    prisma.userAnnotation.findMany({
+      where: {
+        userId: session.user.id,
+        ...(entityType ? {entityType} : {}),
+        ...(status ? {watchStatus: status} : {}),
+      },
+      orderBy: sortBy === 'rating' ? {personalRating: 'desc'} : {updatedAt: 'desc'},
+    }),
+    includeWatchlistItems
+      ? prisma.watchlistItem.findMany({
+          where: {
+            watchlist: {userId: session.user.id},
+            ...(entityType ? {entityType: entityType === 'MOVIE' ? 'MOVIE' : 'TV'} : {}),
+          },
+          include: {watchlist: {select: {name: true}}},
+        })
+      : [],
+    status
+      ? prisma.userAnnotation.findMany({
+          where: {
+            userId: session.user.id,
+            ...(entityType ? {entityType} : {}),
+          },
+          select: {entityType: true, entityId: true},
+        })
+      : [],
+  ]);
+  const annotatedSource = status ? allAnnotations : annotations;
   const annotatedKeys = new Set(
-    allAnnotations.map((a) => `${a.entityType}:${a.entityId}`)
+    annotatedSource.map((a) => `${a.entityType}:${a.entityId}`)
   );
 
-  // Synthetic watchlist items are WANT_TO_WATCH: only include them when no
-  // status filter is requested or the filter is WANT_TO_WATCH. Also dedupe
-  // the same entity appearing in multiple watchlists (keep first).
-  const includeWatchlistItems = !status || status === 'WANT_TO_WATCH';
+  // Also dedupe the same entity appearing in multiple watchlists (keep first).
   const seenWatchlistKeys = new Set<string>();
   const unannotatedWatchlistItems = includeWatchlistItems
     ? watchlistItems.filter((wi) => {
@@ -125,8 +130,8 @@ export async function GET(request: Request) {
       ? prisma.movie.findMany({
           where: {id: {in: allMovieIds}},
           select: {
-            id: true, title: true, posterPath: true, backdropPath: true,
-            voteAverage: true, overview: true, releaseDate: true, runtime: true,
+            id: true, title: true, posterPath: true,
+            voteAverage: true, overview: true, releaseDate: true,
             tmdbId: true,
             productionCountries: {select: {iso31661: true}},
           },
@@ -136,7 +141,7 @@ export async function GET(request: Request) {
       ? prisma.tvSeries.findMany({
           where: {id: {in: allTvIds}},
           select: {
-            id: true, name: true, posterPath: true, backdropPath: true,
+            id: true, name: true, posterPath: true,
             voteAverage: true, overview: true, firstAirDate: true,
             numberOfSeasons: true, numberOfEpisodes: true,
             tmdbId: true,
@@ -149,55 +154,16 @@ export async function GET(request: Request) {
   const movieMap = new Map(movies.map((m) => [m.id, m]));
   const tvMap = new Map(tvSeries.map((tv) => [tv.id, tv]));
 
-  // Country filtering — fetch production country relationships and filter
-  let allowedMovieIds: Set<number> | null = null;
-  let allowedTvIds: Set<number> | null = null;
-  if (countryCodes && countryCodes.length > 0) {
-    const [movieCountries, tvCountries] = await Promise.all([
-      allMovieIds.length > 0
-        ? prisma.movieProductionCountry.findMany({
-            where: {movieId: {in: allMovieIds}, iso31661: {in: countryCodes}},
-            select: {movieId: true},
-          })
-        : [],
-      allTvIds.length > 0
-        ? prisma.tvSeriesProductionCountry.findMany({
-            where: {tvSeriesId: {in: allTvIds}, iso31661: {in: countryCodes}},
-            select: {tvSeriesId: true},
-          })
-        : [],
-    ]);
-    allowedMovieIds = new Set(movieCountries.map((mc) => mc.movieId));
-    allowedTvIds = new Set(tvCountries.map((tc) => tc.tvSeriesId));
-  }
-
-  // Resolve localized titles for all movies/TV
-  const [movieTranslations, tvTranslations] = await Promise.all([
-    movies.length > 0
-      ? prisma.translation.findMany({
-          where: {entityType: 'movie', entityId: {in: movies.map((m) => m.id)}},
-        })
-      : [],
-    tvSeries.length > 0
-      ? prisma.translation.findMany({
-          where: {entityType: 'tv', entityId: {in: tvSeries.map((t) => t.id)}},
-        })
-      : [],
-  ]);
-
-  // Group translations by entityId
-  const movieTransByEntity = new Map<number, typeof movieTranslations>();
-  for (const t of movieTranslations) {
-    const existing = movieTransByEntity.get(t.entityId) || [];
-    existing.push(t);
-    movieTransByEntity.set(t.entityId, existing);
-  }
-  const tvTransByEntity = new Map<number, typeof tvTranslations>();
-  for (const t of tvTranslations) {
-    const existing = tvTransByEntity.get(t.entityId) || [];
-    existing.push(t);
-    tvTransByEntity.set(t.entityId, existing);
-  }
+  // Resolve localized titles for all movies/TV (locale-filtered, lean select;
+  // resolver's DB-id fast path reuses the batch rows above).
+  const localizedTitles = await resolveLocalizedTitles(
+    locale,
+    [
+      ...movies.map((m) => ({id: m.id, tmdbId: m.tmdbId, type: 'movie' as const, title: m.title})),
+      ...tvSeries.map((tv) => ({id: tv.id, tmdbId: tv.tmdbId, type: 'tv' as const, name: tv.name})),
+    ],
+    {filterTranslationsByLocale: true},
+  );
 
   // Merge annotation + media data
   const annotatedResults = annotations.map((a) => {
@@ -205,14 +171,12 @@ export async function GET(request: Request) {
     if (a.entityType === 'MOVIE') {
       const movie = movieMap.get(a.entityId);
       if (movie) {
-        const trans = movieTransByEntity.get(movie.id) || [];
-        localizedTitle = getLocalizedField(trans, locale, 'name', movie.title) ?? movie.title;
+        localizedTitle = localizedTitles[`movie:${movie.tmdbId}`] ?? movie.title;
       }
     } else if (a.entityType === 'TV') {
       const tv = tvMap.get(a.entityId);
       if (tv) {
-        const trans = tvTransByEntity.get(tv.id) || [];
-        localizedTitle = getLocalizedField(trans, locale, 'name', tv.name) ?? tv.name;
+        localizedTitle = localizedTitles[`tv:${tv.tmdbId}`] ?? tv.name;
       }
     }
     return {
@@ -230,14 +194,12 @@ export async function GET(request: Request) {
     if (wi.entityType === 'MOVIE') {
       const movie = movieMap.get(wi.entityId);
       if (movie) {
-        const trans = movieTransByEntity.get(movie.id) || [];
-        localizedTitle = getLocalizedField(trans, locale, 'name', movie.title) ?? movie.title;
+        localizedTitle = localizedTitles[`movie:${movie.tmdbId}`] ?? movie.title;
       }
     } else if (wi.entityType === 'TV') {
       const tv = tvMap.get(wi.entityId);
       if (tv) {
-        const trans = tvTransByEntity.get(tv.id) || [];
-        localizedTitle = getLocalizedField(trans, locale, 'name', tv.name) ?? tv.name;
+        localizedTitle = localizedTitles[`tv:${tv.tmdbId}`] ?? tv.name;
       }
     }
     return {
@@ -263,17 +225,15 @@ export async function GET(request: Request) {
 
   const allResults = [...annotatedResults, ...watchlistResults];
 
-  // Filter by country
+  // Filter by country (JS, from the already-selected productionCountries;
+  // items with no production-country rows are excluded while active).
   let filtered = allResults;
-  if (allowedMovieIds && allowedTvIds) {
+  if (countryCodes && countryCodes.length > 0) {
     filtered = allResults.filter((a) => {
-      if (a.entityType === 'MOVIE' && a.movie) {
-        return allowedMovieIds!.has(a.movie.id);
-      }
-      if (a.entityType === 'TV' && a.tvSeries) {
-        return allowedTvIds!.has(a.tvSeries.id);
-      }
-      return false;
+      const countries =
+        a.entityType === 'MOVIE' ? a.movie?.productionCountries : a.tvSeries?.productionCountries;
+      if (!countries || countries.length === 0) return false;
+      return countries.some((c) => countryCodes.includes(c.iso31661));
     });
   }
 

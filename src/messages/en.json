@@ -197,6 +197,7 @@
     "tmdbSaveError": "Failed to add to library. Please try again.",
     "addError": "Failed to add to library. Please try again.",
     "changeStatusError": "Failed to change status. Please try again.",
+    "editFailed": "Failed to save changes. Please try again.",
     "removeError": "Failed to remove from library. Please try again.",
     "status": "Status",
     "statusAll": "All statuses",
