@@ -132,3 +132,14 @@ User on /movie/123 or /tv/456
 4. Manual: Visit /movie/{id} → see "Add to My Library" button → click → annotation created
 5. Manual: Visit /library again → see the newly added movie in the grid
 6. Manual: Header shows only "My Library", no "Watchlists" link
+
+## Errata / Verification Notes (2026-12-15)
+
+Verified against code on `main` @ `fd6d3a2` plus the fix diff that followed. Where this plan's draft text and the shipped code disagree, the shipped contract below wins:
+
+- **§3 SearchBar:** `LibraryContent` uses an inline `<input>` with the same styling — it does not reuse `src/components/search/SearchBar.tsx`. TMDB search/save failures now surface inline errors (`tmdbSearchError` / `tmdbSaveError` i18n keys); the query is cleared before `router.push` on successful save.
+- **§4 `POST /api/library/save`:** `entityType` is normalized case-insensitively — both `MOVIE`/`TV` (this plan) and `movie`/`tv` (existing callers in `LibraryContent` and `Filmography`) are accepted, then uppercased for the annotation upsert. `watchStatus` is validated against `WATCHED|WATCHING|WANT_TO_WATCH|DROPPED` (absent/null defaults to `WANT_TO_WATCH`, anything else → 400). TMDB fetch failure → 502, upsert failure → 500 JSON.
+- **§5 vs §7 (detail-page button endpoint):** `AddToLibraryButton` calls `POST /api/annotations` (per §7), not `/api/library/save` as §5 stated — the entity is already in the DB on detail pages, so the annotations flow is correct. §5 text above is superseded.
+- **§7 props:** actual props are `{entityType: 'MOVIE'|'TV', entityId: number}` — there is no `tmdbId` prop, so the button cannot save TMDB-only entities by design; that path is `/api/library/save` (library search, filmography).
+- **§2 library merge (fixed):** synthetic watchlist items are now gated by the `status` filter (shown only when no filter or `WANT_TO_WATCH`), deduped against annotations under any status and across multiple watchlists, sorted with the annotated results, and `limit` is applied after the merge.
+- **§7 feedback (fixed):** successful add renders the `added` ("Added!") state alongside the status badge for ~2s; failed add/change-status/remove surface inline `role="alert"` errors (`addError` / `changeStatusError` / `removeError`).
