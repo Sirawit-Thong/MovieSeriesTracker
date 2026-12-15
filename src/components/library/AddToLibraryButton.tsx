@@ -25,19 +25,15 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   const tAnnotation = useTranslations('annotation');
   const {data: session} = useSession();
 
-  // Shared annotation state when wrapped by AnnotationProvider (detail pages);
-  // local state only is the standalone fallback.
+  // Annotation state comes from AnnotationProvider (wraps both detail
+  // pages); unwrapped renders null via the ctx guard below.
   const ctx = useAnnotationContext();
-  const hasCtx = ctx !== null;
   const ctxSetAnnotationData = ctx?.setAnnotationData;
 
-  const [localAnnotation, setLocalAnnotation] = useState<Annotation | null>(null);
   const applyAnnotation = useCallback((next: Annotation | null) => {
-    setLocalAnnotation(next);
     ctxSetAnnotationData?.(next);
   }, [ctxSetAnnotationData]);
-  const annotation = ctx ? ctx.annotation : localAnnotation;
-  const [isLoading, setIsLoading] = useState(false);
+  const annotation = ctx?.annotation ?? null;
   const [isSaving, setIsSaving] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -48,53 +44,6 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   useEffect(() => () => {
     if (justAddedTimer.current) clearTimeout(justAddedTimer.current);
   }, []);
-
-  // Render-time adjustment (React-sanctioned — no setState in effects):
-  // when the session resolves/changes, loading follows the login state.
-  // Logged-out → done loading; logged-in → initial library check starts.
-  const hasUser = !!session?.user;
-  const [prevHasUser, setPrevHasUser] = useState(false);
-  if (prevHasUser !== hasUser) {
-    setPrevHasUser(hasUser);
-    setIsLoading(hasUser);
-  }
-
-  // Pure fetch — no setState; returns the annotation or null (not found/error)
-  const checkAnnotation = useCallback(async (): Promise<Annotation | null> => {
-    try {
-      const res = await fetch(
-        `/api/annotations?entityType=${entityType}&entityId=${entityId}`
-      );
-      if (!res.ok) return null;
-      return (await res.json()) as Annotation;
-    } catch {
-      return null;
-    }
-  }, [entityType, entityId]);
-
-  // Check if already in library (standalone fallback; the provider owns the
-  // fetch when present so detail pages only fetch once)
-  useEffect(() => {
-    if (hasCtx || !session?.user) return;
-
-    let cancelled = false;
-
-    checkAnnotation()
-      .then((data) => {
-        if (!cancelled && data !== null) {
-          applyAnnotation(data);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [session, checkAnnotation, hasCtx, applyAnnotation]);
 
   const addToLibrary = useCallback(async (status: string = 'WANT_TO_WATCH') => {
     if (!session?.user) return;
@@ -175,9 +124,9 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   }, [session, annotation, applyAnnotation]);
 
   if (!session?.user) return null;
+  if (!ctx) return null;
 
-  // Loading state (provider fetch state when wrapped, local otherwise)
-  if (ctx ? ctx.isLoading : isLoading) {
+  if (ctx.isLoading) {
     return (
       <div className="h-10 w-36 bg-surface animate-pulse rounded-lg border border-border" />
     );

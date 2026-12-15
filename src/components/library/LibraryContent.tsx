@@ -115,7 +115,7 @@ export default function LibraryContent({locale}: {locale: string}) {
   const [tmdbSaveError, setTmdbSaveError] = useState(false);
   const [savingTmdbId, setSavingTmdbId] = useState<string | null>(null);
   const [editError, setEditError] = useState(false);
-  const [pendingEditKey, setPendingEditKey] = useState<string | null>(null);
+  const [pendingEditKeys, setPendingEditKeys] = useState<ReadonlySet<string>>(new Set());
   const tmdbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tmdbSearchSeqRef = useRef(0);
 
@@ -297,7 +297,7 @@ export default function LibraryContent({locale}: {locale: string}) {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
     const pendingKey = `${item.entityType}:${item.entityId}`;
-    if (pendingEditKey === pendingKey) return;
+    if (pendingEditKeys.has(pendingKey)) return;
     const snapshot = {...item};
 
     const patch: Record<string, unknown> = {watchStatus: newStatus};
@@ -310,7 +310,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       // Keep current episode count when dropping
     }
 
-    setPendingEditKey(pendingKey);
+    setPendingEditKeys((prev) => new Set(prev).add(pendingKey));
     setItems((prev) =>
       prev.map((i) => i.id === annotationId ? {...i, ...patch} : i)
     );
@@ -333,15 +333,19 @@ export default function LibraryContent({locale}: {locale: string}) {
       );
       setEditError(true);
     } finally {
-      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
+      setPendingEditKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(pendingKey);
+        return next;
+      });
     }
-  }, [items, pendingEditKey, filterStatus]);
+  }, [items, pendingEditKeys, filterStatus]);
 
   const updateEpisode = useCallback(async (annotationId: number, currentEpisode: number, totalEpisodes: number | null) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
     const pendingKey = `${item.entityType}:${item.entityId}`;
-    if (pendingEditKey === pendingKey) return;
+    if (pendingEditKeys.has(pendingKey)) return;
     const snapshot = {...item};
 
     const patch: Record<string, unknown> = {currentEpisode, totalEpisodes};
@@ -355,7 +359,7 @@ export default function LibraryContent({locale}: {locale: string}) {
       patch.watchStatus = 'WANT_TO_WATCH';
     }
 
-    setPendingEditKey(pendingKey);
+    setPendingEditKeys((prev) => new Set(prev).add(pendingKey));
     setItems((prev) =>
       prev.map((i) => i.id === annotationId ? {...i, ...patch} : i)
     );
@@ -381,18 +385,22 @@ export default function LibraryContent({locale}: {locale: string}) {
       );
       setEditError(true);
     } finally {
-      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
+      setPendingEditKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(pendingKey);
+        return next;
+      });
     }
-  }, [items, pendingEditKey, filterStatus]);
+  }, [items, pendingEditKeys, filterStatus]);
 
   const updateRating = useCallback(async (annotationId: number, rating: number) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
     const pendingKey = `${item.entityType}:${item.entityId}`;
-    if (pendingEditKey === pendingKey) return;
+    if (pendingEditKeys.has(pendingKey)) return;
     const snapshot = {...item};
 
-    setPendingEditKey(pendingKey);
+    setPendingEditKeys((prev) => new Set(prev).add(pendingKey));
     setItems((prev) =>
       prev.map((i) => i.id === annotationId ? {...i, personalRating: rating} : i)
     );
@@ -421,20 +429,24 @@ export default function LibraryContent({locale}: {locale: string}) {
       );
       setEditError(true);
     } finally {
-      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
+      setPendingEditKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(pendingKey);
+        return next;
+      });
     }
-  }, [items, pendingEditKey, sortBy]);
+  }, [items, pendingEditKeys, sortBy]);
 
   const removeAnnotation = useCallback(async (annotationId: number) => {
     const item = items.find((i) => i.id === annotationId);
     if (!item) return;
     const pendingKey = `${item.entityType}:${item.entityId}`;
-    if (pendingEditKey === pendingKey) return;
+    if (pendingEditKeys.has(pendingKey)) return;
     if (!window.confirm(t('removeConfirm'))) return;
     const snapshot = {...item};
     const snapshotIndex = items.findIndex((i) => i.id === annotationId);
 
-    setPendingEditKey(pendingKey);
+    setPendingEditKeys((prev) => new Set(prev).add(pendingKey));
     setItems((prev) => prev.filter((i) => i.id !== annotationId));
     setTotal((n) => Math.max(0, n - 1));
     setNextOffset((n) => Math.max(0, n - 1));
@@ -457,9 +469,13 @@ export default function LibraryContent({locale}: {locale: string}) {
       setNextOffset((n) => n + 1);
       setEditError(true);
     } finally {
-      setPendingEditKey((prev) => (prev === pendingKey ? null : prev));
+      setPendingEditKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(pendingKey);
+        return next;
+      });
     }
-  }, [items, pendingEditKey, t]);
+  }, [items, pendingEditKeys, t]);
 
   if (!session?.user) {
     return (
@@ -610,7 +626,7 @@ export default function LibraryContent({locale}: {locale: string}) {
             const link = getLink(item);
             const year = getYear(item);
             const totalEps = item.tvSeries?.numberOfEpisodes;
-            const isPendingEdit = pendingEditKey === `${item.entityType}:${item.entityId}`;
+            const isPendingEdit = pendingEditKeys.has(`${item.entityType}:${item.entityId}`);
 
             return (
               <div key={item.id} className="group flex flex-col [content-visibility:auto]">
@@ -629,14 +645,14 @@ export default function LibraryContent({locale}: {locale: string}) {
                       <div className="w-full h-full flex items-center justify-center text-foreground/30 text-sm">{tCommon('noImage')}</div>
                     )}
 
-                    <div className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm text-white ${
+                    <div className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-white ${
                       item.entityType === 'MOVIE' ? 'bg-blue-500/80' : 'bg-purple-500/80'
                     }`}>
                       {item.entityType === 'MOVIE' ? t('movie') : t('tv')}
                     </div>
 
                     {year && year > 0 && (
-                      <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-white">
+                      <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-semibold text-white">
                         {year}
                       </div>
                     )}
@@ -742,7 +758,7 @@ export default function LibraryContent({locale}: {locale: string}) {
             const updatedDate = item.updatedAt
               ? new Date(item.updatedAt).toLocaleDateString(locale === 'th' ? 'th-TH' : 'en-US', {year: 'numeric', month: 'short', day: 'numeric'})
               : null;
-            const isPendingEdit = pendingEditKey === `${item.entityType}:${item.entityId}`;
+            const isPendingEdit = pendingEditKeys.has(`${item.entityType}:${item.entityId}`);
 
             return (
               <div key={item.id} className="group flex gap-4 p-3 rounded-lg bg-surface border border-border hover:border-primary/30 transition-colors [content-visibility:auto]">
@@ -974,7 +990,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">{tCommon('noImage')}</div>
                         )}
-                        <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+                        <div className="absolute top-2 left-2 bg-blue-500/80 text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
                           {t('movie')}
                         </div>
                         {savingTmdbId === `movie:${movie.tmdbId}` && (
@@ -986,7 +1002,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                           </div>
                         )}
                         {movie.voteAverage != null && movie.voteAverage > 0 && (
-                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
+                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
                             ★ {movie.voteAverage.toFixed(1)}
                           </div>
                         )}
@@ -1018,7 +1034,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                         ) : (
                           <div className="w-full h-full bg-muted flex items-center justify-center text-sm text-foreground/40">{tCommon('noImage')}</div>
                         )}
-                        <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+                        <div className="absolute top-2 left-2 bg-purple-500/80 text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
                           {t('tv')}
                         </div>
                         {savingTmdbId === `tv:${series.tmdbId}` && (
@@ -1030,7 +1046,7 @@ export default function LibraryContent({locale}: {locale: string}) {
                           </div>
                         )}
                         {series.voteAverage != null && series.voteAverage > 0 && (
-                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
+                          <div className="absolute top-2 right-2 flex items-center gap-0.5 bg-black/70 text-[10px] font-semibold text-yellow-400 px-1.5 py-0.5 rounded">
                             ★ {series.voteAverage.toFixed(1)}
                           </div>
                         )}

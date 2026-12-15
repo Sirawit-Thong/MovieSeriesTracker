@@ -29,6 +29,7 @@ export default function LanguageSwitcher() {
               ? 'bg-primary text-white'
               : 'text-foreground/60 hover:text-white hover:bg-surface-hover'
           }`}
+          aria-pressed={locale === code}
           aria-label={`${label}: ${t(`locale.${code}`)}`}
           title={t(`locale.${code}`)}
         >

@@ -45,8 +45,18 @@ export default function CountryFilter({
         setSearch('');
       }
     }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        setSearch('');
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -102,6 +112,7 @@ export default function CountryFilter({
             <button
               key={c.iso31661}
               type="button"
+              aria-pressed={checked}
               onClick={() => toggle(c.iso31661)}
               className={`w-full flex items-center gap-2 px-3 text-sm text-left transition-colors ${
                 tallTargets ? 'min-h-11' : 'py-1.5'
@@ -176,6 +187,7 @@ export default function CountryFilter({
     <div className="relative" ref={panelRef}>
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
           showCounts ? '' : 'min-h-11 '

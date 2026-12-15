@@ -51,8 +51,8 @@ type AnnotationProviderProps = {
 /**
  * Owns the single annotation fetch + state for a detail page, shared by
  * AddToLibraryButton and AnnotationPanel so edits via either stay in sync
- * without a reload. Consumers fall back to their own fetch when no provider
- * wraps them.
+ * without a reload. Both consumers require this provider and render null
+ * when unwrapped.
  */
 export default function AnnotationProvider({
   entityType,

@@ -23,14 +23,25 @@ export default function VideoList({videos}: VideoListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  // Refs mirror the state so the scroll handler only sets state on an actual flip.
+  const canScrollLeftRef = useRef(false);
+  const canScrollRightRef = useRef(true);
 
   const youtubeVideos = videos.filter((v) => v.site === 'YouTube');
 
   const checkScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 10);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
+    const nextCanScrollLeft = el.scrollLeft > 10;
+    const nextCanScrollRight = el.scrollLeft < el.scrollWidth - el.clientWidth - 10;
+    if (nextCanScrollLeft !== canScrollLeftRef.current) {
+      canScrollLeftRef.current = nextCanScrollLeft;
+      setCanScrollLeft(nextCanScrollLeft);
+    }
+    if (nextCanScrollRight !== canScrollRightRef.current) {
+      canScrollRightRef.current = nextCanScrollRight;
+      setCanScrollRight(nextCanScrollRight);
+    }
   }, []);
 
   useEffect(() => {
@@ -125,7 +136,7 @@ export default function VideoList({videos}: VideoListProps) {
                 </div>
               </div>
               {video.type && (
-                <div className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold bg-black/70 backdrop-blur-sm text-white/80 rounded">
+                <div className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold bg-black/70 text-white/80 rounded">
                   {video.type}
                 </div>
               )}

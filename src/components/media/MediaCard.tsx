@@ -78,7 +78,7 @@ export default function MediaCard({
         )}
 
         {primaryCountry && (
-          <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm text-[10px] font-bold text-white/80 px-1.5 py-0.5 rounded">
+          <div className="absolute bottom-2 left-2 bg-black/70 text-[10px] font-bold text-white/80 px-1.5 py-0.5 rounded">
             {getDisplayName(primaryCountry, primaryCountry, locale)}
           </div>
         )}

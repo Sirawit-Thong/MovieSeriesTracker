@@ -32,7 +32,8 @@ function buildPersonData(person: TmdbPerson) {
     imdbId: person.imdb_id || null,
     knownForDepartment: person.known_for_department || null,
     name: person.name,
-    // Store array as comma-separated string (SQLite has no array type)
+    // alsoKnownAs is a comma-separated String column (schema stores no
+    // array type); PersonDetail splits on ',' for alias display.
     alsoKnownAs:
       person.also_known_as && person.also_known_as.length > 0
         ? person.also_known_as.join(',')

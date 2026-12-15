@@ -229,18 +229,18 @@ function MovieResultCard({movie}: MovieResultCardProps) {
           </div>
         )}
 
-        <div className="absolute top-2 left-2 bg-blue-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+        <div className="absolute top-2 left-2 bg-blue-500/80 text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
           {t('movie')}
         </div>
 
         {movie.source === 'tmdb' && (
-          <div className="absolute top-2 right-2 bg-orange-500/80 backdrop-blur-sm text-[10px] font-bold text-white px-2 py-0.5 rounded">
+          <div className="absolute top-2 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}
 
         {rating && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 backdrop-blur-sm text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
+          <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
             <svg
               className="w-3 h-3 fill-current"
               viewBox="0 0 20 20"
@@ -302,18 +302,18 @@ function TvSeriesResultCard({series}: TvSeriesResultCardProps) {
           </div>
         )}
 
-        <div className="absolute top-2 left-2 bg-purple-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+        <div className="absolute top-2 left-2 bg-purple-500/80 text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
           TV
         </div>
 
         {series.source === 'tmdb' && (
-          <div className="absolute top-2 right-2 bg-orange-500/80 backdrop-blur-sm text-[10px] font-bold text-white px-2 py-0.5 rounded">
+          <div className="absolute top-2 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}
 
         {rating && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 backdrop-blur-sm text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
+          <div className="absolute top-2 right-2 flex items-center gap-1 bg-black/70 text-xs font-semibold text-yellow-400 px-2 py-1 rounded-md">
             <svg
               className="w-3 h-3 fill-current"
               viewBox="0 0 20 20"
@@ -369,12 +369,12 @@ function PersonResultCard({person}: PersonResultCardProps) {
           </div>
         )}
 
-        <div className="absolute top-2 left-2 bg-green-500/80 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
+        <div className="absolute top-2 left-2 bg-green-500/80 text-[10px] font-bold uppercase tracking-wider text-white px-2 py-0.5 rounded">
           {t('person')}
         </div>
 
         {person.source === 'tmdb' && (
-          <div className="absolute top-2 right-2 bg-orange-500/80 backdrop-blur-sm text-[10px] font-bold text-white px-2 py-0.5 rounded">
+          <div className="absolute top-2 right-2 bg-orange-500/80 text-[10px] font-bold text-white px-2 py-0.5 rounded">
             TMDB
           </div>
         )}

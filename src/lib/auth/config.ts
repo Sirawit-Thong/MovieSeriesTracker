@@ -4,6 +4,7 @@ import Google from 'next-auth/providers/google';
 import {PrismaAdapter} from '@auth/prisma-adapter';
 import prisma from '../db';
 import {verifyPassword} from './password';
+import {getClientIp} from '../rate-limit/get-client-ip';
 
 const providers = [];
 
@@ -106,9 +107,9 @@ async function recordLogin(opts: {
   reason?: string;
 }) {
   try {
-    const ip = opts.request?.headers?.get('x-forwarded-for')?.split(',')[0]?.trim()
-      ?? opts.request?.headers?.get('x-real-ip')
-      ?? null;
+    // Same vercel-first resolution as the proxy rate limiter; OAuth
+    // call sites pass no request and keep a null ip.
+    const ip = opts.request ? getClientIp(opts.request.headers) : null;
     const userAgent = opts.request?.headers?.get('user-agent') ?? null;
 
     await prisma.loginLog.create({

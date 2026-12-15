@@ -26,12 +26,23 @@ export default function CastList({items}: CastListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  // Refs mirror the state so the scroll handler only sets state on an actual flip.
+  const canScrollLeftRef = useRef(false);
+  const canScrollRightRef = useRef(true);
 
   const checkScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 10);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
+    const nextCanScrollLeft = el.scrollLeft > 10;
+    const nextCanScrollRight = el.scrollLeft < el.scrollWidth - el.clientWidth - 10;
+    if (nextCanScrollLeft !== canScrollLeftRef.current) {
+      canScrollLeftRef.current = nextCanScrollLeft;
+      setCanScrollLeft(nextCanScrollLeft);
+    }
+    if (nextCanScrollRight !== canScrollRightRef.current) {
+      canScrollRightRef.current = nextCanScrollRight;
+      setCanScrollRight(nextCanScrollRight);
+    }
   }, []);
 
   useEffect(() => {
@@ -49,7 +60,7 @@ export default function CastList({items}: CastListProps) {
   const scroll = (direction: 'left' | 'right') => {
     const el = scrollRef.current;
     if (!el) return;
-    const cardWidth = el.querySelector<HTMLElement>(':scope > div')?.offsetWidth ?? 140;
+    const cardWidth = el.querySelector<HTMLElement>(':scope > *')?.offsetWidth ?? 140;
     const scrollAmount = cardWidth * 3 + 12 * 3;
     el.scrollBy({left: direction === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth'});
   };
@@ -123,7 +134,7 @@ export default function CastList({items}: CastListProps) {
                 )}
 
                 {member.order !== undefined && member.order !== null && (
-                  <div className="absolute top-1.5 left-1.5 bg-black/70 backdrop-blur-sm text-[10px] font-semibold text-foreground/60 w-5 h-5 rounded-full flex items-center justify-center">
+                  <div className="absolute top-1.5 left-1.5 bg-black/70 text-[10px] font-semibold text-foreground/60 w-5 h-5 rounded-full flex items-center justify-center">
                     {member.order + 1}
                   </div>
                 )}
