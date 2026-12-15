@@ -1,15 +1,15 @@
 # State
 
 - Updated: 2026-12-15
-- Active phase: Bundle 1 (deps) DONE + reviewer PASS — uncommitted (4 files) on top of pushed 19c7bcf. Awaiting user commit/push word. Nothing in flight.
-- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). Bundle 1 not live until pushed (then Vercel switches to `npm ci`).
-- Working on: nothing. Modified: package.json, package-lock.json, vercel.json, next.config.mjs (+ this STATE.md, + docs/missions/2026-12-15-deps-bundle1/).
-- Last gate: npm ci / lint / typecheck / test 67/67 / build (Next 16.5.1) all exit 0 locally; prior commit CI green. format:check red 140 (not in CI, untouched).
-- Blockers: none. Owed live checks (owner): earlier smoke checks (rating-survives-status, flag header, spoofed-header curl, banned curls, banned OAuth first sign-in) + after Bundle 1 deploy: generic detail-page/auth smoke on Next 16.5.
-- Next action: user word → CEO commits Bundle 1 (code/config commit + docs commit) and pushes if authorized. Then Bundle 2 library data-trust (error-not-empty state+retry, limit/total contract, real title sort, stale banner clear). Queued decisions: PWA/SW strategy (next build --webpack vs replace next-pwa vs drop claim — SW absent in prod since Next 16 Turbopack default, A/B-proven pre-existing); prisma 7.10.1 dedicated bundle; Vercel Node pin (≥20.9 floor, currently unpinned); TmdbImage unoptimized-after-spread one-liner.
+- Standing authorization (user): "Commit + push หลังจบงานทุกครั้งได้เลย" — CEO commits+pushes automatically after every completed+reviewed bundle; report hashes + CI result each time.
+- Active phase: Library redesign (Direction A + H1–H3) DONE — reviewer PASS after 2 fix rounds, committing/pushing now. HEAD before this bundle: 9f90dda.
+- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). Redesign goes live on push.
+- Working on: nothing in flight after push. Owed owner manual checks M1–M12 (extended M5 clear-all activation, M8 failure-injected load-more on >100-item account, M11 Thai-script title sort) + earlier smoke checks (rating-survives-status, spoofed-header curl, banned curls, banned OAuth first sign-in).
+- Last gate: lint/typecheck/test 77/77/build exit 0 on redesign tree (engineer, after round-2 fixes). format:check red 140 files (not in CI, untouched).
+- Blockers: none.
+- Next action: backlog by priority — (1) test bundle: translation-sync.test.ts first (pure, 23 call sites), then save 502/500 cases, i18n parity, password roundtrip, sync-lock rider; (2) auth() sweep ~14 sites + lib/admin helper → JSON 500; (3) decisions: PWA/SW strategy (webpack flag vs replace next-pwa vs drop claim), prisma 7.10 dedicated bundle, AnnotationPanel merge/retire (product); (4) P2 cleanup: aria-pressed, mobile sign-out on profile, hardcoded strings→i18n (Library noImage key), dead WatchlistButton delete, .prettierrc dead key delete, TmdbImage unoptimized-after-spread, Vercel Node pin, sheet auto-close on ≥md, proxy rename opportunistically. Rate-limiter extraction deferred (delete-or-label copy-test interim).
 
 ## Evidence
 
-- docs/missions/2026-12-15-deps-bundle1/final.md — steps A–E, reviewer PASS, audit 34→15 (criticals cleared; remaining = prisma chain ×5H + next-pwa chain ×3H/×7M, build-time only; nested-major correction noted: minimatch 10→11 + ajv-formats 3 nested, dev-only LOW accepted).
-- Prior: verify-plan / annotations-wipe / security-validation mission records. CI green on 17b7fbd and 19c7bcf.
-- Backlog detail (from 2026-12-15 rescan): Bundle 2 library data-trust → Bundle 3 tests (translation-sync first, then library merge harness cases, save 502/500, i18n parity, password) + auth sweep + rate-limiter extraction later → P2 cleanup (aria-pressed, mobile sign-out on profile, hardcoded strings incl. Library noImage key, dead WatchlistButton/.prettierrc key, AnnotationPanel decision, proxy rename after bump, SearchBar defer).
+- docs/missions/2026-12-15-library-redesign/{spec.md,final.md} — spec 12 decisions, §13 criteria PASS, review rounds 1-3.
+- Prior missions: verify-plan, annotations-wipe, security-validation, deps-bundle1 (all in docs/missions/). CI green through 19c7bcf; Bundle 1 CI 49457460170 green.
