@@ -178,4 +178,65 @@ describe('GET /api/search', () => {
     expect(mocks.annotationFindMany).not.toHaveBeenCalled();
     expect(body.movies[0].libraryStatus).toBeNull();
   });
+
+  it('serves local movies when TMDB multi-search fails', async () => {
+    mocks.searchAll.mockResolvedValue({
+      movies: [localMovie(11, 501)],
+      tvSeries: [],
+      persons: [],
+    });
+    mocks.searchMulti.mockRejectedValue(new Error('TMDB down'));
+
+    const response = await GET(makeRequest('?q=batman'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.hasMore).toBe(false);
+    expect(body.movies).toHaveLength(1);
+    expect(body.movies[0]).toEqual(
+      expect.objectContaining({ id: 11, tmdbId: 501, source: 'db', title: 'Local Movie 11' }),
+    );
+  });
+
+  it('dedupes TMDB results against local movies and within TMDB itself', async () => {
+    mocks.searchAll.mockResolvedValue({
+      movies: [localMovie(11, 501)],
+      tvSeries: [],
+      persons: [],
+    });
+    mocks.searchMulti.mockResolvedValue({
+      page: 1,
+      total_pages: 1,
+      total_results: 3,
+      results: [
+        {
+          id: 501,
+          media_type: 'movie',
+          title: 'TMDB Dup 501',
+          poster_path: null,
+          vote_average: 5,
+        },
+        { id: 999, media_type: 'movie', title: 'TMDB 999', poster_path: null, vote_average: 5 },
+        {
+          id: 999,
+          media_type: 'movie',
+          title: 'TMDB 999 Again',
+          poster_path: null,
+          vote_average: 5,
+        },
+      ],
+    });
+
+    const response = await GET(makeRequest('?q=batman'));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.movies).toHaveLength(2);
+    expect(body.movies[0].tmdbId).toBe(501);
+    expect(body.movies[1].tmdbId).toBe(999);
+    expect(body.movies[0]).toEqual(
+      expect.objectContaining({ source: 'db', title: 'Local Movie 11' }),
+    );
+    expect(body.movies[1]).toEqual(expect.objectContaining({ source: 'tmdb', title: 'TMDB 999' }));
+  });
 });

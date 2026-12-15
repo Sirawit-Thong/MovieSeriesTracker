@@ -232,6 +232,32 @@ describe('POST /api/episode-watch/toggle', () => {
     });
   });
 
+  it('pins count above the series total as WATCHED with the raw count', async () => {
+    mocks.prisma.episodeWatch.count.mockResolvedValue(11);
+    mocks.prisma.userAnnotation.findUnique.mockResolvedValue({ watchStatus: 'WATCHING' });
+
+    const response = await POST(
+      toggleRequest({ tvSeriesId: 42, seasonNumber: 1, episodeNumber: 1, watched: true }),
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.watchStatus).toBe('WATCHED');
+    expect(body.currentEpisode).toBe(11);
+    expect(mocks.prisma.userAnnotation.upsert).toHaveBeenCalledWith({
+      where: UNIQUE_WHERE,
+      create: {
+        userId: 'user-1',
+        entityType: 'TV',
+        entityId: 42,
+        watchStatus: 'WATCHED',
+        currentEpisode: 11,
+        totalEpisodes: 10,
+      },
+      update: { currentEpisode: 11, totalEpisodes: 10, watchStatus: 'WATCHED' },
+    });
+  });
+
   it('toggle off below total moves WATCHED back to WATCHING and decrements', async () => {
     mocks.prisma.episodeWatch.count.mockResolvedValue(9);
     mocks.prisma.userAnnotation.findUnique.mockResolvedValue({ watchStatus: 'WATCHED' });
@@ -398,6 +424,21 @@ describe('POST /api/episode-watch/toggle', () => {
     );
 
     expect(response.status).toBe(401);
+    expect(mocks.prisma.episodeWatch.upsert).not.toHaveBeenCalled();
+  });
+
+  it('returns generic 500 on P2021 from the transaction before any writes', async () => {
+    mocks.prisma.$transaction.mockRejectedValue(
+      Object.assign(new Error('The table does not exist'), { code: 'P2021' }),
+    );
+
+    const response = await POST(
+      toggleRequest({ tvSeriesId: 42, seasonNumber: 1, episodeNumber: 1, watched: true }),
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({ error: 'Internal server error' });
+    expect(mocks.prisma.userAnnotation.upsert).not.toHaveBeenCalled();
     expect(mocks.prisma.episodeWatch.upsert).not.toHaveBeenCalled();
   });
 });
