@@ -107,6 +107,8 @@ export default function LibraryContent({locale}: {locale: string}) {
   const [tmdbQuery, setTmdbQuery] = useState('');
   const [tmdbResults, setTmdbResults] = useState<TmdbSearchResponse | null>(null);
   const [tmdbSearching, setTmdbSearching] = useState(false);
+  const [tmdbSearchError, setTmdbSearchError] = useState(false);
+  const [tmdbSaveError, setTmdbSaveError] = useState(false);
   const [savingTmdbId, setSavingTmdbId] = useState<number | null>(null);
   const tmdbSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -149,19 +151,26 @@ export default function LibraryContent({locale}: {locale: string}) {
 
     if (!query.trim()) {
       setTmdbResults(null);
+      setTmdbSearchError(false);
+      setTmdbSaveError(false);
       return;
     }
 
     tmdbSearchTimerRef.current = setTimeout(async () => {
       setTmdbSearching(true);
+      setTmdbSearchError(false);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
         if (res.ok) {
           const data = await res.json();
           setTmdbResults(data);
+        } else {
+          setTmdbResults(null);
+          setTmdbSearchError(true);
         }
       } catch {
         setTmdbResults(null);
+        setTmdbSearchError(true);
       } finally {
         setTmdbSearching(false);
       }
@@ -171,6 +180,7 @@ export default function LibraryContent({locale}: {locale: string}) {
   // Save TMDB item to library and navigate
   const saveToLibrary = useCallback(async (entityType: 'movie' | 'tv', tmdbId: number) => {
     setSavingTmdbId(tmdbId);
+    setTmdbSaveError(false);
     try {
       const res = await fetch('/api/library/save', {
         method: 'POST',
@@ -178,10 +188,14 @@ export default function LibraryContent({locale}: {locale: string}) {
         body: JSON.stringify({entityType, tmdbId, watchStatus: 'WANT_TO_WATCH'}),
       });
       if (res.ok) {
+        setTmdbQuery('');
+        setTmdbResults(null);
         router.push(`/${entityType === 'movie' ? 'movie' : 'tv'}/tmdb/${tmdbId}`);
+      } else {
+        setTmdbSaveError(true);
       }
     } catch {
-      // ignore
+      setTmdbSaveError(true);
     } finally {
       setSavingTmdbId(null);
     }
@@ -284,7 +298,7 @@ export default function LibraryContent({locale}: {locale: string}) {
   if (!session?.user) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <p className="text-foreground/50">Please sign in to view your library.</p>
+        <p className="text-foreground/50">{t('signInRequired')}</p>
       </div>
     );
   }
@@ -349,7 +363,7 @@ export default function LibraryContent({locale}: {locale: string}) {
           {tmdbQuery && (
             <button
               type="button"
-              onClick={() => { setTmdbQuery(''); setTmdbResults(null); }}
+              onClick={() => { setTmdbQuery(''); setTmdbResults(null); setTmdbSearchError(false); setTmdbSaveError(false); }}
               className="absolute inset-y-0 right-0 pr-4 flex items-center text-foreground/40 hover:text-foreground"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -362,6 +376,11 @@ export default function LibraryContent({locale}: {locale: string}) {
         {/* TMDB Search Results */}
         {tmdbQuery && (
           <div className="mt-4">
+            {tmdbSaveError && (
+              <p role="alert" className="mb-3 text-sm text-red-400">
+                {t('tmdbSaveError')}
+              </p>
+            )}
             {tmdbSearching ? (
               <div className="flex items-center justify-center py-8">
                 <svg className="w-6 h-6 text-primary animate-spin" fill="none" viewBox="0 0 24 24">
@@ -369,9 +388,13 @@ export default function LibraryContent({locale}: {locale: string}) {
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
               </div>
+            ) : tmdbSearchError ? (
+              <div className="bg-surface border border-border rounded-xl p-6 text-center">
+                <p role="alert" className="text-red-400 text-sm">{t('tmdbSearchError')}</p>
+              </div>
             ) : hasTmdbResults ? (
               <div className="bg-surface border border-border rounded-xl p-4">
-                <p className="text-xs text-foreground/50 mb-3">TMDB Search Results — click to add to library</p>
+                <p className="text-xs text-foreground/50 mb-3">{t('tmdbSearchResultsHint')}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   {tmdbResults!.movies.map((movie) => (
                     <button

@@ -189,7 +189,14 @@
     "listView": "List",
     "yourRating": "Your rating",
     "remove": "Remove",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "signInRequired": "Please sign in to view your library.",
+    "tmdbSearchResultsHint": "TMDB Search Results — click to add to library",
+    "tmdbSearchError": "Failed to search TMDB. Please try again.",
+    "tmdbSaveError": "Failed to add to library. Please try again.",
+    "addError": "Failed to add to library. Please try again.",
+    "changeStatusError": "Failed to change status. Please try again.",
+    "removeError": "Failed to remove from library. Please try again."
   },
   "Watchlist": {
     "title": "My Watchlists",

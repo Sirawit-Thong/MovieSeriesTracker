@@ -22,11 +22,9 @@ export async function GET(request: Request) {
   const countryRaw = searchParams.getAll('country');
   const countryCodes = countryRaw.length > 0 ? countryRaw : null;
   const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 100, 1), 500);
-  const hasInMemoryFilter = Boolean(search) || countryCodes !== null;
 
   // Fetch annotations
   const annotations = await prisma.userAnnotation.findMany({
-    ...(!hasInMemoryFilter ? {take: limit} : {}),
     where: {
       userId: session.user.id,
       ...(entityType ? {entityType} : {}),
@@ -41,7 +39,6 @@ export async function GET(request: Request) {
 
   // Fetch watchlist items (treated as WANT_TO_WATCH if not already annotated)
   const watchlistItems = await prisma.watchlistItem.findMany({
-    ...(!hasInMemoryFilter ? {take: limit} : {}),
     where: {
       watchlist: {userId: session.user.id},
       ...(entityType ? {entityType: entityType === 'MOVIE' ? 'MOVIE' : 'TV'} : {}),
@@ -49,15 +46,33 @@ export async function GET(request: Request) {
     include: {watchlist: {select: {name: true}}},
   });
 
-  // Build set of already-annotated entity keys to avoid duplicates
+  // Build set of already-annotated entity keys under ANY status to avoid
+  // duplicating a watchlist item the user has annotated with another status
+  // (annotations above may be status-filtered).
+  const allAnnotations = await prisma.userAnnotation.findMany({
+    where: {
+      userId: session.user.id,
+      ...(entityType ? {entityType} : {}),
+    },
+    select: {entityType: true, entityId: true},
+  });
   const annotatedKeys = new Set(
-    annotations.map((a) => `${a.entityType}:${a.entityId}`)
+    allAnnotations.map((a) => `${a.entityType}:${a.entityId}`)
   );
 
-  // Filter out watchlist items that are already annotated
-  const unannotatedWatchlistItems = watchlistItems.filter(
-    (wi) => !annotatedKeys.has(`${wi.entityType}:${wi.entityId}`)
-  );
+  // Synthetic watchlist items are WANT_TO_WATCH: only include them when no
+  // status filter is requested or the filter is WANT_TO_WATCH. Also dedupe
+  // the same entity appearing in multiple watchlists (keep first).
+  const includeWatchlistItems = !status || status === 'WANT_TO_WATCH';
+  const seenWatchlistKeys = new Set<string>();
+  const unannotatedWatchlistItems = includeWatchlistItems
+    ? watchlistItems.filter((wi) => {
+        const key = `${wi.entityType}:${wi.entityId}`;
+        if (annotatedKeys.has(key) || seenWatchlistKeys.has(key)) return false;
+        seenWatchlistKeys.add(key);
+        return true;
+      })
+    : [];
 
   // Batch fetch movie/TV data for annotations
   const annMovieIds = annotations
@@ -255,5 +270,17 @@ export async function GET(request: Request) {
     });
   }
 
-  return NextResponse.json(filtered);
+  // Sort merged results the same way annotated results are ordered above,
+  // then apply limit after the merge.
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortBy === 'rating') {
+      return (b.personalRating ?? -Infinity) - (a.personalRating ?? -Infinity);
+    }
+    if (sortBy === 'title') {
+      return a.entityId - b.entityId;
+    }
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
+
+  return NextResponse.json(sorted.slice(0, limit));
 }

@@ -8,6 +8,7 @@ import {upsertAnnotation} from '@/lib/db/user-queries';
 import type {WatchStatus} from '../../../../../generated/prisma/client';
 
 const VALID_ENTITY_TYPES = ['movie', 'tv'] as const;
+const VALID_WATCH_STATUSES = ['WATCHED', 'WATCHING', 'WANT_TO_WATCH', 'DROPPED'] as const;
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -25,12 +26,15 @@ export async function POST(request: Request) {
 
   const {entityType, tmdbId, watchStatus} = body;
 
-  if (!entityType || !VALID_ENTITY_TYPES.includes(entityType as typeof VALID_ENTITY_TYPES[number])) {
+  const normalizedEntityType =
+    typeof entityType === 'string' ? entityType.toLowerCase() : '';
+  if (!VALID_ENTITY_TYPES.includes(normalizedEntityType as typeof VALID_ENTITY_TYPES[number])) {
     return NextResponse.json(
-      {error: `Invalid entityType: ${entityType}. Must be one of: ${VALID_ENTITY_TYPES.join(', ')}`},
+      {error: `Invalid entityType: ${entityType}. Must be one of: MOVIE, TV, movie, tv`},
       {status: 400}
     );
   }
+  const fetchEntityType = normalizedEntityType as 'movie' | 'tv';
 
   if (typeof tmdbId !== 'number' || !Number.isInteger(tmdbId) || tmdbId <= 0) {
     return NextResponse.json(
@@ -39,10 +43,28 @@ export async function POST(request: Request) {
     );
   }
 
+  if (
+    watchStatus !== undefined &&
+    watchStatus !== null &&
+    !VALID_WATCH_STATUSES.includes(watchStatus as typeof VALID_WATCH_STATUSES[number])
+  ) {
+    return NextResponse.json(
+      {error: `Invalid watchStatus: ${watchStatus}. Must be one of: ${VALID_WATCH_STATUSES.join(', ')}`},
+      {status: 400}
+    );
+  }
   const status = (watchStatus as WatchStatus) || 'WANT_TO_WATCH';
 
   // Fetch entity from TMDB if not in DB yet
-  const result = await fetchOnMiss(entityType as 'movie' | 'tv', tmdbId);
+  let result;
+  try {
+    result = await fetchOnMiss(fetchEntityType, tmdbId);
+  } catch {
+    return NextResponse.json(
+      {error: 'Failed to fetch entity from TMDB'},
+      {status: 502}
+    );
+  }
   if (!result) {
     return NextResponse.json(
       {error: 'Failed to fetch entity from TMDB'},
@@ -51,12 +73,19 @@ export async function POST(request: Request) {
   }
 
   // Upsert annotation (add to library)
-  const annotation = await upsertAnnotation(
-    userId,
-    String(entityType).toUpperCase(),
-    result.dbId,
-    {watchStatus: status}
-  );
+  try {
+    const annotation = await upsertAnnotation(
+      userId,
+      fetchEntityType.toUpperCase(),
+      result.dbId,
+      {watchStatus: status}
+    );
 
-  return NextResponse.json(annotation, {status: 200});
+    return NextResponse.json(annotation, {status: 200});
+  } catch {
+    return NextResponse.json(
+      {error: 'Failed to save to library'},
+      {status: 500}
+    );
+  }
 }

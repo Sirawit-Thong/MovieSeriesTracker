@@ -35,6 +35,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   const [isSaving, setIsSaving] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [error, setError] = useState<'addError' | 'changeStatusError' | 'removeError' | null>(null);
   const justAddedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cleanup on unmount — no setState in this effect (rule-safe)
@@ -91,6 +92,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   const addToLibrary = useCallback(async (status: string = 'WANT_TO_WATCH') => {
     if (!session?.user) return;
     setIsSaving(true);
+    setError(null);
     try {
       const res = await fetch('/api/annotations', {
         method: 'POST',
@@ -107,9 +109,11 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
         setJustAdded(true);
         if (justAddedTimer.current) clearTimeout(justAddedTimer.current);
         justAddedTimer.current = setTimeout(() => setJustAdded(false), 2000);
+      } else {
+        setError('addError');
       }
     } catch {
-      // Ignore errors
+      setError('addError');
     } finally {
       setIsSaving(false);
       setShowDropdown(false);
@@ -119,6 +123,7 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   const changeStatus = useCallback(async (newStatus: string) => {
     if (!session?.user || !annotation) return;
     setIsSaving(true);
+    setError(null);
     try {
       const res = await fetch(`/api/annotations/${annotation.id}`, {
         method: 'PUT',
@@ -130,9 +135,11 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
       if (res.ok) {
         const data = await res.json();
         setAnnotation(data);
+      } else {
+        setError('changeStatusError');
       }
     } catch {
-      // Ignore errors
+      setError('changeStatusError');
     } finally {
       setIsSaving(false);
       setShowDropdown(false);
@@ -142,15 +149,18 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   const removeFromLibrary = useCallback(async () => {
     if (!session?.user || !annotation) return;
     setIsSaving(true);
+    setError(null);
     try {
       const res = await fetch(`/api/annotations/${annotation.id}`, {
         method: 'DELETE',
       });
       if (res.ok) {
         setAnnotation(null);
+      } else {
+        setError('removeError');
       }
     } catch {
-      // Ignore errors
+      setError('removeError');
     } finally {
       setIsSaving(false);
       setShowDropdown(false);
@@ -170,24 +180,31 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
   // Not in library — show "Add to My Library" button
   if (!annotation) {
     return (
-      <button
-        type="button"
-        onClick={() => addToLibrary('WANT_TO_WATCH')}
-        disabled={isSaving}
-        className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
-      >
-        {isSaving ? (
-          <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-        ) : (
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
+      <div>
+        <button
+          type="button"
+          onClick={() => addToLibrary('WANT_TO_WATCH')}
+          disabled={isSaving}
+          className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+        >
+          {isSaving ? (
+            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+          ) : (
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+          )}
+          {justAdded ? t('added') : t('addToLibrary')}
+        </button>
+        {error && (
+          <p role="alert" className="mt-2 text-sm text-red-400">
+            {t(error)}
+          </p>
         )}
-        {justAdded ? t('added') : t('addToLibrary')}
-      </button>
+      </div>
     );
   }
 
@@ -217,6 +234,16 @@ export default function AddToLibraryButton({entityType, entityId}: AddToLibraryB
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
+
+      {justAdded && (
+        <span className="mt-1 block text-sm text-green-400">{t('added')}</span>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-400">
+          {t(error)}
+        </p>
+      )}
 
       {showDropdown && (
         <>
