@@ -1,15 +1,15 @@
 # State
 
 - Updated: 2026-12-15
-- Active phase: P1 security+validation bundle DONE + reviewer PASS — uncommitted on top of pushed 17b7fbd. Awaiting user commit/push word. Nothing in flight.
-- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). Bundle NOT live until pushed.
-- Working on: nothing. Modified: middleware.ts, lib/auth/config.ts, api/library/route.ts, api/library/save/route.ts, save/route.test.ts (+STATE.md). New: lib/auth/api-access.ts+.test.ts, lib/rate-limit/get-client-ip.ts+.test.ts, api/library/route.test.ts, docs/missions/2026-12-15-security-validation/.
-- Last gate: lint/typecheck/build exit 0; tests 67/67 (10 files). format:check red 140 (not in CI, untouched).
-- Blockers: none. Owed LIVE checks after this bundle deploys: (1) spoofed XFF/vercel-header curl vs rate-limited route; (2) banned session: /api/library→403, /api/auth/session+signout reachable, page→login redirect; (3) banned Google OAuth FIRST sign-in → banned=true immediately. Plus earlier smoke checks if not yet done: rating survives status change; flag-only header.
-- Next action: user word → CEO commits bundle (+docs commit), optionally pushes. Then backlog order: deps pin + next/cross-spawn audit PR (separate, lockfile churn) → library data-trust (error state+retry, real limit/total, title sort) → test bundle (merge cases in library route.test.ts harness, save 502/500/401, i18n parity, translation-sync, password) → AnnotationPanel merge → P2 cleanup. Tooling debt: extract real rate limiter + retire copy-test/dead duplicate; sweep remaining ~19 auth() throw sites to JSON 500.
+- Active phase: Bundle 1 (deps) DONE + reviewer PASS — uncommitted (4 files) on top of pushed 19c7bcf. Awaiting user commit/push word. Nothing in flight.
+- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). Bundle 1 not live until pushed (then Vercel switches to `npm ci`).
+- Working on: nothing. Modified: package.json, package-lock.json, vercel.json, next.config.mjs (+ this STATE.md, + docs/missions/2026-12-15-deps-bundle1/).
+- Last gate: npm ci / lint / typecheck / test 67/67 / build (Next 16.5.1) all exit 0 locally; prior commit CI green. format:check red 140 (not in CI, untouched).
+- Blockers: none. Owed live checks (owner): earlier smoke checks (rating-survives-status, flag header, spoofed-header curl, banned curls, banned OAuth first sign-in) + after Bundle 1 deploy: generic detail-page/auth smoke on Next 16.5.
+- Next action: user word → CEO commits Bundle 1 (code/config commit + docs commit) and pushes if authorized. Then Bundle 2 library data-trust (error-not-empty state+retry, limit/total contract, real title sort, stale banner clear). Queued decisions: PWA/SW strategy (next build --webpack vs replace next-pwa vs drop claim — SW absent in prod since Next 16 Turbopack default, A/B-proven pre-existing); prisma 7.10.1 dedicated bundle; Vercel Node pin (≥20.9 floor, currently unpinned); TmdbImage unoptimized-after-spread one-liner.
 
 ## Evidence
 
-- docs/missions/2026-12-15-security-validation/final.md — A–E criteria, reviewer PASS, owed live checks.
-- Prior: docs/missions/2026-12-15-verify-plan/final.md, docs/missions/2026-12-15-annotations-wipe/final.md. CI run 49453256182 (17b7fbd) SUCCESS.
-- Rescan backlog detail: P1 items 1-6 addressed except deps/audit (#3) and library 100-cap/silent-empty UI (#5) — see git history of STATE.md / mission records.
+- docs/missions/2026-12-15-deps-bundle1/final.md — steps A–E, reviewer PASS, audit 34→15 (criticals cleared; remaining = prisma chain ×5H + next-pwa chain ×3H/×7M, build-time only; nested-major correction noted: minimatch 10→11 + ajv-formats 3 nested, dev-only LOW accepted).
+- Prior: verify-plan / annotations-wipe / security-validation mission records. CI green on 17b7fbd and 19c7bcf.
+- Backlog detail (from 2026-12-15 rescan): Bundle 2 library data-trust → Bundle 3 tests (translation-sync first, then library merge harness cases, save 502/500, i18n parity, password) + auth sweep + rate-limiter extraction later → P2 cleanup (aria-pressed, mobile sign-out on profile, hardcoded strings incl. Library noImage key, dead WatchlistButton/.prettierrc key, AnnotationPanel decision, proxy rename after bump, SearchBar defer).
