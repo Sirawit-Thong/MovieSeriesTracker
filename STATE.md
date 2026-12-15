@@ -1,16 +1,15 @@
 # State
 
 - Updated: 2026-12-15
-- Active phase: all queued work DONE, reviewed, and COMMITTED locally by CEO at user authorization (4 commits on main, NOT pushed — Vercel deploys on push). Nothing in flight.
-- Production: LIVE https://movie-series-tracker.vercel.app/ — single-user intent, public sign-up open. NOTHING in this tree is live until pushed.
-- Working on: nothing. Modified tracked (9): PLAN.md, api/annotations/route.ts, api/library/route.ts, api/library/save/route.ts, layout/LanguageSwitcher.tsx, library/AddToLibraryButton.tsx, library/LibraryContent.tsx, messages/en.json, messages/th.json. Untracked: .opencode/skills/testing/, STATE.md, docs/missions/2026-12-15-verify-plan/ + 2026-12-15-annotations-wipe/, api/annotations/route.test.ts, api/library/save/route.test.ts.
-- Last gate: lint + typecheck + test 46/46 (7 files) + build all exit 0 on final tree (incl. both new test files; build warning = pre-existing middleware→proxy only). format:check red repo-wide (140 files, not in CI) — untouched by design.
-- Blockers: none. Owed post-deploy checks (user, on live site): (1) P0 smoke — set rating, change status, rating survives (and vice versa); (2) flag-only header — desktop+mobile show 🇺🇸/🇹🇭 only, active pill correct, switching routes, SR name still "EN: English"/"TH: ไทย".
-- Next action: user pushes main when ready (deploys to Vercel), runs the two post-deploy smoke checks (P0 rating-survives-status-change; flag-only header), then picks next backlog bundle (P1 list below).
-- Open questions / backlog: P1 = banned-API 403 (middleware.ts:75), GET /api/library param validation, library-merge tests QA rows 1-5 (src/app/api/library/route.test.ts), npm audit triage (critical: next, cross-spawn; `latest` tags), save-route 502/500/401 tests. P2 = stale tmdbSaveError banner, Added! relabel, title-sort-by-id, middleware→proxy (drop runtime:'nodejs'), .prettierrc ignorePatterns delete, dead WatchlistButton + unused i18n keys, hardcoded strings→i18n, SearchBar dedupe, AnnotationPanel merge (product), mobile header menu, rate-limit IP trust (host-dependent), library pagination (low: single-user), test coverage auth/password + translation-sync.
+- Active phase: P1 security+validation bundle DONE + reviewer PASS — uncommitted on top of pushed 17b7fbd. Awaiting user commit/push word. Nothing in flight.
+- Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). Bundle NOT live until pushed.
+- Working on: nothing. Modified: middleware.ts, lib/auth/config.ts, api/library/route.ts, api/library/save/route.ts, save/route.test.ts (+STATE.md). New: lib/auth/api-access.ts+.test.ts, lib/rate-limit/get-client-ip.ts+.test.ts, api/library/route.test.ts, docs/missions/2026-12-15-security-validation/.
+- Last gate: lint/typecheck/build exit 0; tests 67/67 (10 files). format:check red 140 (not in CI, untouched).
+- Blockers: none. Owed LIVE checks after this bundle deploys: (1) spoofed XFF/vercel-header curl vs rate-limited route; (2) banned session: /api/library→403, /api/auth/session+signout reachable, page→login redirect; (3) banned Google OAuth FIRST sign-in → banned=true immediately. Plus earlier smoke checks if not yet done: rating survives status change; flag-only header.
+- Next action: user word → CEO commits bundle (+docs commit), optionally pushes. Then backlog order: deps pin + next/cross-spawn audit PR (separate, lockfile churn) → library data-trust (error state+retry, real limit/total, title sort) → test bundle (merge cases in library route.test.ts harness, save 502/500/401, i18n parity, translation-sync, password) → AnnotationPanel merge → P2 cleanup. Tooling debt: extract real rate limiter + retire copy-test/dead duplicate; sweep remaining ~19 auth() throw sites to JSON 500.
 
 ## Evidence
 
-- docs/missions/2026-12-15-verify-plan/final.md — PLAN audit + 4 fixes + reviewer PASS.
-- docs/missions/2026-12-15-annotations-wipe/final.md — P0 red→fix→gate→reviewer PASS.
-- Flag-only: LanguageSwitcher diff 1+/2−, aria-hidden flag span, gate green (engineer report, CEO-verified diff). Browser check pending deploy (stated, not claimed).
+- docs/missions/2026-12-15-security-validation/final.md — A–E criteria, reviewer PASS, owed live checks.
+- Prior: docs/missions/2026-12-15-verify-plan/final.md, docs/missions/2026-12-15-annotations-wipe/final.md. CI run 49453256182 (17b7fbd) SUCCESS.
+- Rescan backlog detail: P1 items 1-6 addressed except deps/audit (#3) and library 100-cap/silent-empty UI (#5) — see git history of STATE.md / mission records.
