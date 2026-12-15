@@ -2,7 +2,8 @@
 
 import {useState, useEffect, useCallback, useRef} from 'react';
 import {useTranslations} from 'next-intl';
-import {useRouter} from '@/i18n/navigation';
+import {useSearchParams} from 'next/navigation';
+import {usePathname, useRouter} from '@/i18n/navigation';
 import {Link} from '@/i18n/navigation';
 import {useSession} from 'next-auth/react';
 import LibraryFilterBar, {type FilterType, type LibrarySortBy, type ViewMode} from '@/components/library/LibraryFilterBar';
@@ -23,6 +24,7 @@ type LibraryItem = {
   totalEpisodes: number | null;
   notes: string | null;
   watchDate: string | null;
+  createdAt?: string;
   updatedAt: string;
   source?: 'annotation' | 'watchlist';
   localizedTitle?: string;
@@ -35,6 +37,7 @@ type LibraryItem = {
     releaseDate: string | null;
     tmdbId: number;
     productionCountries: Array<{iso31661: string}>;
+    genres?: Array<{genreId: number}>;
   } | null;
   tvSeries: {
     id: number;
@@ -47,7 +50,18 @@ type LibraryItem = {
     numberOfEpisodes: number | null;
     tmdbId: number;
     productionCountries: Array<{iso31661: string}>;
+    genres?: Array<{genreId: number}>;
   } | null;
+};
+
+type LibraryStats = {
+  total: number;
+  byStatus: {WATCHED: number; WATCHING: number; WANT_TO_WATCH: number; DROPPED: number};
+  byType: {MOVIE: number; TV: number};
+  meanPersonalRating: number | null;
+  episodesWatched: number;
+  genres: Array<{id: number; name: string; count: number}>;
+  years: number[];
 };
 
 type TmdbSearchResponse = {
@@ -68,24 +82,82 @@ export default function LibraryContent({locale}: {locale: string}) {
   const tAnnotation = useTranslations('annotation');
   const tCommon = useTranslations('Common');
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const {data: session} = useSession();
 
+  // URL is the shareable source of truth at mount; later changes are written
+  // back by the sync effect below (back/forward re-init is not handled in v1).
+  const initialTypeParam = searchParams.get('entityType');
+  const initialFilterType: FilterType =
+    initialTypeParam === 'MOVIE' || initialTypeParam === 'TV' ? initialTypeParam : 'ALL';
+  const initialStatusParam = searchParams.get('status');
+  const initialFilterStatus =
+    initialStatusParam === 'WATCHED' ||
+    initialStatusParam === 'WATCHING' ||
+    initialStatusParam === 'WANT_TO_WATCH' ||
+    initialStatusParam === 'DROPPED'
+      ? initialStatusParam
+      : 'ALL';
+  const initialSearch = searchParams.get('search') ?? '';
+  const initialSortParam = searchParams.get('sortBy');
+  const initialSortBy: LibrarySortBy =
+    initialSortParam === 'rating' ||
+    initialSortParam === 'title' ||
+    initialSortParam === 'releaseDate' ||
+    initialSortParam === 'addedAt'
+      ? initialSortParam
+      : 'updatedAt';
+  const initialYearParam = Number(searchParams.get('year'));
+  const initialFilterYear =
+    Number.isInteger(initialYearParam) && initialYearParam >= 1800 && initialYearParam <= 2100
+      ? initialYearParam
+      : null;
+  const initialMinPersonalParam = Number(searchParams.get('minPersonalRating'));
+  const initialMinPersonalRating =
+    Number.isInteger(initialMinPersonalParam) &&
+    initialMinPersonalParam >= 1 &&
+    initialMinPersonalParam <= 5
+      ? initialMinPersonalParam
+      : null;
+  const initialMinTmdbParam = Number(searchParams.get('minTmdbRating'));
+  const initialMinTmdbRating =
+    Number.isFinite(initialMinTmdbParam) &&
+    searchParams.get('minTmdbRating') !== null &&
+    initialMinTmdbParam >= 0 &&
+    initialMinTmdbParam <= 10
+      ? initialMinTmdbParam
+      : null;
+  const initialFilterGenre = searchParams
+    .getAll('genre')
+    .map((v) => Number(v))
+    .filter((v) => Number.isInteger(v));
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filterType, setFilterType] = useState<FilterType>('ALL');
-  const [filterStatus, setFilterStatus] = useState<string>('ALL');
-  const [localSearch, setLocalSearch] = useState('');
-  const [sortBy, setSortBy] = useState<LibrarySortBy>('updatedAt');
+  const [filterType, setFilterType] = useState<FilterType>(initialFilterType);
+  const [filterStatus, setFilterStatus] = useState<string>(initialFilterStatus);
+  const [localSearch, setLocalSearch] = useState(initialSearch);
+  const [sortBy, setSortBy] = useState<LibrarySortBy>(initialSortBy);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  // Read-once migration: seed country from localStorage only when the URL
+  // carries none; the URL then owns the value, so nothing writes it back.
   const [filterCountry, setFilterCountry] = useState<string[]>(() => {
+    const fromUrl = searchParams.getAll('country');
+    if (fromUrl.length > 0) return fromUrl;
     if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem('library-country-filter');
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((v) => typeof v === 'string') : [];
     } catch { return []; }
   });
+  const [filterGenre, setFilterGenre] = useState<number[]>(initialFilterGenre);
+  const [filterYear, setFilterYear] = useState<number | null>(initialFilterYear);
+  const [minPersonalRating, setMinPersonalRating] = useState<number | null>(initialMinPersonalRating);
+  const [minTmdbRating, setMinTmdbRating] = useState<number | null>(initialMinTmdbRating);
+  const [stats, setStats] = useState<LibraryStats | null>(null);
   const [countries, setCountries] = useState<Array<{iso31661: string; name: string; movieCount: number; tvCount: number; totalCount: number}>>([]);
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [total, setTotal] = useState(0);
   const [nextOffset, setNextOffset] = useState(0); // server rows fetched so far
   const [isRefiltering, setIsRefiltering] = useState(false);
@@ -102,11 +174,20 @@ export default function LibraryContent({locale}: {locale: string}) {
       .catch(() => {});
   }, [session]);
 
+  // Stats are non-critical enrichment: any failure just hides the strip.
   useEffect(() => {
-    try {
-      localStorage.setItem('library-country-filter', JSON.stringify(filterCountry));
-    } catch {}
-  }, [filterCountry]);
+    if (!session?.user) return;
+    let cancelled = false;
+    fetch('/api/library/stats')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setStats(data as LibraryStats);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
 
   const [tmdbQuery, setTmdbQuery] = useState('');
   const [tmdbResults, setTmdbResults] = useState<TmdbSearchResponse | null>(null);
@@ -135,17 +216,59 @@ export default function LibraryContent({locale}: {locale: string}) {
   }, [localSearch]);
 
   const trimmedSearch = debouncedSearch.trim();
+  const genreKey = [...filterGenre].sort((a, b) => a - b).join(',');
   const hasActiveFilters =
     filterType !== 'ALL' ||
     filterStatus !== 'ALL' ||
     trimmedSearch !== '' ||
-    filterCountry.length > 0;
+    filterCountry.length > 0 ||
+    filterGenre.length > 0 ||
+    filterYear !== null ||
+    minPersonalRating !== null ||
+    minTmdbRating !== null;
   const activeFilterCount =
     (filterType !== 'ALL' ? 1 : 0) +
     (filterStatus !== 'ALL' ? 1 : 0) +
     (trimmedSearch !== '' ? 1 : 0) +
-    filterCountry.length;
+    filterCountry.length +
+    filterGenre.length +
+    (filterYear !== null ? 1 : 0) +
+    (minPersonalRating !== null ? 1 : 0) +
+    (minTmdbRating !== null ? 1 : 0);
   const hasMore = nextOffset < total;
+
+  // Persist filter state to the URL (debounced search settles first) so
+  // links are shareable. Skip when the serialized form already matches the
+  // current URL to avoid replace loops.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (filterType !== 'ALL') params.set('entityType', filterType);
+    if (filterStatus !== 'ALL') params.set('status', filterStatus);
+    if (trimmedSearch) params.set('search', trimmedSearch);
+    filterCountry.forEach((c) => params.append('country', c));
+    [...filterGenre].sort((a, b) => a - b).forEach((g) => params.append('genre', String(g)));
+    if (filterYear !== null) params.set('year', String(filterYear));
+    if (minPersonalRating !== null) params.set('minPersonalRating', String(minPersonalRating));
+    if (minTmdbRating !== null) params.set('minTmdbRating', String(minTmdbRating));
+    params.set('sortBy', sortBy);
+    const qs = params.toString();
+    if (qs === searchParams.toString()) return;
+    router.replace(`${pathname}${qs ? `?${qs}` : ''}`, {scroll: false});
+  }, [
+    filterType,
+    filterStatus,
+    trimmedSearch,
+    filterCountry,
+    filterGenre,
+    genreKey,
+    filterYear,
+    minPersonalRating,
+    minTmdbRating,
+    sortBy,
+    pathname,
+    router,
+    searchParams,
+  ]);
 
   async function fetchPage(offset: number, append: boolean) {
     const seq = ++fetchSeqRef.current;
@@ -160,6 +283,10 @@ export default function LibraryContent({locale}: {locale: string}) {
       if (filterStatus !== 'ALL') params.set('status', filterStatus);
       if (trimmedSearch) params.set('search', trimmedSearch);
       filterCountry.forEach((c) => params.append('country', c));
+      [...filterGenre].sort((a, b) => a - b).forEach((g) => params.append('genre', String(g)));
+      if (filterYear !== null) params.set('year', String(filterYear));
+      if (minPersonalRating !== null) params.set('minPersonalRating', String(minPersonalRating));
+      if (minTmdbRating !== null) params.set('minTmdbRating', String(minTmdbRating));
       params.set('sortBy', sortBy);
       params.set('locale', locale);
       params.set('limit', String(PAGE_SIZE));
@@ -206,7 +333,7 @@ export default function LibraryContent({locale}: {locale: string}) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchPage(0, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, filterType, filterStatus, debouncedSearch, filterCountry, sortBy, locale, reloadNonce]);
+  }, [session, filterType, filterStatus, debouncedSearch, filterCountry, genreKey, filterYear, minPersonalRating, minTmdbRating, sortBy, locale, reloadNonce]);
 
   const handleLoadMore = () => {
     if (isLoadingMore || isRefiltering || libraryError || !hasMore) return;
@@ -224,6 +351,10 @@ export default function LibraryContent({locale}: {locale: string}) {
     setLocalSearch('');
     setDebouncedSearch('');
     setFilterCountry([]);
+    setFilterGenre([]);
+    setFilterYear(null);
+    setMinPersonalRating(null);
+    setMinTmdbRating(null);
   };
 
   const handleRetry = () => setReloadNonce((n) => n + 1);
@@ -541,6 +672,16 @@ export default function LibraryContent({locale}: {locale: string}) {
         countries={countries}
         filterCountry={filterCountry}
         onFilterCountryChange={setFilterCountry}
+        genres={stats?.genres ?? []}
+        filterGenre={filterGenre}
+        onFilterGenreChange={setFilterGenre}
+        years={stats?.years ?? []}
+        filterYear={filterYear}
+        onFilterYearChange={setFilterYear}
+        minPersonalRating={minPersonalRating}
+        onMinPersonalRatingChange={setMinPersonalRating}
+        minTmdbRating={minTmdbRating}
+        onMinTmdbRatingChange={setMinTmdbRating}
         hasActiveFilters={hasActiveFilters}
         activeFilterCount={activeFilterCount}
         onClearAllFilters={handleClearAllFilters}
@@ -548,6 +689,52 @@ export default function LibraryContent({locale}: {locale: string}) {
         resultShown={items.length}
         isRefiltering={isRefiltering}
       />
+
+      {stats && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-foreground/70">
+          <span>
+            <span className="text-foreground/40">{t('statsTotal')}:</span>{' '}
+            <span className="text-foreground tabular-nums">{stats.total}</span>
+          </span>
+          <span>
+            <span className="text-foreground/40">{t('watched')}:</span>{' '}
+            <span className="text-foreground tabular-nums">{stats.byStatus.WATCHED}</span>
+          </span>
+          <span>
+            <span className="text-foreground/40">{t('statsMeanRating')}:</span>{' '}
+            <span className="text-foreground tabular-nums">
+              ★ {stats.meanPersonalRating != null ? stats.meanPersonalRating.toFixed(1) : '—'}
+            </span>
+          </span>
+          <span>
+            <span className="text-foreground/40">{t('episodeCount')}:</span>{' '}
+            <span className="text-foreground tabular-nums">{stats.episodesWatched}</span>
+          </span>
+          {stats.genres.slice(0, 3).length > 0 && (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-foreground/40">{t('statsTopGenres')}:</span>
+              {stats.genres.slice(0, 3).map((genre) => {
+                const selected = filterGenre.length === 1 && filterGenre[0] === genre.id;
+                return (
+                  <button
+                    key={genre.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setFilterGenre([genre.id])}
+                    className={`min-h-11 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                      selected
+                        ? 'border-primary/50 bg-primary/20 text-primary'
+                        : 'border-border text-foreground/60 hover:border-primary/30 hover:text-primary'
+                    }`}
+                  >
+                    {genre.name} ({genre.count})
+                  </button>
+                );
+              })}
+            </span>
+          )}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

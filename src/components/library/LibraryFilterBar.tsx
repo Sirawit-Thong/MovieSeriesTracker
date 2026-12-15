@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import CountryFilter from '@/components/media/CountryFilter';
+import GenreFilter, { type LibraryGenre } from '@/components/library/GenreFilter';
 import { getDisplayName } from '@/lib/i18n/country-names';
 
 export type FilterType = 'ALL' | 'MOVIE' | 'TV';
-export type LibrarySortBy = 'updatedAt' | 'rating' | 'title';
+export type LibrarySortBy = 'updatedAt' | 'rating' | 'title' | 'releaseDate' | 'addedAt';
 export type ViewMode = 'grid' | 'list';
 
 type Country = {
@@ -32,6 +33,16 @@ type LibraryFilterBarProps = {
   countries: Country[];
   filterCountry: string[];
   onFilterCountryChange: (codes: string[]) => void;
+  genres: LibraryGenre[];
+  filterGenre: number[];
+  onFilterGenreChange: (ids: number[]) => void;
+  years: number[];
+  filterYear: number | null;
+  onFilterYearChange: (year: number | null) => void;
+  minPersonalRating: number | null;
+  onMinPersonalRatingChange: (value: number | null) => void;
+  minTmdbRating: number | null;
+  onMinTmdbRatingChange: (value: number | null) => void;
   hasActiveFilters: boolean;
   activeFilterCount: number;
   onClearAllFilters: () => void;
@@ -60,6 +71,16 @@ export default function LibraryFilterBar({
   countries,
   filterCountry,
   onFilterCountryChange,
+  genres,
+  filterGenre,
+  onFilterGenreChange,
+  years,
+  filterYear,
+  onFilterYearChange,
+  minPersonalRating,
+  onMinPersonalRatingChange,
+  minTmdbRating,
+  onMinTmdbRatingChange,
   hasActiveFilters,
   activeFilterCount,
   onClearAllFilters,
@@ -171,7 +192,14 @@ export default function LibraryFilterBar({
     { value: 'updatedAt' as LibrarySortBy, label: t('sortUpdated') },
     { value: 'rating' as LibrarySortBy, label: t('sortRating') },
     { value: 'title' as LibrarySortBy, label: t('sortTitle') },
+    { value: 'releaseDate' as LibrarySortBy, label: t('sortReleaseDate') },
+    { value: 'addedAt' as LibrarySortBy, label: t('sortAdded') },
   ];
+
+  const genreName = (id: number) => genres.find((g) => g.id === id)?.name ?? String(id);
+
+  const selectClassName =
+    'min-h-11 px-3 rounded-lg border border-border bg-surface text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50';
 
   const statusLabel = (value: string) =>
     statusOptions.find((option) => option.value === value)?.label ?? value;
@@ -306,7 +334,7 @@ export default function LibraryFilterBar({
           {renderViewSegmented()}
         </div>
 
-        <div className="hidden md:flex items-center gap-3 pb-2">
+        <div className="hidden md:flex flex-wrap items-center gap-3 pb-2">
           <div className="flex items-center gap-2">
             <label htmlFor="library-status-filter" className="text-sm text-foreground/70">
               {t('status')}
@@ -353,6 +381,73 @@ export default function LibraryFilterBar({
             showCounts={false}
           />
 
+          <GenreFilter
+            genres={genres}
+            value={filterGenre}
+            onChange={onFilterGenreChange}
+            label={t('genre')}
+          />
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="library-year-filter" className="text-sm text-foreground/70">
+              {t('year')}
+            </label>
+            <select
+              id="library-year-filter"
+              value={filterYear ?? ''}
+              onChange={(e) => onFilterYearChange(e.target.value === '' ? null : Number(e.target.value))}
+              style={{ colorScheme: 'dark' }}
+              className={selectClassName}
+            >
+              <option value="">{t('allYears')}</option>
+              {years.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="library-min-personal-filter" className="text-sm text-foreground/70">
+              {t('yourRating')}
+            </label>
+            <select
+              id="library-min-personal-filter"
+              value={minPersonalRating ?? ''}
+              onChange={(e) => onMinPersonalRatingChange(e.target.value === '' ? null : Number(e.target.value))}
+              style={{ colorScheme: 'dark' }}
+              className={selectClassName}
+            >
+              <option value="">{t('allRatings')}</option>
+              {[3, 4, 5].map((value) => (
+                <option key={value} value={value}>
+                  {value}+
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="library-min-tmdb-filter" className="text-sm text-foreground/70">
+              {t('minTmdbRating')}
+            </label>
+            <select
+              id="library-min-tmdb-filter"
+              value={minTmdbRating ?? ''}
+              onChange={(e) => onMinTmdbRatingChange(e.target.value === '' ? null : Number(e.target.value))}
+              style={{ colorScheme: 'dark' }}
+              className={selectClassName}
+            >
+              <option value="">{t('allRatings')}</option>
+              {[6, 7, 8].map((value) => (
+                <option key={value} value={value}>
+                  {value}+
+                </option>
+              ))}
+            </select>
+          </div>
+
           {resultTotal > 0 && (
             <p className="ml-auto text-sm text-foreground/50">
               {t('showingResults', { shown: resultShown, total: resultTotal })}
@@ -396,6 +491,31 @@ export default function LibraryFilterBar({
               `country-${code}`,
             );
           })}
+          {filterGenre.map((id) =>
+            renderPill(
+              genreName(id),
+              () => onFilterGenreChange(filterGenre.filter((g) => g !== id)),
+              `genre-${id}`,
+            ),
+          )}
+          {filterYear !== null &&
+            renderPill(
+              `${t('year')}: ${filterYear}`,
+              () => onFilterYearChange(null),
+              'year',
+            )}
+          {minPersonalRating !== null &&
+            renderPill(
+              `${t('yourRating')}: ${minPersonalRating}+`,
+              () => onMinPersonalRatingChange(null),
+              'minPersonalRating',
+            )}
+          {minTmdbRating !== null &&
+            renderPill(
+              `${t('minTmdbRating')}: ${minTmdbRating}+`,
+              () => onMinTmdbRatingChange(null),
+              'minTmdbRating',
+            )}
           <button
             type="button"
             onClick={onClearAllFilters}
@@ -483,6 +603,80 @@ export default function LibraryFilterBar({
                   value={filterCountry}
                   onChange={onFilterCountryChange}
                 />
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-white mb-2">{t('genre')}</h3>
+                <GenreFilter
+                  variant="inline"
+                  genres={genres}
+                  value={filterGenre}
+                  onChange={onFilterGenreChange}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="library-sheet-year-filter" className="block text-sm font-medium text-white mb-2">
+                  {t('year')}
+                </label>
+                <select
+                  id="library-sheet-year-filter"
+                  value={filterYear ?? ''}
+                  onChange={(e) => onFilterYearChange(e.target.value === '' ? null : Number(e.target.value))}
+                  style={{ colorScheme: 'dark' }}
+                  className={`w-full ${selectClassName}`}
+                >
+                  <option value="">{t('allYears')}</option>
+                  {years.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-white mb-2">{t('yourRating')}</h3>
+                <div className="space-y-3">
+                  <div>
+                    <label htmlFor="library-sheet-min-personal-filter" className="block text-xs text-foreground/60 mb-1">
+                      {t('yourRating')}
+                    </label>
+                    <select
+                      id="library-sheet-min-personal-filter"
+                      value={minPersonalRating ?? ''}
+                      onChange={(e) => onMinPersonalRatingChange(e.target.value === '' ? null : Number(e.target.value))}
+                      style={{ colorScheme: 'dark' }}
+                      className={`w-full ${selectClassName}`}
+                    >
+                      <option value="">{t('allRatings')}</option>
+                      {[3, 4, 5].map((value) => (
+                        <option key={value} value={value}>
+                          {value}+
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="library-sheet-min-tmdb-filter" className="block text-xs text-foreground/60 mb-1">
+                      {t('minTmdbRating')}
+                    </label>
+                    <select
+                      id="library-sheet-min-tmdb-filter"
+                      value={minTmdbRating ?? ''}
+                      onChange={(e) => onMinTmdbRatingChange(e.target.value === '' ? null : Number(e.target.value))}
+                      style={{ colorScheme: 'dark' }}
+                      className={`w-full ${selectClassName}`}
+                    >
+                      <option value="">{t('allRatings')}</option>
+                      {[6, 7, 8].map((value) => (
+                        <option key={value} value={value}>
+                          {value}+
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
 
               <fieldset>

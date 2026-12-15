@@ -52,18 +52,24 @@ function makeMovie(
   id: number,
   title: string,
   productionCountries: Array<{ iso31661: string }> = [],
+  extra: {
+    genres?: Array<{ genreId: number }>;
+    voteAverage?: number | null;
+    releaseDate?: string | null;
+  } = {},
 ) {
   return {
     id,
     title,
     posterPath: null,
     backdropPath: null,
-    voteAverage: null,
+    voteAverage: extra.voteAverage ?? null,
     overview: null,
-    releaseDate: null,
+    releaseDate: extra.releaseDate ?? null,
     runtime: null,
     tmdbId: id,
     productionCountries,
+    genres: extra.genres ?? [],
   };
 }
 
@@ -71,19 +77,25 @@ function makeTvSeries(
   id: number,
   name: string,
   productionCountries: Array<{ iso31661: string }> = [],
+  extra: {
+    genres?: Array<{ genreId: number }>;
+    voteAverage?: number | null;
+    firstAirDate?: string | null;
+  } = {},
 ) {
   return {
     id,
     name,
     posterPath: null,
     backdropPath: null,
-    voteAverage: null,
+    voteAverage: extra.voteAverage ?? null,
     overview: null,
-    firstAirDate: null,
+    firstAirDate: extra.firstAirDate ?? null,
     numberOfSeasons: null,
     numberOfEpisodes: null,
     tmdbId: id,
     productionCountries,
+    genres: extra.genres ?? [],
   };
 }
 
@@ -494,10 +506,12 @@ describe('GET /api/library', () => {
     expect(movieArg.select).not.toHaveProperty('runtime');
     expect(movieArg.select.overview).toBe(true);
     expect(movieArg.select.productionCountries).toEqual({ select: { iso31661: true } });
+    expect(movieArg.select.genres).toEqual({ select: { genreId: true } });
     expect(tvArg.select).not.toHaveProperty('backdropPath');
     expect(tvArg.select).not.toHaveProperty('runtime');
     expect(tvArg.select.overview).toBe(true);
     expect(tvArg.select.productionCountries).toEqual({ select: { iso31661: true } });
+    expect(tvArg.select.genres).toEqual({ select: { genreId: true } });
   });
 
   it('returns 500 JSON when auth() rejects', async () => {
@@ -622,6 +636,177 @@ describe('GET /api/library', () => {
         .map((i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`)
         .sort(),
     ).toEqual(['MOVIE:1', 'MOVIE:9']);
+  });
+
+  it('filters by genre with OR within the facet before totalling', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('TV', 10)],
+      [makeMovie(1, 'Drama Comedy', [], { genres: [{ genreId: 18 }, { genreId: 35 }] })],
+      [makeTvSeries(10, 'Drama Series', [], { genres: [{ genreId: 18 }] })],
+    );
+
+    const onlyComedy = await (await GET(makeRequest('?genre=35'))).json();
+    expect(onlyComedy.total).toBe(1);
+    expect(
+      onlyComedy.items.map((i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`),
+    ).toEqual(['MOVIE:1']);
+
+    const either = await (await GET(makeRequest('?genre=18&genre=35'))).json();
+    expect(either.total).toBe(2);
+  });
+
+  it('combines country and genre filters with AND semantics', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('MOVIE', 2), makeAnnotation('TV', 10)],
+      [
+        makeMovie(1, 'Thai Drama', [{ iso31661: 'TH' }], { genres: [{ genreId: 18 }] }),
+        makeMovie(2, 'Thai Comedy', [{ iso31661: 'TH' }], { genres: [{ genreId: 35 }] }),
+      ],
+      [makeTvSeries(10, 'JP Drama Series', [{ iso31661: 'JP' }], { genres: [{ genreId: 18 }] })],
+    );
+
+    const body = await (await GET(makeRequest('?country=TH&genre=18'))).json();
+    expect(body.total).toBe(1);
+    expect(
+      body.items.map((i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`),
+    ).toEqual(['MOVIE:1']);
+  });
+
+  it('filters by exact release year across movie and TV dates', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('MOVIE', 2), makeAnnotation('TV', 10)],
+      [
+        makeMovie(1, 'Twenty Twenty Movie', [], { releaseDate: '2020-06-01T00:00:00.000Z' }),
+        makeMovie(2, 'Twenty Twenty One Movie', [], { releaseDate: '2021-06-01T00:00:00.000Z' }),
+      ],
+      [makeTvSeries(10, 'Twenty Twenty Series', [], { firstAirDate: '2020-01-15' })],
+    );
+
+    const body = await (await GET(makeRequest('?year=2020'))).json();
+    expect(body.total).toBe(2);
+    expect(
+      body.items
+        .map((i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`)
+        .sort(),
+    ).toEqual(['MOVIE:1', 'TV:10']);
+  });
+
+  it('filters by minPersonalRating, excluding nulls and including the boundary', async () => {
+    setupLibraryFixtures(
+      [
+        makeAnnotation('MOVIE', 1, { personalRating: 5 }),
+        makeAnnotation('MOVIE', 2, { personalRating: 3 }),
+        makeAnnotation('MOVIE', 3, { personalRating: null }),
+      ],
+      [makeMovie(1, 'Five'), makeMovie(2, 'Three'), makeMovie(3, 'Unrated')],
+      [],
+    );
+
+    const body = await (await GET(makeRequest('?minPersonalRating=3'))).json();
+    expect(body.total).toBe(2);
+    expect(body.items.map((i: { entityId: number }) => i.entityId).sort()).toEqual([1, 2]);
+  });
+
+  it('filters by minTmdbRating, excluding nulls and including the boundary', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('TV', 10), makeAnnotation('MOVIE', 2)],
+      [
+        makeMovie(1, 'High', [], { voteAverage: 7.5 }),
+        makeMovie(2, 'Unrated Movie', [], { voteAverage: null }),
+      ],
+      [makeTvSeries(10, 'Mid Series', [], { voteAverage: 6 })],
+    );
+
+    const boundary = await (await GET(makeRequest('?minTmdbRating=7.5'))).json();
+    expect(boundary.total).toBe(1);
+    expect(boundary.items[0].entityId).toBe(1);
+
+    const lower = await (await GET(makeRequest('?minTmdbRating=6'))).json();
+    expect(lower.total).toBe(2);
+  });
+
+  it('rejects invalid genre/year/minPersonalRating/minTmdbRating with 400 before any prisma call', async () => {
+    const badQueries = [
+      '?genre=abc',
+      '?genre=18.5',
+      '?year=1799',
+      '?year=2101',
+      '?year=abc',
+      '?year=2020.5',
+      '?minPersonalRating=0',
+      '?minPersonalRating=6',
+      '?minPersonalRating=2.5',
+      '?minPersonalRating=abc',
+      '?minTmdbRating=-1',
+      '?minTmdbRating=10.5',
+      '?minTmdbRating=abc',
+    ];
+    for (const query of badQueries) {
+      mocks.prisma.userAnnotation.findMany.mockClear();
+      const response = await GET(makeRequest(query));
+      expect(response.status, query).toBe(400);
+      expect(mocks.prisma.userAnnotation.findMany).not.toHaveBeenCalled();
+    }
+  });
+
+  it('sorts by releaseDate desc with nulls last and disjoint pages', async () => {
+    setupLibraryFixtures(
+      [makeAnnotation('MOVIE', 1), makeAnnotation('TV', 2), makeAnnotation('MOVIE', 3)],
+      [
+        makeMovie(1, 'New Movie', [], { releaseDate: '2024-01-01T00:00:00.000Z' }),
+        makeMovie(3, 'Undated Movie', [], { releaseDate: null }),
+      ],
+      [makeTvSeries(2, 'Older Series', [], { firstAirDate: '2023-01-01' })],
+    );
+
+    const page0 = await (await GET(makeRequest('?sortBy=releaseDate&limit=1&offset=0'))).json();
+    const page1 = await (await GET(makeRequest('?sortBy=releaseDate&limit=1&offset=1'))).json();
+    const page2 = await (await GET(makeRequest('?sortBy=releaseDate&limit=1&offset=2'))).json();
+
+    expect(page0.total).toBe(3);
+    expect(page0.items[0].entityId).toBe(1);
+    expect(page1.items[0].entityType).toBe('TV');
+    expect(page1.items[0].entityId).toBe(2);
+    expect(page2.items[0].entityId).toBe(3);
+    const seen = [...page0.items, ...page1.items, ...page2.items].map(
+      (i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`,
+    );
+    expect(new Set(seen).size).toBe(3);
+  });
+
+  it('sorts by addedAt (createdAt) desc with disjoint pages', async () => {
+    setupLibraryFixtures(
+      [
+        makeAnnotation('MOVIE', 1, {
+          createdAt: '2026-01-03T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        }),
+        makeAnnotation('MOVIE', 2, {
+          createdAt: '2026-01-02T00:00:00.000Z',
+          updatedAt: '2026-01-03T00:00:00.000Z',
+        }),
+        makeAnnotation('TV', 3, {
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-02T00:00:00.000Z',
+        }),
+      ],
+      [makeMovie(1, 'First Added'), makeMovie(2, 'Second Added')],
+      [makeTvSeries(3, 'Third Added')],
+    );
+
+    const page0 = await (await GET(makeRequest('?sortBy=addedAt&limit=1&offset=0'))).json();
+    const page1 = await (await GET(makeRequest('?sortBy=addedAt&limit=1&offset=1'))).json();
+    const page2 = await (await GET(makeRequest('?sortBy=addedAt&limit=1&offset=2'))).json();
+
+    expect(page0.items[0].entityId).toBe(1);
+    expect(page0.items[0].createdAt).toBe('2026-01-03T00:00:00.000Z');
+    expect(page1.items[0].entityId).toBe(2);
+    expect(page2.items[0].entityType).toBe('TV');
+    expect(page2.items[0].entityId).toBe(3);
+    const seen = [...page0.items, ...page1.items, ...page2.items].map(
+      (i: { entityType: string; entityId: number }) => `${i.entityType}:${i.entityId}`,
+    );
+    expect(new Set(seen).size).toBe(3);
   });
 
   it('returns 401 when auth resolves null and never queries annotations', async () => {
