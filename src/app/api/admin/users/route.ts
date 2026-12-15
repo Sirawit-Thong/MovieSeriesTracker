@@ -22,6 +22,7 @@ export async function GET(request: Request) {
     }
     const search = searchParams.get('search');
     const role = searchParams.get('role');
+    const banned = searchParams.get('banned');
     const skip = (page - 1) * PAGE_SIZE;
 
     const where: Record<string, unknown> = {};
@@ -34,8 +35,11 @@ export async function GET(request: Request) {
     if (role && ['USER', 'ADMIN'].includes(role)) {
       where.role = role;
     }
+    if (banned !== null && banned !== '') {
+      where.banned = banned === 'true';
+    }
 
-    const [users, total] = await Promise.all([
+    const [rawUsers, total] = await Promise.all([
       prisma.user.findMany({
         where,
         select: {
@@ -45,6 +49,14 @@ export async function GET(request: Request) {
           role: true,
           banned: true,
           createdAt: true,
+          _count: {
+            select: {userAnnotations: true, watchlists: true},
+          },
+          loginLogs: {
+            select: {createdAt: true},
+            orderBy: {createdAt: 'desc'},
+            take: 1,
+          },
         },
         orderBy: {createdAt: 'desc'},
         skip,
@@ -52,6 +64,11 @@ export async function GET(request: Request) {
       }),
       prisma.user.count({where}),
     ]);
+
+    const users = rawUsers.map(({loginLogs, ...user}) => ({
+      ...user,
+      lastLoginAt: loginLogs[0]?.createdAt ?? null,
+    }));
 
     return NextResponse.json({
       users,

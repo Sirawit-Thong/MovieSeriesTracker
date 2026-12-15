@@ -117,6 +117,12 @@ export default function AdminLoginHistoryPage() {
     setPage(1);
   }
 
+  const csvParams = new URLSearchParams({format: 'csv'});
+  if (debouncedSearch) csvParams.set('search', debouncedSearch);
+  if (method) csvParams.set('method', method);
+  if (success) csvParams.set('success', success);
+  const csvHref = `/api/admin/login-logs?${csvParams.toString()}`;
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="mb-8">
@@ -174,6 +180,12 @@ export default function AdminLoginHistoryPage() {
             </option>
           ))}
         </select>
+        <a
+          href={csvHref}
+          className="px-4 py-2 text-sm font-medium rounded-lg bg-surface border border-border text-foreground/80 hover:text-white transition-colors text-center"
+        >
+          {t('exportCsv')}
+        </a>
       </div>
 
       {error && (

@@ -127,7 +127,7 @@ export default async function HomePage({
       };
     },
     ['homepage-data', locale, String(SECTION_LIMIT)],
-    {revalidate: 3600},
+    {tags: ['homepage'], revalidate: 3600},
   );
   const data = await getCachedHomepageData();
 

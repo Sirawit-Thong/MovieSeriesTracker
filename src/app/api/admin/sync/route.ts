@@ -11,6 +11,7 @@ import {
   touchSyncHeartbeat,
 } from '@/lib/ingestion/sync-lock';
 import { TmdbClient } from '@/lib/tmdb/client';
+import { revalidateTag } from 'next/cache';
 
 export async function POST(request: Request) {
   try {
@@ -108,6 +109,10 @@ export async function POST(request: Request) {
         totalDuration,
         JSON.stringify(results),
       );
+
+      if (!cancelled) {
+        revalidateTag('homepage', { expire: 0 });
+      }
 
       return NextResponse.json({
         success: true,

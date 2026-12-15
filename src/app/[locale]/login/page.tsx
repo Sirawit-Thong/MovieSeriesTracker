@@ -141,15 +141,17 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="mt-6 text-center text-sm text-foreground/60">
-          {t('noAccount')}{' '}
-          <Link
-            href="/register"
-            className="text-primary hover:text-primary-hover font-medium transition-colors"
-          >
-            {t('createOne')}
-          </Link>
-        </p>
+        {process.env.NEXT_PUBLIC_ALLOW_REGISTRATION !== 'false' && (
+          <p className="mt-6 text-center text-sm text-foreground/60">
+            {t('noAccount')}{' '}
+            <Link
+              href="/register"
+              className="text-primary hover:text-primary-hover font-medium transition-colors"
+            >
+              {t('createOne')}
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

@@ -9,6 +9,14 @@ const log = createLogger('register');
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    if (process.env.ALLOW_REGISTRATION === 'false') {
+      return NextResponse.json(
+        {error: 'Registration is closed'},
+        {status: 403},
+      );
+    }
+
     const result = registerSchema.safeParse(body);
 
     if (!result.success) {

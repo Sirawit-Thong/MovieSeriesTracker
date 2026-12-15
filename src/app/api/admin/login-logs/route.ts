@@ -3,6 +3,12 @@ import {requireAdmin} from '@/lib/admin';
 import {parsePageParam} from '@/lib/admin-params';
 import prisma from '@/lib/db';
 
+function csvEscape(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const text = value instanceof Date ? value.toISOString() : String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 export async function GET(request: Request) {
   try {
     const auth = await requireAdmin();
@@ -31,6 +37,47 @@ export async function GET(request: Request) {
     }
     if (success !== null && success !== '') {
       where.success = success === 'true';
+    }
+
+    if (searchParams.get('format') === 'csv') {
+      const csvLogs = await prisma.loginLog.findMany({
+        where,
+        select: {
+          id: true,
+          userId: true,
+          email: true,
+          name: true,
+          method: true,
+          ip: true,
+          success: true,
+          reason: true,
+          createdAt: true,
+        },
+        orderBy: {createdAt: 'desc'},
+      });
+      const header = 'id,userId,email,name,method,ip,success,reason,createdAt';
+      const lines = csvLogs.map((log) =>
+        [
+          log.id,
+          log.userId,
+          log.email,
+          log.name,
+          log.method,
+          log.ip,
+          log.success,
+          log.reason,
+          log.createdAt,
+        ]
+          .map(csvEscape)
+          .join(','),
+      );
+      const filename = `login-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      return new NextResponse([header, ...lines].join('\n'), {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${filename}"`,
+        },
+      });
     }
 
     const [logs, total] = await Promise.all([

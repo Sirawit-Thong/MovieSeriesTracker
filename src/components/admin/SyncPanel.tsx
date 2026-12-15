@@ -6,6 +6,21 @@ import { Link } from '@/i18n/navigation';
 
 type EntityOption = 'all' | 'movies' | 'tv' | 'persons';
 
+type RunningSyncInfo = {
+  startedAt: string | null;
+  lastHeartbeatAt: string | null;
+};
+
+function formatElapsed(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes}m ${seconds}s`;
+  return `${seconds}s`;
+}
+
 type SyncResult = {
   success: boolean;
   message?: string;
@@ -24,6 +39,8 @@ export default function SyncPanel() {
   const [loading, setLoading] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [syncRunning, setSyncRunning] = useState(false);
+  const [runningInfo, setRunningInfo] = useState<RunningSyncInfo | null>(null);
+  const [pollNow, setPollNow] = useState<number | null>(null);
   const [result, setResult] = useState<SyncResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,9 +50,22 @@ export default function SyncPanel() {
       try {
         const res = await fetch('/api/admin/sync/status');
         if (!res.ok) return;
-        const data: { running: boolean } = await res.json();
+        const data: {
+          running: boolean;
+          startedAt?: string | null;
+          lastHeartbeatAt?: string | null;
+        } = await res.json();
         if (cancelled) return;
         setSyncRunning(!!data.running);
+        setRunningInfo(
+          data.running
+            ? {
+                startedAt: data.startedAt ?? null,
+                lastHeartbeatAt: data.lastHeartbeatAt ?? null,
+              }
+            : null,
+        );
+        setPollNow(Date.now());
         if (!data.running) setStopping(false);
       } catch {
         // silent — keep the last known state
@@ -175,6 +205,28 @@ export default function SyncPanel() {
           </button>
         )}
       </div>
+
+      {syncRunning && runningInfo?.startedAt && pollNow !== null && (
+        <p className="mt-3 text-sm text-foreground/60">
+          {t('syncPanel.startedAt')}:{' '}
+          {new Date(runningInfo.startedAt).toLocaleString()} ·{' '}
+          {t('syncPanel.elapsed')}:{' '}
+          {formatElapsed(pollNow - new Date(runningInfo.startedAt).getTime())}
+          {runningInfo.lastHeartbeatAt && (
+            <>
+              {' '}
+              · {t('syncPanel.lastHeartbeat')}:{' '}
+              {Math.max(
+                0,
+                Math.round(
+                  (pollNow - new Date(runningInfo.lastHeartbeatAt).getTime()) / 1000,
+                ),
+              )}
+              s {t('syncPanel.ago')}
+            </>
+          )}
+        </p>
+      )}
 
       {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
 

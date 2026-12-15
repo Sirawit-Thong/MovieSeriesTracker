@@ -337,7 +337,9 @@
       "users": "Users",
       "movies": "Movies",
       "tvSeries": "TV Series",
-      "persons": "Persons"
+      "persons": "Persons",
+      "annotations": "Annotations",
+      "watchlists": "Watchlists"
     },
     "recentUsers": "Recent Users",
     "viewAll": "View all",
@@ -352,7 +354,10 @@
     "admin": "ADMIN",
     "usersPage": {
       "title": "User Management",
-      "subtitle": "View and manage user accounts and roles."
+      "subtitle": "View and manage user accounts and roles.",
+      "annotations": "Annotations",
+      "watchlists": "Watchlists",
+      "lastLogin": "Last login"
     },
     "watchlistsPage": {
       "title": "Watchlist Management",
@@ -407,7 +412,18 @@
       "failed": "Failed",
       "cancelled": "Cancelled",
       "noLogs": "No sync logs found.",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "allStatuses": "All Statuses",
+      "allEntities": "All Entities",
+      "dateFrom": "From",
+      "dateTo": "To",
+      "details": "Details",
+      "hideDetails": "Hide details",
+      "rerun": "Rerun",
+      "rerunning": "Rerunning...",
+      "rerunTitle": "Rerun this entity with the default limit (all) \u2014 the original limit is not stored",
+      "rerunSuccess": "Sync started \u2014 see the sync panel on the dashboard",
+      "rerunFailed": "Failed to start sync"
     },
     "mediaPage": {
       "title": "Media Browser",
@@ -427,7 +443,19 @@
       "noResults": "No results found.",
       "delete": "Delete",
       "confirmDelete": "Delete this item?",
-      "deleteError": "Failed to delete item"
+      "deleteError": "Failed to delete item",
+      "staleFilter": "Staleness",
+      "allMedia": "All media",
+      "stale7d": "Stale 7d+",
+      "stale30d": "Stale 30d+",
+      "sort": "Sort",
+      "sortDefault": "Default (TMDB ID)",
+      "sortOldestFirst": "Oldest fetched first",
+      "resync": "Resync",
+      "resyncing": "Resyncing...",
+      "resyncDone": "Resynced",
+      "resyncFailed": "Resync failed",
+      "resyncLockNote": "Resync takes the global sync lock and waits for any running sync"
     },
     "syncPanel": {
       "title": "TMDB Sync",
@@ -448,7 +476,11 @@
       "viewHistory": "View sync history",
       "stop": "Stop",
       "stopping": "Stopping...",
-      "stopError": "Failed to stop the sync"
+      "stopError": "Failed to stop the sync",
+      "startedAt": "Started",
+      "elapsed": "Elapsed",
+      "lastHeartbeat": "Last heartbeat",
+      "ago": "ago"
     },
     "back": "Back",
     "delete": "Delete",
@@ -499,7 +531,9 @@
     "staleMovie": "movies",
     "staleTv": "TV",
     "stalePerson": "persons",
-    "failedLogins": "Failed Logins (7d)"
+    "failedLogins": "Failed Logins (7d)",
+    "failedSyncs": "Failed Syncs (7d)",
+    "exportCsv": "Export CSV"
   },
   "CountryFilter": {
     "label": "Country",

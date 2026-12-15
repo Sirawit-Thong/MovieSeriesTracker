@@ -24,23 +24,55 @@ export async function GET(request: Request) {
       return NextResponse.json({error: 'Invalid type'}, {status: 400});
     }
 
-    const where: Record<string, unknown> = {};
+    const staleDaysParam = searchParams.get('staleDays');
+    let staleCutoff: Date | null = null;
+    if (staleDaysParam !== null && staleDaysParam !== '') {
+      const staleDays = Number(staleDaysParam);
+      if (!Number.isInteger(staleDays) || staleDays < 0) {
+        return NextResponse.json({error: 'Invalid staleDays parameter'}, {status: 400});
+      }
+      staleCutoff = new Date(Date.now() - staleDays * 24 * 60 * 60 * 1000);
+    }
+
+    const sortBy = searchParams.get('sortBy');
+    const orderBy =
+      sortBy === 'lastFetchedAt'
+        ? {lastFetchedAt: {sort: 'asc', nulls: 'first'} as const}
+        : {tmdbId: 'desc' as const};
+
+    const conditions: Record<string, unknown>[] = [];
     if (search) {
       if (type === 'movies') {
-        where.OR = [
-          {title: {contains: search, mode: 'insensitive'}},
-          {originalTitle: {contains: search, mode: 'insensitive'}},
-        ];
+        conditions.push({
+          OR: [
+            {title: {contains: search, mode: 'insensitive'}},
+            {originalTitle: {contains: search, mode: 'insensitive'}},
+          ],
+        });
       } else if (type === 'tv') {
-        where.OR = [
-          {name: {contains: search, mode: 'insensitive'}},
-          {originalName: {contains: search, mode: 'insensitive'}},
-        ];
+        conditions.push({
+          OR: [
+            {name: {contains: search, mode: 'insensitive'}},
+            {originalName: {contains: search, mode: 'insensitive'}},
+          ],
+        });
       } else {
-        where.OR = [
-          {name: {contains: search, mode: 'insensitive'}},
-        ];
+        conditions.push({
+          OR: [{name: {contains: search, mode: 'insensitive'}}],
+        });
       }
+    }
+    if (staleCutoff) {
+      // Null lastFetchedAt counts as stale (never fetched), matching the
+      // dashboard's stale-content counts in admin/page.tsx.
+      conditions.push({
+        OR: [{lastFetchedAt: null}, {lastFetchedAt: {lt: staleCutoff}}],
+      });
+    }
+
+    const where: Record<string, unknown> = {};
+    if (conditions.length > 0) {
+      where.AND = conditions;
     }
 
     let items: unknown[];
@@ -55,7 +87,7 @@ export async function GET(request: Request) {
             releaseDate: true, voteAverage: true, posterPath: true,
             lastFetchedAt: true,
           },
-          orderBy: {tmdbId: 'desc'},
+          orderBy,
           skip, take: pageSize,
         }),
         prisma.movie.count({where}),
@@ -71,7 +103,7 @@ export async function GET(request: Request) {
             firstAirDate: true, voteAverage: true, posterPath: true,
             lastFetchedAt: true,
           },
-          orderBy: {tmdbId: 'desc'},
+          orderBy,
           skip, take: pageSize,
         }),
         prisma.tvSeries.count({where}),
@@ -86,7 +118,7 @@ export async function GET(request: Request) {
             id: true, tmdbId: true, name: true, profilePath: true,
             knownForDepartment: true, lastFetchedAt: true,
           },
-          orderBy: {tmdbId: 'desc'},
+          orderBy,
           skip, take: pageSize,
         }),
         prisma.person.count({where}),

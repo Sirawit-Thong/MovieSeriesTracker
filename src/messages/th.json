@@ -337,7 +337,9 @@
       "users": "ผู้ใช้",
       "movies": "ภาพยนตร์",
       "tvSeries": "ซีรีส์",
-      "persons": "บุคคล"
+      "persons": "บุคคล",
+      "annotations": "ความคิดเห็น",
+      "watchlists": "Watchlist"
     },
     "recentUsers": "ผู้ใช้ล่าสุด",
     "viewAll": "ดูทั้งหมด",
@@ -352,7 +354,10 @@
     "admin": "แอดมิน",
     "usersPage": {
       "title": "จัดการผู้ใช้",
-      "subtitle": "ดูและจัดการบัญชีผู้ใช้และบทบาท"
+      "subtitle": "ดูและจัดการบัญชีผู้ใช้และบทบาท",
+      "annotations": "ความคิดเห็น",
+      "watchlists": "Watchlist",
+      "lastLogin": "เข้าสู่ระบบล่าสุด"
     },
     "watchlistsPage": {
       "title": "จัดการ Watchlist",
@@ -407,7 +412,18 @@
       "failed": "ล้มเหลว",
       "cancelled": "ถูกยกเลิก",
       "noLogs": "ไม่พบประวัติการซิงค์",
-      "unknown": "ไม่ทราบ"
+      "unknown": "ไม่ทราบ",
+      "allStatuses": "ทุกสถานะ",
+      "allEntities": "ทุกประเภท",
+      "dateFrom": "จากวันที่",
+      "dateTo": "ถึงวันที่",
+      "details": "รายละเอียด",
+      "hideDetails": "ซ่อนรายละเอียด",
+      "rerun": "รันซ้ำ",
+      "rerunning": "กำลังรัน...",
+      "rerunTitle": "รันซิงค์ประเภทนี้ซ้ำด้วยขีดจำกัดเริ่มต้น (ทั้งหมด) เนื่องจากขีดจำกัดเดิมไม่ได้ถูกจัดเก็บไว้",
+      "rerunSuccess": "เริ่มซิงค์แล้ว ดูที่แผงซิงค์ในแดชบอร์ด",
+      "rerunFailed": "เริ่มซิงค์ไม่สำเร็จ"
     },
     "mediaPage": {
       "title": "คลังสื่อ",
@@ -427,7 +443,19 @@
       "noResults": "ไม่พบผลลัพธ์",
       "delete": "ลบ",
       "confirmDelete": "ยืนยันการลบรายการนี้?",
-      "deleteError": "ลบไม่สำเร็จ"
+      "deleteError": "ลบไม่สำเร็จ",
+      "staleFilter": "ข้อมูลเก่า",
+      "allMedia": "สื่อทั้งหมด",
+      "stale7d": "เก่าเกิน 7 วัน",
+      "stale30d": "เก่าเกิน 30 วัน",
+      "sort": "เรียงตาม",
+      "sortDefault": "ค่าเริ่มต้น (TMDB ID)",
+      "sortOldestFirst": "ดึงข้อมูลเก่าที่สุดก่อน",
+      "resync": "ซิงค์ใหม่",
+      "resyncing": "กำลังซิงค์...",
+      "resyncDone": "ซิงค์สำเร็จ",
+      "resyncFailed": "ซิงค์ไม่สำเร็จ",
+      "resyncLockNote": "การซิงค์ใหม่จะใช้การล็อกซิงค์ทั่วระบบและรอคิวงานที่กำลังทำงานอยู่"
     },
     "syncPanel": {
       "title": "ซิงค์ TMDB",
@@ -448,7 +476,11 @@
       "viewHistory": "ดูประวัติการซิงค์",
       "stop": "หยุด",
       "stopping": "กำลังหยุด...",
-      "stopError": "หยุดการซิงค์ไม่สำเร็จ"
+      "stopError": "หยุดการซิงค์ไม่สำเร็จ",
+      "startedAt": "เริ่มเมื่อ",
+      "elapsed": "เวลาที่ทำงาน",
+      "lastHeartbeat": "Heartbeat ล่าสุด",
+      "ago": "ที่แล้ว"
     },
     "back": "กลับ",
     "delete": "ลบ",
@@ -499,7 +531,9 @@
     "staleMovie": "ภาพยนตร์",
     "staleTv": "ซีรีส์",
     "stalePerson": "บุคคล",
-    "failedLogins": "เข้าสู่ระบบล้มเหลว (7 วัน)"
+    "failedLogins": "เข้าสู่ระบบล้มเหลว (7 วัน)",
+    "failedSyncs": "ซิงค์ล้มเหลว (7 วัน)",
+    "exportCsv": "ส่งออก CSV"
   },
   "CountryFilter": {
     "label": "ประเทศ",

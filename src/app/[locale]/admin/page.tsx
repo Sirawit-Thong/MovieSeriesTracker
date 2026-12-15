@@ -13,17 +13,21 @@ type AdminPageProps = {
 async function loadDashboardData() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  const [stats, recentUsers, lastSync, runningSyncs, bannedUserCount, staleMovies, staleTv, stalePersons, failedLogins] = await Promise.all([
+  const [stats, recentUsers, lastSync, runningSyncs, bannedUserCount, staleMovies, staleTv, stalePersons, failedLogins, failedSyncs] = await Promise.all([
     Promise.all([
       prisma.user.count(),
       prisma.movie.count(),
       prisma.tvSeries.count(),
       prisma.person.count(),
-    ]).then(([users, movies, tvSeries, persons]) => ({
+      prisma.userAnnotation.count(),
+      prisma.watchlist.count(),
+    ]).then(([users, movies, tvSeries, persons, annotations, watchlists]) => ({
       users,
       movies,
       tvSeries,
       persons,
+      annotations,
+      watchlists,
     })),
     prisma.user.findMany({
       select: {
@@ -43,9 +47,10 @@ async function loadDashboardData() {
     prisma.tvSeries.count({where: {OR: [{lastFetchedAt: null}, {lastFetchedAt: {lt: sevenDaysAgo}}]}}),
     prisma.person.count({where: {OR: [{lastFetchedAt: null}, {lastFetchedAt: {lt: sevenDaysAgo}}]}}),
     prisma.loginLog.count({where: {success: false, createdAt: {gte: sevenDaysAgo}}}),
+    prisma.syncLog.count({where: {status: 'failed', startedAt: {gte: sevenDaysAgo}}}),
   ]);
 
-  return {stats, recentUsers, lastSync, runningSyncs, bannedUserCount, staleMovies, staleTv, stalePersons, failedLogins};
+  return {stats, recentUsers, lastSync, runningSyncs, bannedUserCount, staleMovies, staleTv, stalePersons, failedLogins, failedSyncs};
 }
 
 export default async function AdminDashboardPage({params}: AdminPageProps) {
@@ -54,13 +59,15 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
 
   const t = await getTranslations('Admin');
 
-  const {stats, recentUsers, lastSync, runningSyncs, bannedUserCount, staleMovies, staleTv, stalePersons, failedLogins} = await loadDashboardData();
+  const {stats, recentUsers, lastSync, runningSyncs, bannedUserCount, staleMovies, staleTv, stalePersons, failedLogins, failedSyncs} = await loadDashboardData();
 
   const statCards = [
     {label: t('stats.users'), value: stats.users, href: '/admin/users'},
     {label: t('stats.movies'), value: stats.movies, href: '/admin/media?type=movies'},
     {label: t('stats.tvSeries'), value: stats.tvSeries, href: '/admin/media?type=tv'},
     {label: t('stats.persons'), value: stats.persons, href: '/admin/media?type=persons'},
+    {label: t('stats.annotations'), value: stats.annotations, href: '/admin/annotations'},
+    {label: t('stats.watchlists'), value: stats.watchlists, href: '/admin/watchlists'},
   ];
 
   const adminSections = [
@@ -135,7 +142,7 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
         {statCards.map((card) => (
           <Link
             key={card.label}
@@ -225,6 +232,16 @@ export default async function AdminDashboardPage({params}: AdminPageProps) {
             <p className="text-sm font-medium text-foreground/60">{t('failedLogins')}</p>
             <p className={`mt-2 text-2xl font-bold ${failedLogins > 0 ? 'text-red-400' : 'text-white'}`}>
               {failedLogins.toLocaleString()}
+            </p>
+          </Link>
+
+          <Link
+            href="/admin/sync-history"
+            className="bg-surface border border-border rounded-xl p-4 hover:border-primary/40 transition-colors"
+          >
+            <p className="text-sm font-medium text-foreground/60">{t('failedSyncs')}</p>
+            <p className={`mt-2 text-2xl font-bold ${failedSyncs > 0 ? 'text-red-400' : 'text-white'}`}>
+              {failedSyncs.toLocaleString()}
             </p>
           </Link>
         </div>

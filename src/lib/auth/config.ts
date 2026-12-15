@@ -137,6 +137,31 @@ export const {handlers, auth, signIn, signOut} = NextAuth({
   },
   providers,
   callbacks: {
+    // callbacks.signIn runs before the adapter creates a user (verified in
+    // @auth/core lib/actions/callback/index.js: handleAuthorized is awaited
+    // before handleLoginOrRegister), so rejecting here creates no orphan
+    // user/account row that could bypass the gate on retry.
+    async signIn({user, account}) {
+      if (process.env.ALLOW_REGISTRATION !== 'false') return true;
+      if (!account || account.provider === 'credentials') return true;
+
+      const linkedAccount = await prisma.account.findFirst({
+        where: {
+          provider: account.provider,
+          providerAccountId: account.providerAccountId,
+        },
+        select: {id: true},
+      });
+      if (linkedAccount) return true;
+
+      const email = user.email?.toLowerCase();
+      if (!email) return false;
+      const existingUser = await prisma.user.findFirst({
+        where: {email: {equals: email, mode: 'insensitive'}},
+        select: {id: true},
+      });
+      return existingUser !== null;
+    },
     async jwt({token, user, account}) {
       if (user) {
         token.id = user.id;

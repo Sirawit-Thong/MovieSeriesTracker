@@ -15,6 +15,11 @@ type User = {
   role: string;
   banned: boolean;
   createdAt: string;
+  _count: {
+    userAnnotations: number;
+    watchlists: number;
+  };
+  lastLoginAt: string | null;
 };
 
 type UsersResponse = {
@@ -35,16 +40,18 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [role, setRole] = useState('');
+  const [banned, setBanned] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchUsers = useCallback(
-    async (p: number, searchQuery: string, roleFilter: string) => {
+    async (p: number, searchQuery: string, roleFilter: string, bannedFilter: string) => {
       try {
         const params = new URLSearchParams({page: String(p)});
         if (searchQuery) params.set('search', searchQuery);
         if (roleFilter) params.set('role', roleFilter);
+        if (bannedFilter) params.set('banned', bannedFilter);
         const res = await fetch(`/api/admin/users?${params.toString()}`);
         if (res.ok) {
           const nextData: UsersResponse = await res.json();
@@ -60,7 +67,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchUsers(page, debouncedSearch, role)
+    fetchUsers(page, debouncedSearch, role, banned)
       .then((nextData) => {
         if (!cancelled) {
           if (nextData) {
@@ -80,7 +87,7 @@ export default function AdminUsersPage() {
     return () => {
       cancelled = true;
     };
-  }, [page, fetchUsers, debouncedSearch, role, t]);
+  }, [page, fetchUsers, debouncedSearch, role, banned, t]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -100,6 +107,11 @@ export default function AdminUsersPage() {
     setPage(1);
   }
 
+  function handleBannedFilter(e: React.ChangeEvent<HTMLSelectElement>) {
+    setBanned(e.target.value);
+    setPage(1);
+  }
+
   async function handleRoleChange(userId: string, newRole: string) {
     setUpdatingId(userId);
     try {
@@ -111,7 +123,7 @@ export default function AdminUsersPage() {
 
       if (res.ok) {
         setActionError(null);
-        const nextData = await fetchUsers(page, debouncedSearch, role);
+        const nextData = await fetchUsers(page, debouncedSearch, role, banned);
         if (nextData) {
           setData(nextData);
           setError(null);
@@ -139,7 +151,7 @@ export default function AdminUsersPage() {
 
       if (res.ok) {
         setActionError(null);
-        const nextData = await fetchUsers(page, debouncedSearch, role);
+        const nextData = await fetchUsers(page, debouncedSearch, role, banned);
         if (nextData) {
           setData(nextData);
           setError(null);
@@ -166,7 +178,7 @@ export default function AdminUsersPage() {
       if (res.ok) {
         setDeleteConfirmId(null);
         setActionError(null);
-        const nextData = await fetchUsers(page, debouncedSearch, role);
+        const nextData = await fetchUsers(page, debouncedSearch, role, banned);
         if (nextData) {
           setData(nextData);
           setError(null);
@@ -240,6 +252,16 @@ export default function AdminUsersPage() {
           <option value="USER">{t('user')}</option>
           <option value="ADMIN">{t('admin')}</option>
         </select>
+        <select
+          value={banned}
+          onChange={handleBannedFilter}
+          aria-label={t('status')}
+          className="px-3 py-2 text-sm rounded-lg bg-background border border-border text-foreground focus:outline-none focus:border-primary/50 transition-colors"
+        >
+          <option value="">{t('loginHistoryPage.allStatuses')}</option>
+          <option value="true">{t('banned')}</option>
+          <option value="false">{t('active')}</option>
+        </select>
       </div>
 
       {(error || actionError) && (
@@ -266,6 +288,15 @@ export default function AdminUsersPage() {
                   {t('status')}
                 </th>
                 <th className="text-left px-6 py-3 text-foreground/50 font-medium">
+                  {t('usersPage.annotations')}
+                </th>
+                <th className="text-left px-6 py-3 text-foreground/50 font-medium">
+                  {t('usersPage.watchlists')}
+                </th>
+                <th className="text-left px-6 py-3 text-foreground/50 font-medium">
+                  {t('usersPage.lastLogin')}
+                </th>
+                <th className="text-left px-6 py-3 text-foreground/50 font-medium">
                   {t('joined')}
                 </th>
                 <th className="text-right px-6 py-3 text-foreground/50 font-medium">
@@ -276,7 +307,7 @@ export default function AdminUsersPage() {
             <tbody>
               {loading && !data && (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={9}>
                     <AdminSpinner label={t('loadingUsers')} />
                   </td>
                 </tr>
@@ -319,6 +350,15 @@ export default function AdminUsersPage() {
                     >
                       {user.banned ? t('banned') : t('active')}
                     </span>
+                  </td>
+                  <td className="px-6 py-3 text-foreground/70">
+                    {(user._count?.userAnnotations ?? 0).toLocaleString()}
+                  </td>
+                  <td className="px-6 py-3 text-foreground/70">
+                    {(user._count?.watchlists ?? 0).toLocaleString()}
+                  </td>
+                  <td className="px-6 py-3 text-foreground/60">
+                    {formatDate(user.lastLoginAt, locale)}
                   </td>
                   <td className="px-6 py-3 text-foreground/60">
                     {formatDate(user.createdAt, locale)}
@@ -375,7 +415,7 @@ export default function AdminUsersPage() {
               ))}
               {data && data.users.length === 0 && (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={9}>
                     <AdminEmptyState message={t('noUsers')} />
                   </td>
                 </tr>

@@ -15,7 +15,7 @@ export async function GET() {
 
     const running = await prisma.syncLog.findFirst({
       where: { status: 'running' },
-      select: { id: true, entity: true, startedAt: true },
+      select: { id: true, entity: true, startedAt: true, lastHeartbeatAt: true },
       orderBy: { startedAt: 'desc' },
     });
 
@@ -24,6 +24,7 @@ export async function GET() {
       syncLogId: running?.id ?? null,
       entity: running?.entity ?? null,
       startedAt: running?.startedAt ?? null,
+      lastHeartbeatAt: running?.lastHeartbeatAt ?? null,
     });
   } catch (error) {
     console.error('[admin:sync:status]', error);

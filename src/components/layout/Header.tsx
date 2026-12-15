@@ -209,12 +209,14 @@ export default function Header() {
               >
                 {t('signIn')}
               </Link>
-              <Link
-                href="/register"
-                className="px-4 py-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg transition-colors"
-              >
-                {t('signUp')}
-              </Link>
+              {process.env.NEXT_PUBLIC_ALLOW_REGISTRATION !== 'false' && (
+                <Link
+                  href="/register"
+                  className="px-4 py-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg transition-colors"
+                >
+                  {t('signUp')}
+                </Link>
+              )}
             </>
           )}
         </div>

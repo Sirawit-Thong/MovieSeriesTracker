@@ -19,7 +19,7 @@ type MediaItem = {
   firstAirDate?: string;
   voteAverage: number | null;
   department?: string;
-  lastFetchedAt: string;
+  lastFetchedAt: string | null;
 };
 
 type MediaResponse = {
@@ -32,13 +32,74 @@ type MediaResponse = {
 
 type MediaType = 'movie' | 'tv' | 'person';
 
+function ResyncCell({
+  type,
+  tmdbId,
+  onDone,
+}: {
+  type: MediaType;
+  tmdbId: number;
+  onDone?: () => void;
+}) {
+  const t = useTranslations('Admin');
+  const locale = useLocale();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
+
+  async function handleResync() {
+    setBusy(true);
+    setMessage(null);
+    setIsError(false);
+    try {
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({type, tmdbId, locale}),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setMessage(t('mediaPage.resyncDone'));
+        onDone?.();
+      } else {
+        setIsError(true);
+        setMessage(body.message ?? body.error ?? t('mediaPage.resyncFailed'));
+      }
+    } catch {
+      setIsError(true);
+      setMessage(t('mediaPage.resyncFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <button
+        type="button"
+        onClick={handleResync}
+        disabled={busy}
+        title={t('mediaPage.resyncLockNote')}
+        className="px-2.5 py-1 text-xs font-medium rounded-lg bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {busy ? t('mediaPage.resyncing') : t('mediaPage.resync')}
+      </button>
+      {message && (
+        <span className={`text-xs ${isError ? 'text-red-400' : 'text-green-400'}`}>
+          {message}
+        </span>
+      )}
+    </div>
+  );
+}
+
 const TYPE_TABS: {value: MediaType; labelKey: string}[] = [
   {value: 'movie', labelKey: 'movies'},
   {value: 'tv', labelKey: 'tvSeries'},
   {value: 'person', labelKey: 'persons'},
 ];
 
-function MovieTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void}) {
+function MovieTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void; onResyncDone: () => void}) {
   return (
     <table className="w-full text-sm">
       <thead>
@@ -92,12 +153,15 @@ function MovieTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: 
               {formatDate(item.lastFetchedAt, locale)}
             </td>
             <td className="px-6 py-3">
-              <ConfirmButton
-                onConfirm={() => onDelete(item)}
-                confirmLabel={t('mediaPage.confirmDelete')}
-              >
-                {t('mediaPage.delete')}
-              </ConfirmButton>
+              <div className="flex flex-col items-start gap-2">
+                <ConfirmButton
+                  onConfirm={() => onDelete(item)}
+                  confirmLabel={t('mediaPage.confirmDelete')}
+                >
+                  {t('mediaPage.delete')}
+                </ConfirmButton>
+                <ResyncCell type="movie" tmdbId={item.tmdbId} onDone={onResyncDone} />
+              </div>
             </td>
           </tr>
         ))}
@@ -106,7 +170,7 @@ function MovieTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: 
   );
 }
 
-function TvTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void}) {
+function TvTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void; onResyncDone: () => void}) {
   return (
     <table className="w-full text-sm">
       <thead>
@@ -160,12 +224,15 @@ function TvTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: str
               {formatDate(item.lastFetchedAt, locale)}
             </td>
             <td className="px-6 py-3">
-              <ConfirmButton
-                onConfirm={() => onDelete(item)}
-                confirmLabel={t('mediaPage.confirmDelete')}
-              >
-                {t('mediaPage.delete')}
-              </ConfirmButton>
+              <div className="flex flex-col items-start gap-2">
+                <ConfirmButton
+                  onConfirm={() => onDelete(item)}
+                  confirmLabel={t('mediaPage.confirmDelete')}
+                >
+                  {t('mediaPage.delete')}
+                </ConfirmButton>
+                <ResyncCell type="tv" tmdbId={item.tmdbId} onDone={onResyncDone} />
+              </div>
             </td>
           </tr>
         ))}
@@ -174,7 +241,7 @@ function TvTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: str
   );
 }
 
-function PersonTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void}) {
+function PersonTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void; onResyncDone: () => void}) {
   return (
     <table className="w-full text-sm">
       <thead>
@@ -220,12 +287,15 @@ function PersonTable({items, t, locale, onDelete}: {items: MediaItem[]; t: (key:
               {formatDate(item.lastFetchedAt, locale)}
             </td>
             <td className="px-6 py-3">
-              <ConfirmButton
-                onConfirm={() => onDelete(item)}
-                confirmLabel={t('mediaPage.confirmDelete')}
-              >
-                {t('mediaPage.delete')}
-              </ConfirmButton>
+              <div className="flex flex-col items-start gap-2">
+                <ConfirmButton
+                  onConfirm={() => onDelete(item)}
+                  confirmLabel={t('mediaPage.confirmDelete')}
+                >
+                  {t('mediaPage.delete')}
+                </ConfirmButton>
+                <ResyncCell type="person" tmdbId={item.tmdbId} onDone={onResyncDone} />
+              </div>
             </td>
           </tr>
         ))}
@@ -247,16 +317,20 @@ export default function AdminMediaPage() {
   const [mediaType, setMediaType] = useState<MediaType>(initialType);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [staleDays, setStaleDays] = useState('');
+  const [sortBy, setSortBy] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const fetchMedia = useCallback(
-    async (p: number, type: MediaType, q: string) => {
+    async (p: number, type: MediaType, q: string, stale: string, sort: string) => {
       try {
         const params = new URLSearchParams({
           page: String(p),
           type,
         });
         if (q) params.set('q', q);
+        if (stale) params.set('staleDays', stale);
+        if (sort) params.set('sortBy', sort);
         const res = await fetch(`/api/admin/media?${params.toString()}`);
         if (res.ok) {
           return (await res.json()) as MediaResponse;
@@ -279,7 +353,7 @@ export default function AdminMediaPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchMedia(page, mediaType, debouncedQuery)
+    fetchMedia(page, mediaType, debouncedQuery, staleDays, sortBy)
       .then((nextData) => {
         if (!cancelled) {
           if (nextData) {
@@ -299,11 +373,29 @@ export default function AdminMediaPage() {
     return () => {
       cancelled = true;
     };
-  }, [page, fetchMedia, mediaType, debouncedQuery, t]);
+  }, [page, fetchMedia, mediaType, debouncedQuery, staleDays, sortBy, t]);
 
   function handleTypeChange(type: MediaType) {
     setMediaType(type);
     setPage(1);
+  }
+
+  function handleStaleFilter(e: React.ChangeEvent<HTMLSelectElement>) {
+    setStaleDays(e.target.value);
+    setPage(1);
+  }
+
+  function handleSortFilter(e: React.ChangeEvent<HTMLSelectElement>) {
+    setSortBy(e.target.value);
+    setPage(1);
+  }
+
+  async function handleResyncDone() {
+    const next = await fetchMedia(page, mediaType, debouncedQuery, staleDays, sortBy);
+    if (next) {
+      setData(next);
+      setError(null);
+    }
   }
 
   function handleSearch(e: React.FormEvent<HTMLFormElement>) {
@@ -315,7 +407,7 @@ export default function AdminMediaPage() {
       const typeParam = mediaType === 'movie' ? 'movies' : mediaType === 'tv' ? 'tv' : 'persons';
       const res = await fetch(`/api/admin/media?type=${typeParam}&id=${item.id}`, {method: 'DELETE'});
       if (res.ok) {
-        const next = await fetchMedia(page, mediaType, debouncedQuery);
+        const next = await fetchMedia(page, mediaType, debouncedQuery, staleDays, sortBy);
         if (next) {
           setData(next);
           setError(null);
@@ -360,7 +452,7 @@ export default function AdminMediaPage() {
         </p>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-4 mb-6">
         <div className="flex gap-1 bg-surface border border-border rounded-lg p-1">
           {TYPE_TABS.map((tab) => (
             <button
@@ -392,6 +484,25 @@ export default function AdminMediaPage() {
             {t('searchButton')}
           </button>
         </form>
+        <select
+          value={staleDays}
+          onChange={handleStaleFilter}
+          aria-label={t('mediaPage.staleFilter')}
+          className="px-3 py-2 text-sm rounded-lg bg-background border border-border text-foreground focus:outline-none focus:border-primary/50 transition-colors"
+        >
+          <option value="">{t('mediaPage.allMedia')}</option>
+          <option value="7">{t('mediaPage.stale7d')}</option>
+          <option value="30">{t('mediaPage.stale30d')}</option>
+        </select>
+        <select
+          value={sortBy}
+          onChange={handleSortFilter}
+          aria-label={t('mediaPage.sort')}
+          className="px-3 py-2 text-sm rounded-lg bg-background border border-border text-foreground focus:outline-none focus:border-primary/50 transition-colors"
+        >
+          <option value="">{t('mediaPage.sortDefault')}</option>
+          <option value="lastFetchedAt">{t('mediaPage.sortOldestFirst')}</option>
+        </select>
       </div>
 
       {error && (
@@ -408,9 +519,9 @@ export default function AdminMediaPage() {
             <AdminEmptyState message={t('mediaPage.noResults')} />
           ) : data ? (
             <>
-              {mediaType === 'movie' && <MovieTable items={data.items} t={t} locale={locale} onDelete={handleDelete} />}
-              {mediaType === 'tv' && <TvTable items={data.items} t={t} locale={locale} onDelete={handleDelete} />}
-              {mediaType === 'person' && <PersonTable items={data.items} t={t} locale={locale} onDelete={handleDelete} />}
+              {mediaType === 'movie' && <MovieTable items={data.items} t={t} locale={locale} onDelete={handleDelete} onResyncDone={handleResyncDone} />}
+              {mediaType === 'tv' && <TvTable items={data.items} t={t} locale={locale} onDelete={handleDelete} onResyncDone={handleResyncDone} />}
+              {mediaType === 'person' && <PersonTable items={data.items} t={t} locale={locale} onDelete={handleDelete} onResyncDone={handleResyncDone} />}
             </>
           ) : null}
         </div>

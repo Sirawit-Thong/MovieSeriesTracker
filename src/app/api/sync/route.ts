@@ -7,6 +7,7 @@ import {fetchAndUpsertPerson} from '@/lib/ingestion/person-sync';
 import {syncPersonCredits, syncCombinedCredits} from '@/lib/ingestion/credit-sync';
 import {acquireSyncLock, finishSyncLog} from '@/lib/ingestion/sync-lock';
 import {TmdbClient} from '@/lib/tmdb/client';
+import {revalidateTag} from 'next/cache';
 
 export async function POST(request: Request) {
   try {
@@ -100,6 +101,7 @@ export async function POST(request: Request) {
 
     const duration = Date.now() - start;
     await finishSyncLog(lock.id, 'completed', 1, 0, duration, JSON.stringify({type, tmdbId}));
+    revalidateTag('homepage', {expire: 0});
 
     return NextResponse.json({
       success: true,
