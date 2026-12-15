@@ -2,10 +2,10 @@
 
 - Updated: 2026-12-15
 - Standing authorization (user): commit + push automatically after every completed+reviewed bundle; report hashes + CI result.
-- Active phase: Test bundle DONE (114 tests, mutation-proven) — committing/pushing now. HEAD before: 82bd365.
+- Active phase: Test bundle pushed (114 tests). Comment sweep DONE (91 files, comments-only diff CEO-verified) — committing/pushing now. HEAD before sweep: cf752ac/064436e + skill commit c5e3f4d.
 - Production: LIVE https://movie-series-tracker.vercel.app/ (single-user intent, public sign-up). Tests-only bundle: no prod behavior change.
 - Working on: nothing in flight after push.
-- Last gate: npm test 114/114 CEO-re-run; lint/typecheck exit 0 (qa-tester). format:check red 140 (not in CI, untouched).
+- Last gate: lint/typecheck/test 114/build exit 0 on sweep tree (CEO re-ran lint+test). format:check red 140 (not in CI, untouched — sweep deliberately did not reformat).
 - Blockers: none. Owed manual/live checks: profile/login/register TH+EN visuals + sign-out, failed-save visuals, sheet/episode UI, redesign M1–M12, B1 cache-hit years, B2 V5–V8, rating-survives-status, spoofed-header curl, banned curls, banned OAuth first sign-in, TH copy native spot-check.
 
 ## Next backlog (priority order)
