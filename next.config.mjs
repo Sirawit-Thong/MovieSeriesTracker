@@ -71,15 +71,6 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig = {
   // Vercel handles its own tracing; standalone is for the Docker deployment.
   output: process.env.VERCEL ? undefined : 'standalone',
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'image.tmdb.org',
-        pathname: '/t/p/**',
-      },
-    ],
-  },
 };
 
 export default withPwa(withNextIntl(nextConfig));
