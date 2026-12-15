@@ -160,9 +160,10 @@ Repo traps:
   Do not gate a change on it. Format only touched files, with the same
   Prettier as the `format` script scoped down:
   `npx prettier --write <touched-file>`
-- `npm run build` prints a pre-existing `middleware` to `proxy`
-  deprecation warning on Next 16. A passing build with that warning is
-  green; do not rename `middleware` without its own criterion and check.
+- `src/proxy.ts` is the Next 16 proxy (formerly `middleware.ts`):
+  it exports `proxy` with a matcher-only config — no `runtime` key
+  (proxy defaults to Node and throws if `runtime` is set, per the
+  shipped `node_modules/next/dist/docs/.../proxy.md`).
 - Env var names live in `.env.example`. Never put real secret values in
   tests, commands, or reports.
 
@@ -205,8 +206,7 @@ accept the risk in the report. Unlisted surfaces are unverified.
   asserting the outward saved value — state that reasoning in the row.
 - "Tested manually" with no command, steps, or output.
 - A test that needs a live DB, real `.env`, or TMDB key.
-- Gating on repo-wide `format:check`, or treating the pre-existing
-  `middleware`/`proxy` build warning as a failure.
+- Gating on repo-wide `format:check`.
 - Comments that only narrate what the next line does, or restate a
   test name/assertion. A comment earns its place by stating why: a
   non-obvious constraint, a boundary-mock choice, a mutation/red-proof

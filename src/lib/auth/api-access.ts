@@ -1,4 +1,4 @@
-// Pure predicate for the middleware banned-account /api block.
+// Pure predicate for the proxy (src/proxy.ts) banned-account /api block.
 // Banned users are blocked from every /api/* route except /api/auth/*,
 // which must stay reachable so they can sign out / hit session endpoints.
 export function shouldBlockBannedApi(pathname: string, banned: boolean | undefined): boolean {
