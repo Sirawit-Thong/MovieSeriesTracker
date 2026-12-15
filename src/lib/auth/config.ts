@@ -153,6 +153,8 @@ export const {handlers, auth, signIn, signOut} = NextAuth({
           });
         }
       }
+      // Legitimate tokens carry the custom id set at sign-in above; id-less = stripped ghost cookie.
+      if (!token?.id) return user ? token : null;
       if (token?.id) {
         const dbUser = await prisma.user.findUnique({
           where: {id: token.id as string},
@@ -162,12 +164,8 @@ export const {handlers, auth, signIn, signOut} = NextAuth({
           token.role = dbUser.role;
           (token as Record<string, unknown>).banned = dbUser.banned;
         } else {
-          // Deleted user: expire the session identity so session.user.id is
-          // falsy and no role/banned claim survives.
-          delete token.id;
-          delete token.sub;
-          delete token.role;
-          delete (token as Record<string, unknown>).banned;
+          // Deleted user: JWT|null terminates the session — core nulls the body and cleans the cookie.
+          return null;
         }
       }
       return token;
