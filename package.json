@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "prisma generate && next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -28,6 +28,7 @@
     "@auth/prisma-adapter": "^2.11.3",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "7.10.1",
+    "@serwist/next": "9.6.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
@@ -38,6 +39,7 @@
     "pg": "^8.23.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "serwist": "9.6.0",
     "tailwindcss": "^4.3.3",
     "zod": "^4.4.3"
   },
