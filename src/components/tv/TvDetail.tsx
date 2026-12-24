@@ -327,10 +327,10 @@ export default function TvDetail({
       </section>
 
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-1 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:gap-8">
+          <div className="contents lg:block lg:min-w-0 lg:flex-1">
             {displayOverview && (
-              <div className="mb-8">
+              <div className="order-1 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('overview')}</h2>
                 <p className="text-foreground/70 leading-relaxed whitespace-pre-line">
                   {displayOverview}
@@ -339,7 +339,7 @@ export default function TvDetail({
             )}
 
             {series.watchProviders.length > 0 && (
-              <div className="mb-8">
+              <div className="order-2 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('watchProviders')}
                 </h2>
@@ -348,7 +348,7 @@ export default function TvDetail({
             )}
 
             {series.nextEpisodeToAir && (
-              <div className="mb-8 bg-surface/50 rounded-lg p-5 border border-primary/20">
+              <div className="order-2 mb-8 bg-surface/50 rounded-lg p-5 border border-primary/20">
                 <h2 className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">
                   {t('nextEpisode')}
                 </h2>
@@ -387,7 +387,7 @@ export default function TvDetail({
               </div>
             )}
 
-            <div className="mb-8">
+            <div className="order-5 mb-8">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {series.numberOfSeasons !== null && (
                   <div className="bg-surface rounded-lg p-4 border border-border text-center">
@@ -421,7 +421,7 @@ export default function TvDetail({
             </div>
 
             {genres.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('genres')}</h2>
                 <div className="flex flex-wrap gap-2">
                   {genres.map((genre) => (
@@ -438,14 +438,14 @@ export default function TvDetail({
             )}
 
             {series.videos.length > 0 && (
-              <div className="mb-8 overflow-hidden">
+              <div className="order-5 mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('videos')}</h2>
                 <VideoList videos={series.videos} />
               </div>
             )}
 
             {series.createdBy.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('createdBy')}</h2>
                 <div className="flex flex-wrap gap-3">
                   {series.createdBy.map((person) => (
@@ -479,7 +479,7 @@ export default function TvDetail({
             )}
 
             {networks.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('networks')}</h2>
                 <div className="flex flex-wrap gap-4">
                   {networks.map((network) => (
@@ -504,7 +504,7 @@ export default function TvDetail({
             )}
 
             {series.seasons.length > 0 && (
-              <div className="mb-8">
+              <div className="order-3 mb-8">
                 <SeasonList
                   key={series.id}
                   tvSeriesId={series.id}
@@ -519,7 +519,7 @@ export default function TvDetail({
             )}
 
             {series.contentRatings.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('contentRatings')}
                 </h2>
@@ -540,7 +540,7 @@ export default function TvDetail({
             )}
 
             {series.altTitles.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('alternativeTitles')}
                 </h2>
@@ -560,7 +560,7 @@ export default function TvDetail({
             )}
 
             {companies.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('productionCompanies')}
                 </h2>
@@ -587,7 +587,7 @@ export default function TvDetail({
             )}
 
             {countries.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('productionCountries')}
                 </h2>
@@ -605,7 +605,7 @@ export default function TvDetail({
             )}
 
             {languages.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('spokenLanguages')}
                 </h2>
@@ -623,7 +623,7 @@ export default function TvDetail({
             )}
 
             {series.images.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('images')} ({series.imageCounts?.total ?? series.images.length})
                 </h2>
@@ -632,7 +632,7 @@ export default function TvDetail({
             )}
 
             {series.castCredits.length > 0 && (
-              <div className="mb-8 overflow-hidden">
+              <div className="order-5 mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-4">{t('cast')}</h2>
                 <CastList
                   items={cast.map((c) => ({
@@ -649,7 +649,7 @@ export default function TvDetail({
             )}
 
             {crew.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">{t('crew')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {visibleCrew.map((credit) => (
@@ -700,7 +700,7 @@ export default function TvDetail({
             )}
 
             {series.recommendations.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
                   {t('recommendations')}
                 </h2>
@@ -709,10 +709,12 @@ export default function TvDetail({
             )}
           </div>
 
-          <aside className="grid w-full content-start gap-5 md:grid-cols-2 lg:w-80 lg:grid-cols-1">
-            <AnnotationPanel entityType="TV" entityId={series.id} />
+          <aside className="contents lg:grid lg:w-80 lg:flex-shrink-0 lg:grid-cols-1 lg:content-start lg:gap-5">
+            <div className="order-4 mb-8 md:order-first lg:order-none lg:mb-0">
+              <AnnotationPanel entityType="TV" entityId={series.id} />
+            </div>
 
-            <div className="bg-surface rounded-lg border border-border p-6 space-y-5 lg:sticky lg:top-24">
+            <div className="order-12 mb-8 bg-surface rounded-lg border border-border p-6 space-y-5 lg:order-none lg:mb-0 lg:self-start lg:sticky lg:top-24">
               <InfoRow label={t('status')} value={translateStatus(series.status, locale)} />
 
               <InfoRow label={t('type')} value={series.type ?? '—'} />

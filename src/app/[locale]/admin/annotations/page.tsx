@@ -1,13 +1,13 @@
 'use client';
 
-import {useEffect, useState, useCallback} from 'react';
-import {Link} from '@/i18n/navigation';
-import {useLocale, useTranslations} from 'next-intl';
+import { useEffect, useState, useCallback } from 'react';
+import { Link } from '@/i18n/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import AdminPagination from '@/components/admin/AdminPagination';
 import AdminSpinner from '@/components/admin/AdminSpinner';
 import AdminEmptyState from '@/components/admin/AdminEmptyState';
 import ConfirmButton from '@/components/admin/ConfirmButton';
-import {formatDate} from '@/lib/format-date';
+import { formatDate } from '@/lib/format-date';
 
 type Annotation = {
   id: number;
@@ -31,19 +31,19 @@ type AnnotationsResponse = {
   totalPages: number;
 };
 
-const STATUS_OPTIONS: {value: string; labelKey: string}[] = [
-  {value: '', labelKey: 'allStatuses'},
-  {value: 'WATCHED', labelKey: 'watched'},
-  {value: 'WATCHING', labelKey: 'watching'},
-  {value: 'WANT_TO_WATCH', labelKey: 'wantToWatch'},
-  {value: 'DROPPED', labelKey: 'dropped'},
+const STATUS_OPTIONS: { value: string; labelKey: string }[] = [
+  { value: '', labelKey: 'allStatuses' },
+  { value: 'WATCHED', labelKey: 'watched' },
+  { value: 'WATCHING', labelKey: 'watching' },
+  { value: 'WANT_TO_WATCH', labelKey: 'wantToWatch' },
+  { value: 'DROPPED', labelKey: 'dropped' },
 ];
 
-const ENTITY_TYPE_OPTIONS: {value: string; labelKey: string}[] = [
-  {value: '', labelKey: 'allTypes'},
-  {value: 'MOVIE', labelKey: 'movie'},
-  {value: 'TV', labelKey: 'tv'},
-  {value: 'PERSON', labelKey: 'person'},
+const ENTITY_TYPE_OPTIONS: { value: string; labelKey: string }[] = [
+  { value: '', labelKey: 'allTypes' },
+  { value: 'MOVIE', labelKey: 'movie' },
+  { value: 'TV', labelKey: 'tv' },
+  { value: 'PERSON', labelKey: 'person' },
 ];
 
 export default function AdminAnnotationsPage() {
@@ -59,7 +59,7 @@ export default function AdminAnnotationsPage() {
   const fetchAnnotations = useCallback(
     async (p: number, statusFilter: string, typeFilter: string) => {
       try {
-        const params = new URLSearchParams({page: String(p)});
+        const params = new URLSearchParams({ page: String(p) });
         if (statusFilter) params.set('status', statusFilter);
         if (typeFilter) params.set('entityType', typeFilter);
         const res = await fetch(`/api/admin/annotations?${params.toString()}`);
@@ -112,16 +112,8 @@ export default function AdminAnnotationsPage() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Link
-            href="/admin"
-            className="text-foreground/60 hover:text-white transition-colors"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <Link href="/admin" className="text-foreground/60 hover:text-white transition-colors">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -132,9 +124,7 @@ export default function AdminAnnotationsPage() {
           </Link>
           <h1 className="text-3xl font-bold text-white">{t('annotationsPage.title')}</h1>
         </div>
-        <p className="mt-1 text-foreground/60">
-          {t('annotationsPage.subtitle')}
-        </p>
+        <p className="mt-1 text-foreground/60">{t('annotationsPage.subtitle')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -170,7 +160,7 @@ export default function AdminAnnotationsPage() {
 
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="admin-table w-full text-sm">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left px-6 py-3 text-foreground/50 font-medium">
@@ -208,18 +198,11 @@ export default function AdminAnnotationsPage() {
                 </tr>
               )}
               {data?.annotations.map((annotation) => (
-                <tr
-                  key={annotation.id}
-                  className="border-b border-border last:border-0"
-                >
+                <tr key={annotation.id} className="border-b border-border last:border-0">
                   <td className="px-6 py-3">
                     <div>
-                      <div className="text-foreground">
-                        {annotation.user.name ?? '—'}
-                      </div>
-                      <div className="text-xs text-foreground/50">
-                        {annotation.user.email}
-                      </div>
+                      <div className="text-foreground">{annotation.user.name ?? '—'}</div>
+                      <div className="text-xs text-foreground/50">{annotation.user.email}</div>
                     </div>
                   </td>
                   <td className="px-6 py-3">
@@ -229,22 +212,33 @@ export default function AdminAnnotationsPage() {
                   </td>
                   <td className="px-6 py-3">
                     {annotation.entityType === 'MOVIE' && (
-                      <Link href={`/movie/${annotation.entityId}`} className="text-primary hover:underline font-mono text-xs">
+                      <Link
+                        href={`/movie/${annotation.entityId}`}
+                        className="text-primary hover:underline font-mono text-xs"
+                      >
                         {annotation.entityId}
                       </Link>
                     )}
                     {annotation.entityType === 'TV' && (
-                      <Link href={`/tv/${annotation.entityId}`} className="text-primary hover:underline font-mono text-xs">
+                      <Link
+                        href={`/tv/${annotation.entityId}`}
+                        className="text-primary hover:underline font-mono text-xs"
+                      >
                         {annotation.entityId}
                       </Link>
                     )}
                     {annotation.entityType === 'PERSON' && (
-                      <Link href={`/person/${annotation.entityId}`} className="text-primary hover:underline font-mono text-xs">
+                      <Link
+                        href={`/person/${annotation.entityId}`}
+                        className="text-primary hover:underline font-mono text-xs"
+                      >
                         {annotation.entityId}
                       </Link>
                     )}
                     {!['MOVIE', 'TV', 'PERSON'].includes(annotation.entityType) && (
-                      <span className="font-mono text-xs text-foreground/70">{annotation.entityId}</span>
+                      <span className="font-mono text-xs text-foreground/70">
+                        {annotation.entityId}
+                      </span>
                     )}
                   </td>
                   <td className="px-6 py-3">
@@ -275,7 +269,9 @@ export default function AdminAnnotationsPage() {
                     <ConfirmButton
                       onConfirm={async () => {
                         try {
-                          const res = await fetch(`/api/admin/annotations?id=${annotation.id}`, {method: 'DELETE'});
+                          const res = await fetch(`/api/admin/annotations?id=${annotation.id}`, {
+                            method: 'DELETE',
+                          });
                           if (res.ok) {
                             const next = await fetchAnnotations(page, status, entityType);
                             if (next) {
@@ -284,7 +280,8 @@ export default function AdminAnnotationsPage() {
                             } else {
                               setError(t('loadError'));
                             }
-                            if (next && page > next.totalPages) setPage(Math.max(1, next.totalPages));
+                            if (next && page > next.totalPages)
+                              setPage(Math.max(1, next.totalPages));
                           } else {
                             setError(t('annotationsPage.deleteError'));
                           }

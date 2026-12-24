@@ -35,6 +35,7 @@ export default function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -183,7 +184,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="bg-surface border border-border rounded-xl p-6 lg:col-span-2">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
             {profile.image ? (
               <Image
                 src={profile.image}
@@ -274,107 +275,128 @@ export default function ProfilePage() {
         </div>
 
         <div className="bg-surface border border-border rounded-xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">{t('changePassword')}</h3>
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            {passwordMessage && (
-              <div
-                className={`px-4 py-3 rounded-lg text-sm ${
-                  passwordMessage.type === 'success'
-                    ? 'bg-green-500/10 border border-green-500/20 text-green-400'
-                    : 'bg-red-500/10 border border-red-500/20 text-red-400'
-                }`}
-              >
-                {passwordMessage.text}
-              </div>
-            )}
-
-            <div>
-              <label
-                htmlFor="current-password"
-                className="block text-sm font-medium text-foreground/70 mb-1.5"
-              >
-                {t('currentPassword')}
-              </label>
-              <input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder={t('currentPasswordPlaceholder')}
-                autoComplete="current-password"
-                className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
-                  text-foreground placeholder:text-foreground/30
-                  focus:outline-none focus:border-primary/50 transition-colors"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="new-password"
-                className="block text-sm font-medium text-foreground/70 mb-1.5"
-              >
-                {t('newPassword')}
-              </label>
-              <input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t('newPasswordPlaceholder')}
-                autoComplete="new-password"
-                className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
-                  text-foreground placeholder:text-foreground/30
-                  focus:outline-none focus:border-primary/50 transition-colors"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="confirm-password"
-                className="block text-sm font-medium text-foreground/70 mb-1.5"
-              >
-                {t('confirmPassword')}
-              </label>
-              <input
-                id="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t('confirmPasswordPlaceholder')}
-                autoComplete="new-password"
-                className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
-                  text-foreground placeholder:text-foreground/30
-                  focus:outline-none focus:border-primary/50 transition-colors"
-              />
-            </div>
-
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-white">{t('changePassword')}</h3>
             <button
-              type="submit"
-              disabled={isSavingPassword}
-              className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white
+              type="button"
+              onClick={() => setShowPasswordForm((v) => !v)}
+              aria-expanded={showPasswordForm}
+              aria-label={t('changePassword')}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-foreground/60 transition-colors hover:text-white lg:hidden"
+            >
+              <svg
+                className={`h-5 w-5 transition-transform ${showPasswordForm ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+          <div className={showPasswordForm ? 'block' : 'hidden lg:block'}>
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              {passwordMessage && (
+                <div
+                  className={`px-4 py-3 rounded-lg text-sm ${
+                    passwordMessage.type === 'success'
+                      ? 'bg-green-500/10 border border-green-500/20 text-green-400'
+                      : 'bg-red-500/10 border border-red-500/20 text-red-400'
+                  }`}
+                >
+                  {passwordMessage.text}
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="current-password"
+                  className="block text-sm font-medium text-foreground/70 mb-1.5"
+                >
+                  {t('currentPassword')}
+                </label>
+                <input
+                  id="current-password"
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder={t('currentPasswordPlaceholder')}
+                  autoComplete="current-password"
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
+                  text-foreground placeholder:text-foreground/30
+                  focus:outline-none focus:border-primary/50 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="new-password"
+                  className="block text-sm font-medium text-foreground/70 mb-1.5"
+                >
+                  {t('newPassword')}
+                </label>
+                <input
+                  id="new-password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder={t('newPasswordPlaceholder')}
+                  autoComplete="new-password"
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
+                  text-foreground placeholder:text-foreground/30
+                  focus:outline-none focus:border-primary/50 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="confirm-password"
+                  className="block text-sm font-medium text-foreground/70 mb-1.5"
+                >
+                  {t('confirmPassword')}
+                </label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder={t('confirmPasswordPlaceholder')}
+                  autoComplete="new-password"
+                  className="w-full px-4 py-2.5 bg-background border border-border rounded-lg
+                  text-foreground placeholder:text-foreground/30
+                  focus:outline-none focus:border-primary/50 transition-colors"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSavingPassword}
+                className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white
                 font-medium rounded-lg transition-colors disabled:opacity-50
                 disabled:cursor-wait flex items-center gap-2"
-            >
-              {isSavingPassword && (
-                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  />
-                </svg>
-              )}
-              {isSavingPassword ? t('changing') : t('changePasswordSubmit')}
-            </button>
-          </form>
+              >
+                {isSavingPassword && (
+                  <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                )}
+                {isSavingPassword ? t('changing') : t('changePasswordSubmit')}
+              </button>
+            </form>
+          </div>
         </div>
 
         <div className="bg-surface border border-border rounded-xl p-6">

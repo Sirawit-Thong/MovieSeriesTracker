@@ -1,10 +1,10 @@
 'use client';
 
-import {useEffect, useState, useCallback} from 'react';
-import {useSearchParams} from 'next/navigation';
-import {Link} from '@/i18n/navigation';
-import {useTranslations, useLocale} from 'next-intl';
-import {formatDate} from '@/lib/format-date';
+import { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
+import { useTranslations, useLocale } from 'next-intl';
+import { formatDate } from '@/lib/format-date';
 import AdminPagination from '@/components/admin/AdminPagination';
 import AdminSpinner from '@/components/admin/AdminSpinner';
 import AdminEmptyState from '@/components/admin/AdminEmptyState';
@@ -54,8 +54,8 @@ function ResyncCell({
     try {
       const res = await fetch('/api/sync', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({type, tmdbId, locale}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, tmdbId, locale }),
       });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -85,23 +85,33 @@ function ResyncCell({
         {busy ? t('mediaPage.resyncing') : t('mediaPage.resync')}
       </button>
       {message && (
-        <span className={`text-xs ${isError ? 'text-red-400' : 'text-green-400'}`}>
-          {message}
-        </span>
+        <span className={`text-xs ${isError ? 'text-red-400' : 'text-green-400'}`}>{message}</span>
       )}
     </div>
   );
 }
 
-const TYPE_TABS: {value: MediaType; labelKey: string}[] = [
-  {value: 'movie', labelKey: 'movies'},
-  {value: 'tv', labelKey: 'tvSeries'},
-  {value: 'person', labelKey: 'persons'},
+const TYPE_TABS: { value: MediaType; labelKey: string }[] = [
+  { value: 'movie', labelKey: 'movies' },
+  { value: 'tv', labelKey: 'tvSeries' },
+  { value: 'person', labelKey: 'persons' },
 ];
 
-function MovieTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void; onResyncDone: () => void}) {
+function MovieTable({
+  items,
+  t,
+  locale,
+  onDelete,
+  onResyncDone,
+}: {
+  items: MediaItem[];
+  t: (key: string) => string;
+  locale: string;
+  onDelete: (item: MediaItem) => void;
+  onResyncDone: () => void;
+}) {
   return (
-    <table className="w-full text-sm">
+    <table className="admin-table w-full text-sm">
       <thead>
         <tr className="border-b border-border">
           <th className="text-left px-6 py-3 text-foreground/50 font-medium">
@@ -119,17 +129,12 @@ function MovieTable({items, t, locale, onDelete, onResyncDone}: {items: MediaIte
           <th className="text-left px-6 py-3 text-foreground/50 font-medium">
             {t('mediaPage.lastFetched')}
           </th>
-          <th className="text-left px-6 py-3 text-foreground/50 font-medium">
-            {t('actions')}
-          </th>
+          <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('actions')}</th>
         </tr>
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr
-            key={item.id}
-            className="border-b border-border last:border-0"
-          >
+          <tr key={item.id} className="border-b border-border last:border-0">
             <td className="px-6 py-3">
               <Link
                 href={`/movie/${item.tmdbId}`}
@@ -138,17 +143,13 @@ function MovieTable({items, t, locale, onDelete, onResyncDone}: {items: MediaIte
                 {item.title ?? '—'}
               </Link>
             </td>
-            <td className="px-6 py-3 text-foreground/70 font-mono text-xs">
-              {item.tmdbId}
-            </td>
+            <td className="px-6 py-3 text-foreground/70 font-mono text-xs">{item.tmdbId}</td>
             <td className="px-6 py-3 text-foreground/60">
               {item.releaseDate
                 ? formatDate(item.releaseDate ?? item.firstAirDate ?? item.lastFetchedAt, locale)
                 : '—'}
             </td>
-            <td className="px-6 py-3 text-foreground/70">
-              {item.voteAverage?.toFixed(1) ?? '—'}
-            </td>
+            <td className="px-6 py-3 text-foreground/70">{item.voteAverage?.toFixed(1) ?? '—'}</td>
             <td className="px-6 py-3 text-foreground/60">
               {formatDate(item.lastFetchedAt, locale)}
             </td>
@@ -170,9 +171,21 @@ function MovieTable({items, t, locale, onDelete, onResyncDone}: {items: MediaIte
   );
 }
 
-function TvTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void; onResyncDone: () => void}) {
+function TvTable({
+  items,
+  t,
+  locale,
+  onDelete,
+  onResyncDone,
+}: {
+  items: MediaItem[];
+  t: (key: string) => string;
+  locale: string;
+  onDelete: (item: MediaItem) => void;
+  onResyncDone: () => void;
+}) {
   return (
-    <table className="w-full text-sm">
+    <table className="admin-table w-full text-sm">
       <thead>
         <tr className="border-b border-border">
           <th className="text-left px-6 py-3 text-foreground/50 font-medium">
@@ -190,17 +203,12 @@ function TvTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]
           <th className="text-left px-6 py-3 text-foreground/50 font-medium">
             {t('mediaPage.lastFetched')}
           </th>
-          <th className="text-left px-6 py-3 text-foreground/50 font-medium">
-            {t('actions')}
-          </th>
+          <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('actions')}</th>
         </tr>
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr
-            key={item.id}
-            className="border-b border-border last:border-0"
-          >
+          <tr key={item.id} className="border-b border-border last:border-0">
             <td className="px-6 py-3">
               <Link
                 href={`/tv/${item.tmdbId}`}
@@ -209,17 +217,13 @@ function TvTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]
                 {item.name ?? '—'}
               </Link>
             </td>
-            <td className="px-6 py-3 text-foreground/70 font-mono text-xs">
-              {item.tmdbId}
-            </td>
+            <td className="px-6 py-3 text-foreground/70 font-mono text-xs">{item.tmdbId}</td>
             <td className="px-6 py-3 text-foreground/60">
               {item.firstAirDate
                 ? formatDate(item.releaseDate ?? item.firstAirDate ?? item.lastFetchedAt, locale)
                 : '—'}
             </td>
-            <td className="px-6 py-3 text-foreground/70">
-              {item.voteAverage?.toFixed(1) ?? '—'}
-            </td>
+            <td className="px-6 py-3 text-foreground/70">{item.voteAverage?.toFixed(1) ?? '—'}</td>
             <td className="px-6 py-3 text-foreground/60">
               {formatDate(item.lastFetchedAt, locale)}
             </td>
@@ -241,9 +245,21 @@ function TvTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]
   );
 }
 
-function PersonTable({items, t, locale, onDelete, onResyncDone}: {items: MediaItem[]; t: (key: string) => string; locale: string; onDelete: (item: MediaItem) => void; onResyncDone: () => void}) {
+function PersonTable({
+  items,
+  t,
+  locale,
+  onDelete,
+  onResyncDone,
+}: {
+  items: MediaItem[];
+  t: (key: string) => string;
+  locale: string;
+  onDelete: (item: MediaItem) => void;
+  onResyncDone: () => void;
+}) {
   return (
-    <table className="w-full text-sm">
+    <table className="admin-table w-full text-sm">
       <thead>
         <tr className="border-b border-border">
           <th className="text-left px-6 py-3 text-foreground/50 font-medium">
@@ -258,17 +274,12 @@ function PersonTable({items, t, locale, onDelete, onResyncDone}: {items: MediaIt
           <th className="text-left px-6 py-3 text-foreground/50 font-medium">
             {t('mediaPage.lastFetched')}
           </th>
-          <th className="text-left px-6 py-3 text-foreground/50 font-medium">
-            {t('actions')}
-          </th>
+          <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('actions')}</th>
         </tr>
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr
-            key={item.id}
-            className="border-b border-border last:border-0"
-          >
+          <tr key={item.id} className="border-b border-border last:border-0">
             <td className="px-6 py-3">
               <Link
                 href={`/person/${item.tmdbId}`}
@@ -277,12 +288,8 @@ function PersonTable({items, t, locale, onDelete, onResyncDone}: {items: MediaIt
                 {item.name ?? '—'}
               </Link>
             </td>
-            <td className="px-6 py-3 text-foreground/70 font-mono text-xs">
-              {item.tmdbId}
-            </td>
-            <td className="px-6 py-3 text-foreground/60">
-              {item.department ?? '—'}
-            </td>
+            <td className="px-6 py-3 text-foreground/70 font-mono text-xs">{item.tmdbId}</td>
+            <td className="px-6 py-3 text-foreground/60">{item.department ?? '—'}</td>
             <td className="px-6 py-3 text-foreground/60">
               {formatDate(item.lastFetchedAt, locale)}
             </td>
@@ -405,7 +412,9 @@ export default function AdminMediaPage() {
   async function handleDelete(item: MediaItem) {
     try {
       const typeParam = mediaType === 'movie' ? 'movies' : mediaType === 'tv' ? 'tv' : 'persons';
-      const res = await fetch(`/api/admin/media?type=${typeParam}&id=${item.id}`, {method: 'DELETE'});
+      const res = await fetch(`/api/admin/media?type=${typeParam}&id=${item.id}`, {
+        method: 'DELETE',
+      });
       if (res.ok) {
         const next = await fetchMedia(page, mediaType, debouncedQuery, staleDays, sortBy);
         if (next) {
@@ -427,16 +436,8 @@ export default function AdminMediaPage() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Link
-            href="/admin"
-            className="text-foreground/60 hover:text-white transition-colors"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <Link href="/admin" className="text-foreground/60 hover:text-white transition-colors">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -447,9 +448,7 @@ export default function AdminMediaPage() {
           </Link>
           <h1 className="text-3xl font-bold text-white">{t('mediaPage.title')}</h1>
         </div>
-        <p className="mt-1 text-foreground/60">
-          {t('mediaPage.subtitle')}
-        </p>
+        <p className="mt-1 text-foreground/60">{t('mediaPage.subtitle')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row flex-wrap gap-4 mb-6">
@@ -519,9 +518,33 @@ export default function AdminMediaPage() {
             <AdminEmptyState message={t('mediaPage.noResults')} />
           ) : data ? (
             <>
-              {mediaType === 'movie' && <MovieTable items={data.items} t={t} locale={locale} onDelete={handleDelete} onResyncDone={handleResyncDone} />}
-              {mediaType === 'tv' && <TvTable items={data.items} t={t} locale={locale} onDelete={handleDelete} onResyncDone={handleResyncDone} />}
-              {mediaType === 'person' && <PersonTable items={data.items} t={t} locale={locale} onDelete={handleDelete} onResyncDone={handleResyncDone} />}
+              {mediaType === 'movie' && (
+                <MovieTable
+                  items={data.items}
+                  t={t}
+                  locale={locale}
+                  onDelete={handleDelete}
+                  onResyncDone={handleResyncDone}
+                />
+              )}
+              {mediaType === 'tv' && (
+                <TvTable
+                  items={data.items}
+                  t={t}
+                  locale={locale}
+                  onDelete={handleDelete}
+                  onResyncDone={handleResyncDone}
+                />
+              )}
+              {mediaType === 'person' && (
+                <PersonTable
+                  items={data.items}
+                  t={t}
+                  locale={locale}
+                  onDelete={handleDelete}
+                  onResyncDone={handleResyncDone}
+                />
+              )}
             </>
           ) : null}
         </div>

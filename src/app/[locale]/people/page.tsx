@@ -51,7 +51,7 @@ export default async function PeoplePage({
                 href={`/person/${person.tmdbId}`}
                 className="group relative flex flex-col rounded-lg overflow-hidden bg-surface border border-border hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 hover:scale-[1.03]"
               >
-                <div className="relative aspect-[2/3] w-full overflow-hidden">
+                <div className="relative aspect-square w-full overflow-hidden">
                   {person.profilePath ? (
                     <TmdbImage
                       src={`${TMDB_IMG}${person.profilePath}`}

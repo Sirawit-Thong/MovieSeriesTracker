@@ -1,9 +1,9 @@
 'use client';
 
-import {useEffect, useState, useCallback} from 'react';
-import {Link} from '@/i18n/navigation';
-import {useLocale, useTranslations} from 'next-intl';
-import {formatDateTime} from '@/lib/format-date';
+import { useEffect, useState, useCallback } from 'react';
+import { Link } from '@/i18n/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDateTime } from '@/lib/format-date';
 import AdminPagination from '@/components/admin/AdminPagination';
 import AdminSpinner from '@/components/admin/AdminSpinner';
 import AdminEmptyState from '@/components/admin/AdminEmptyState';
@@ -29,15 +29,15 @@ type LoginLogsResponse = {
 };
 
 const METHOD_OPTIONS = [
-  {value: '', labelKey: 'loginHistoryPage.allMethods'},
-  {value: 'credentials', labelKey: 'loginHistoryPage.credentials'},
-  {value: 'google', labelKey: 'loginHistoryPage.google'},
+  { value: '', labelKey: 'loginHistoryPage.allMethods' },
+  { value: 'credentials', labelKey: 'loginHistoryPage.credentials' },
+  { value: 'google', labelKey: 'loginHistoryPage.google' },
 ];
 
 const SUCCESS_OPTIONS = [
-  {value: '', labelKey: 'loginHistoryPage.allStatuses'},
-  {value: 'true', labelKey: 'loginHistoryPage.success'},
-  {value: 'false', labelKey: 'loginHistoryPage.failed'},
+  { value: '', labelKey: 'loginHistoryPage.allStatuses' },
+  { value: 'true', labelKey: 'loginHistoryPage.success' },
+  { value: 'false', labelKey: 'loginHistoryPage.failed' },
 ];
 
 export default function AdminLoginHistoryPage() {
@@ -52,24 +52,21 @@ export default function AdminLoginHistoryPage() {
   const [success, setSuccess] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const fetchLogs = useCallback(
-    async (p: number, q: string, m: string, s: string) => {
-      try {
-        const params = new URLSearchParams({page: String(p)});
-        if (q) params.set('search', q);
-        if (m) params.set('method', m);
-        if (s) params.set('success', s);
-        const res = await fetch(`/api/admin/login-logs?${params.toString()}`);
-        if (res.ok) {
-          return (await res.json()) as LoginLogsResponse;
-        }
-        return null;
-      } catch {
-        return null;
+  const fetchLogs = useCallback(async (p: number, q: string, m: string, s: string) => {
+    try {
+      const params = new URLSearchParams({ page: String(p) });
+      if (q) params.set('search', q);
+      if (m) params.set('method', m);
+      if (s) params.set('success', s);
+      const res = await fetch(`/api/admin/login-logs?${params.toString()}`);
+      if (res.ok) {
+        return (await res.json()) as LoginLogsResponse;
       }
-    },
-    [],
-  );
+      return null;
+    } catch {
+      return null;
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -117,7 +114,7 @@ export default function AdminLoginHistoryPage() {
     setPage(1);
   }
 
-  const csvParams = new URLSearchParams({format: 'csv'});
+  const csvParams = new URLSearchParams({ format: 'csv' });
   if (debouncedSearch) csvParams.set('search', debouncedSearch);
   if (method) csvParams.set('method', method);
   if (success) csvParams.set('success', success);
@@ -127,19 +124,19 @@ export default function AdminLoginHistoryPage() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Link
-            href="/admin"
-            className="text-foreground/60 hover:text-white transition-colors"
-          >
+          <Link href="/admin" className="text-foreground/60 hover:text-white transition-colors">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </Link>
           <h1 className="text-3xl font-bold text-white">{t('loginHistoryPage.title')}</h1>
         </div>
-        <p className="mt-1 text-foreground/60">
-          {t('loginHistoryPage.subtitle')}
-        </p>
+        <p className="mt-1 text-foreground/60">{t('loginHistoryPage.subtitle')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -196,7 +193,7 @@ export default function AdminLoginHistoryPage() {
 
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="admin-table w-full text-sm">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left px-6 py-3 text-foreground/50 font-medium">
@@ -231,12 +228,8 @@ export default function AdminLoginHistoryPage() {
                 <tr key={log.id} className="border-b border-border last:border-0">
                   <td className="px-6 py-3">
                     <div>
-                      <div className="text-foreground">
-                        {log.name ?? '\u2014'}
-                      </div>
-                      <div className="text-xs text-foreground/50">
-                        {log.email}
-                      </div>
+                      <div className="text-foreground">{log.name ?? '\u2014'}</div>
+                      <div className="text-xs text-foreground/50">{log.email}</div>
                     </div>
                   </td>
                   <td className="px-6 py-3">

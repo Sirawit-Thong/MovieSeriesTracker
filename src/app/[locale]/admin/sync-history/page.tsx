@@ -275,7 +275,7 @@ export default function AdminSyncHistoryPage() {
 
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="admin-table w-full text-sm">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left px-6 py-3 text-foreground/50 font-medium">
@@ -335,99 +335,99 @@ export default function AdminSyncHistoryPage() {
               )}
               {data?.logs.map((log) => (
                 <Fragment key={log.id}>
-                <tr className="border-b border-border last:border-0">
-                  <td className="px-6 py-3">
-                    <span className="inline-block px-2.5 py-0.5 text-xs font-medium rounded-full bg-foreground/10 text-foreground/60">
-                      {log.entity}
-                    </span>
-                  </td>
-                  <td className="px-6 py-3">
-                    <StatusBadge status={log.status} t={t} />
-                  </td>
-                  <td className="px-6 py-3 text-foreground/70">
-                    {(log.processed ?? 0).toLocaleString()}
-                  </td>
-                  <td className="px-6 py-3">
-                    {(log.errors ?? 0) > 0 ? (
-                      <span className="text-red-400 font-medium">
-                        {(log.errors ?? 0).toLocaleString()}
-                      </span>
-                    ) : (
-                      <span className="text-foreground/40">0</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-3 text-foreground/60">
-                    {formatDuration(log.duration ?? null)}
-                  </td>
-                  <td className="px-6 py-3 text-foreground/60">
-                    {new Date(log.startedAt).toLocaleString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </td>
-                  <td className="px-6 py-3 text-foreground/60">
-                    {log.endedAt
-                      ? new Date(log.endedAt).toLocaleString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : '\u2014'}
-                  </td>
-                  <td className="px-6 py-3">
-                    <div className="flex flex-col items-start gap-1.5">
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId((current) => (current === log.id ? null : log.id))
-                          }
-                          className="px-2.5 py-1 text-xs font-medium rounded-lg bg-background border border-border text-foreground/70 hover:text-white transition-colors"
-                        >
-                          {expandedId === log.id
-                            ? t('syncHistoryPage.hideDetails')
-                            : t('syncHistoryPage.details')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRerun(log)}
-                          disabled={rerunState[log.id]?.kind === 'busy'}
-                          title={t('syncHistoryPage.rerunTitle')}
-                          className="px-2.5 py-1 text-xs font-medium rounded-lg bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {rerunState[log.id]?.kind === 'busy'
-                            ? t('syncHistoryPage.rerunning')
-                            : t('syncHistoryPage.rerun')}
-                        </button>
-                      </div>
-                      {rerunState[log.id] && (
-                        <p
-                          className={`text-xs ${
-                            rerunState[log.id].kind === 'error'
-                              ? 'text-red-400'
-                              : rerunState[log.id].kind === 'success'
-                                ? 'text-green-400'
-                                : 'text-foreground/50'
-                          }`}
-                        >
-                          {rerunState[log.id].message}
-                        </p>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-                {expandedId === log.id && (
                   <tr className="border-b border-border last:border-0">
-                    <td colSpan={8} className="px-6 py-3 bg-background/50">
-                      <pre className="text-xs text-foreground/70 overflow-x-auto whitespace-pre-wrap break-words">
-                        {formatDetails(log.details)}
-                      </pre>
+                    <td className="px-6 py-3">
+                      <span className="inline-block px-2.5 py-0.5 text-xs font-medium rounded-full bg-foreground/10 text-foreground/60">
+                        {log.entity}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3">
+                      <StatusBadge status={log.status} t={t} />
+                    </td>
+                    <td className="px-6 py-3 text-foreground/70">
+                      {(log.processed ?? 0).toLocaleString()}
+                    </td>
+                    <td className="px-6 py-3">
+                      {(log.errors ?? 0) > 0 ? (
+                        <span className="text-red-400 font-medium">
+                          {(log.errors ?? 0).toLocaleString()}
+                        </span>
+                      ) : (
+                        <span className="text-foreground/40">0</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-3 text-foreground/60">
+                      {formatDuration(log.duration ?? null)}
+                    </td>
+                    <td className="px-6 py-3 text-foreground/60">
+                      {new Date(log.startedAt).toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </td>
+                    <td className="px-6 py-3 text-foreground/60">
+                      {log.endedAt
+                        ? new Date(log.endedAt).toLocaleString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : '\u2014'}
+                    </td>
+                    <td className="px-6 py-3">
+                      <div className="flex flex-col items-start gap-1.5">
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedId((current) => (current === log.id ? null : log.id))
+                            }
+                            className="px-2.5 py-1 text-xs font-medium rounded-lg bg-background border border-border text-foreground/70 hover:text-white transition-colors"
+                          >
+                            {expandedId === log.id
+                              ? t('syncHistoryPage.hideDetails')
+                              : t('syncHistoryPage.details')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRerun(log)}
+                            disabled={rerunState[log.id]?.kind === 'busy'}
+                            title={t('syncHistoryPage.rerunTitle')}
+                            className="px-2.5 py-1 text-xs font-medium rounded-lg bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {rerunState[log.id]?.kind === 'busy'
+                              ? t('syncHistoryPage.rerunning')
+                              : t('syncHistoryPage.rerun')}
+                          </button>
+                        </div>
+                        {rerunState[log.id] && (
+                          <p
+                            className={`text-xs ${
+                              rerunState[log.id].kind === 'error'
+                                ? 'text-red-400'
+                                : rerunState[log.id].kind === 'success'
+                                  ? 'text-green-400'
+                                  : 'text-foreground/50'
+                            }`}
+                          >
+                            {rerunState[log.id].message}
+                          </p>
+                        )}
+                      </div>
                     </td>
                   </tr>
-                )}
+                  {expandedId === log.id && (
+                    <tr className="border-b border-border last:border-0">
+                      <td colSpan={8} className="px-6 py-3 bg-background/50">
+                        <pre className="text-xs text-foreground/70 overflow-x-auto whitespace-pre-wrap break-words">
+                          {formatDetails(log.details)}
+                        </pre>
+                      </td>
+                    </tr>
+                  )}
                 </Fragment>
               ))}
               {data && data.logs.length === 0 && (

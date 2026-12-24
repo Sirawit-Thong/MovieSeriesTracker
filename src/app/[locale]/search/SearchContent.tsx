@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import SearchBar from '@/components/search/SearchBar';
@@ -8,6 +8,46 @@ import SearchResults, {
   type SearchResultsData,
   type SearchTypeFilter,
 } from '@/components/search/SearchResults';
+
+const RECENT_SEARCHES_KEY = 'mst-recent-searches';
+const EMPTY_RECENTS: string[] = [];
+let cachedRecentsRaw: string | null = null;
+let cachedRecents: string[] = EMPTY_RECENTS;
+
+function subscribeRecents() {
+  return () => {};
+}
+
+function getRecentSnapshot(): string[] {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+  } catch {}
+  if (raw !== cachedRecentsRaw) {
+    cachedRecentsRaw = raw;
+    try {
+      cachedRecents = raw ? (JSON.parse(raw) as string[]) : EMPTY_RECENTS;
+    } catch {
+      cachedRecents = EMPTY_RECENTS;
+    }
+  }
+  return cachedRecents;
+}
+
+function getServerRecentSnapshot(): string[] {
+  return EMPTY_RECENTS;
+}
+
+function saveRecentSearch(q: string): void {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+    const prev: string[] = raw ? (JSON.parse(raw) as string[]) : [];
+    const next = [q, ...prev.filter((r) => r.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+    if (next.join('\0') !== prev.join('\0')) {
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+    }
+  } catch {}
+}
 
 /**
  * Client-side search content with debounced input, URL sync,
@@ -37,6 +77,12 @@ export default function SearchContent() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState(false);
   const loadMoreSeqRef = useRef(0);
+  const [, setRecentsVersion] = useState(0);
+  const recentSearches = useSyncExternalStore(
+    subscribeRecents,
+    getRecentSnapshot,
+    getServerRecentSnapshot,
+  );
   // Start loading when arriving with a query in the URL (initial fetch in flight)
   const [isLoading, setIsLoading] = useState(initialQuery !== '');
   const [prevQuery, setPrevQuery] = useState(initialQuery);
@@ -120,6 +166,11 @@ export default function SearchContent() {
   // SearchBar already debounces (300ms) before calling onSearch
   const handleSearch = useCallback((value: string) => {
     setQuery(value);
+    const q = value.trim();
+    if (q) {
+      saveRecentSearch(q);
+      setRecentsVersion((v) => v + 1);
+    }
   }, []);
 
   const handleRetry = useCallback(() => {
@@ -225,43 +276,70 @@ export default function SearchContent() {
               </div>
             )}
 
-            <div className="mt-8">
-              <SearchResults
-                results={results}
-                isLoading={isLoading}
-                query={query}
-                activeType={typeFilter}
-              />
-            </div>
+            <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+              <div>
+                <SearchResults
+                  results={results}
+                  isLoading={isLoading}
+                  query={query}
+                  activeType={typeFilter}
+                />
 
-            {results && query && !isLoading && (
-              <div className="mt-8 text-center">
-                {loadMoreError ? (
-                  <>
-                    <p role="alert" className="text-sm text-red-400 mb-3">
-                      {t('loadFailed')}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleLoadMore}
-                      disabled={isLoadingMore}
-                      className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
-                    >
-                      {tCommon('tryAgain')}
-                    </button>
-                  </>
-                ) : hasMore ? (
-                  <button
-                    type="button"
-                    onClick={handleLoadMore}
-                    disabled={isLoadingMore}
-                    className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
-                  >
-                    {isLoadingMore ? t('searching') : t('loadMore')}
-                  </button>
-                ) : null}
+                {results && query && !isLoading && (
+                  <div className="mt-8 text-center">
+                    {loadMoreError ? (
+                      <>
+                        <p role="alert" className="text-sm text-red-400 mb-3">
+                          {t('loadFailed')}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleLoadMore}
+                          disabled={isLoadingMore}
+                          className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
+                        >
+                          {tCommon('tryAgain')}
+                        </button>
+                      </>
+                    ) : hasMore ? (
+                      <button
+                        type="button"
+                        onClick={handleLoadMore}
+                        disabled={isLoadingMore}
+                        className="min-h-11 px-6 rounded-lg border border-border bg-surface text-foreground text-sm font-medium hover:bg-surface-hover transition-colors disabled:opacity-50"
+                      >
+                        {isLoadingMore ? t('searching') : t('loadMore')}
+                      </button>
+                    ) : null}
+                  </div>
+                )}
               </div>
-            )}
+              <aside className="mt-8 space-y-4 lg:mt-0">
+                <div className="rounded-xl border border-border bg-surface p-5">
+                  <h2 className="mb-2 text-sm font-semibold text-foreground">{t('scopeTitle')}</h2>
+                  <p className="text-sm leading-relaxed text-foreground/60">{t('scopeDesc')}</p>
+                </div>
+                {recentSearches.length > 0 && (
+                  <div className="rounded-xl border border-border bg-surface p-5">
+                    <h2 className="mb-3 text-sm font-semibold text-foreground">
+                      {t('recentSearches')}
+                    </h2>
+                    <div className="flex flex-wrap gap-2">
+                      {recentSearches.map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setQuery(r)}
+                          className="min-h-11 rounded-full border border-border bg-background px-3 text-sm text-foreground/70 transition-colors hover:border-primary/40 hover:text-primary"
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </aside>
+            </div>
           </>
         )}
       </div>

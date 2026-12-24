@@ -369,7 +369,7 @@ export default async function AdminDashboardPage({ params }: AdminPageProps) {
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="admin-table w-full min-w-0 text-sm md:min-w-[640px]">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('name')}</th>

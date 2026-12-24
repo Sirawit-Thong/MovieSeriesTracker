@@ -87,13 +87,13 @@ export default function RootFallback({
 
   if (kind === 'notFound') {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
-        <div className="text-center">
-          <h1 className="text-6xl font-bold mb-4">{strings.title}</h1>
-          <p className="text-lg text-[#ededed]/60 mb-8">{strings.message}</p>
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
+          <h1 className="mb-4 text-6xl font-bold">{strings.title}</h1>
+          <p className="mb-8 text-lg text-[#ededed]/60">{strings.message}</p>
           <Link
             href="/"
-            className="px-6 py-3 bg-[#e50914] hover:bg-[#b20710] text-white font-medium rounded-lg transition-colors inline-block"
+            className="inline-block rounded-lg bg-[#e50914] px-6 py-3 font-medium text-white transition-colors hover:bg-[#b20710]"
           >
             {strings.action}
           </Link>
@@ -104,59 +104,63 @@ export default function RootFallback({
 
   if (kind === 'error') {
     return (
-      <div className="text-center px-4">
-        <h1 className="text-4xl font-bold mb-4">{strings.title}</h1>
-        <p className="text-[#ededed]/60 mb-8 max-w-md mx-auto">{strings.message}</p>
-        <button
-          onClick={onReset}
-          className="px-6 py-3 bg-[#e50914] hover:bg-[#b20710] text-white font-medium rounded-lg transition-colors"
-        >
-          {strings.action}
-        </button>
+      <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
+          <h1 className="mb-4 text-4xl font-bold">{strings.title}</h1>
+          <p className="mx-auto mb-8 max-w-md text-[#ededed]/60">{strings.message}</p>
+          <button
+            onClick={onReset}
+            className="rounded-lg bg-[#e50914] px-6 py-3 font-medium text-white transition-colors hover:bg-[#b20710]"
+          >
+            {strings.action}
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] px-4 text-center">
-      <div className="mb-8">
-        <svg
-          className="w-24 h-24 text-primary"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={1.5}
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-10">
+      <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-border bg-surface p-8 text-center">
+        <div className="mb-6">
+          <svg
+            className="h-20 w-20 text-primary"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.5}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+            />
+          </svg>
+        </div>
+
+        <h1 className="mb-4 text-3xl font-bold">{strings.title}</h1>
+        <p className="mb-8 max-w-md text-lg text-foreground/70">{strings.message}</p>
+
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-white transition-colors hover:bg-primary-hover"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-          />
-        </svg>
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125-.504 1.125-1.125V21h4.125c.621 0 1.125-.504 1.125-1.125M6 13.5v1.5c0 .621.504 1.125 1.125 1.125"
+            />
+          </svg>
+          {strings.action}
+        </Link>
       </div>
-
-      <h1 className="text-3xl font-bold mb-4">{strings.title}</h1>
-      <p className="text-lg text-foreground/70 mb-8 max-w-md">{strings.message}</p>
-
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary-hover transition-colors"
-      >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125-.504 1.125-1.125V21h4.125c.621 0 1.125-.504 1.125-1.125M6 13.5v1.5c0 .621.504 1.125 1.125 1.125"
-          />
-        </svg>
-        {strings.action}
-      </Link>
     </div>
   );
 }

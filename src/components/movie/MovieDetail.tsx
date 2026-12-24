@@ -309,10 +309,10 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
       </section>
 
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-1 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:gap-8">
+          <div className="contents lg:block lg:min-w-0 lg:flex-1">
             {displayOverview && (
-              <div className="mb-8">
+              <div className="order-1 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('overview')}</h2>
                 <p className="text-foreground/70 leading-relaxed whitespace-pre-line">
                   {displayOverview}
@@ -321,7 +321,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.watchProviders.length > 0 && (
-              <div className="mb-8">
+              <div className="order-2 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('watchProviders')}
                 </h2>
@@ -330,7 +330,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {genres.length > 0 && (
-              <div className="mb-8">
+              <div className="order-3 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('genres')}</h2>
                 <div className="flex flex-wrap gap-2">
                   {genres.map((genre) => (
@@ -347,14 +347,14 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.videos.length > 0 && (
-              <div className="mb-8 overflow-hidden">
+              <div className="order-5 mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('videos')}</h2>
                 <VideoList videos={movie.videos} />
               </div>
             )}
 
             {movie.releaseDates.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('releaseDates')}</h2>
                 <div className="bg-surface rounded-lg border border-border overflow-hidden">
                   <div className="divide-y divide-border">
@@ -393,7 +393,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.contentRatings.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('contentRatings')}
                 </h2>
@@ -414,7 +414,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.altTitles.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('alternativeTitles')}
                 </h2>
@@ -439,7 +439,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.translations.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('translations')}</h2>
                 <div className="flex flex-wrap gap-2">
                   {movie.translations.map((tr) => (
@@ -456,7 +456,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.images.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('images')} ({movie.imageCounts?.total ?? movie.images.length})
                 </h2>
@@ -465,7 +465,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {(movie.budget && movie.budget > 0) || (movie.revenue && movie.revenue > 0) ? (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('financial')}</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-surface rounded-lg p-4 border border-border">
@@ -489,7 +489,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             ) : null}
 
             {companies.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('productionCompanies')}
                 </h2>
@@ -516,7 +516,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {countries.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('productionCountries')}
                 </h2>
@@ -534,7 +534,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {languages.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">
                   {t('spokenLanguages')}
                 </h2>
@@ -552,7 +552,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.collection && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">{t('collection')}</h2>
                 <Link
                   href={`/movies?collection=${movie.collection.id}`}
@@ -577,7 +577,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {cast.length > 0 && (
-              <div className="mb-8 overflow-hidden">
+              <div className="order-5 mb-8 overflow-hidden">
                 <h2 className="text-lg font-semibold text-foreground mb-4">{t('cast')}</h2>
                 <CastList
                   items={cast.map((c) => ({
@@ -594,7 +594,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {crew.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">{t('crew')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {visibleCrew.map((credit) => (
@@ -645,7 +645,7 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
 
             {movie.recommendations.length > 0 && (
-              <div className="mb-8">
+              <div className="order-5 mb-8">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
                   {t('recommendations')}
                 </h2>
@@ -654,12 +654,16 @@ export default function MovieDetail({ movie, locale }: MovieDetailProps) {
             )}
           </div>
 
-          <aside className="grid w-full content-start gap-5 md:grid-cols-2 lg:w-80 lg:grid-cols-1">
-            <AnnotationPanel entityType="MOVIE" entityId={movie.id} />
+          <aside className="contents lg:grid lg:w-80 lg:flex-shrink-0 lg:grid-cols-1 lg:content-start lg:gap-5">
+            <div className="order-4 mb-8 md:order-first lg:order-none lg:mb-0">
+              <AnnotationPanel entityType="MOVIE" entityId={movie.id} />
+            </div>
 
-            <MovieInfo movie={movie} />
+            <div className="order-12 mb-8 lg:order-none lg:mb-0">
+              <MovieInfo movie={movie} />
+            </div>
 
-            <div className="bg-surface rounded-lg border border-border p-6 md:col-span-2 lg:col-span-1">
+            <div className="order-[13] mb-8 bg-surface rounded-lg border border-border p-6 lg:order-none lg:mb-0">
               <h3 className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-3">
                 {t('externalLinks')}
               </h3>

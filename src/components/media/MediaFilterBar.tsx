@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import CountryFilter from '@/components/media/CountryFilter';
 import { getDisplayName } from '@/lib/i18n/country-names';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type Country = {
   iso31661: string;
@@ -103,6 +103,21 @@ export default function MediaFilterBar({ countries, basePath: _basePath }: Media
     (selectedYear ? 1 : 0) +
     (selectedMinRating ? 1 : 0);
 
+  // Lock body scroll and allow Escape to close while the <lg sheet is open.
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFiltersOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [filtersOpen]);
+
   const selectClassName =
     'px-3 py-1.5 text-sm rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:border-primary/50 transition-colors';
 
@@ -121,7 +136,40 @@ export default function MediaFilterBar({ countries, basePath: _basePath }: Media
           </span>
         )}
       </button>
-      <div className={filtersOpen ? 'mt-3 block lg:mt-0' : 'mt-3 hidden lg:mt-0 lg:block'}>
+      {filtersOpen && (
+        <button
+          type="button"
+          aria-label={tLibrary('filters')}
+          onClick={() => setFiltersOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+        />
+      )}
+      <div
+        className={
+          filtersOpen
+            ? 'fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-border bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:inset-x-auto md:left-0 md:top-0 md:h-full md:max-h-none md:w-[340px] md:rounded-none md:border-r lg:static lg:max-h-none lg:w-auto lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0'
+            : 'hidden lg:block'
+        }
+      >
+        <div className="mb-3 flex items-center justify-between lg:hidden">
+          <span className="font-semibold text-foreground">{tLibrary('filters')}</span>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(false)}
+            aria-label={tCommon('close')}
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-foreground/70 hover:text-white"
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <CountryFilter
             countries={countries}

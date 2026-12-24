@@ -175,7 +175,10 @@
     "person": "Person",
     "all": "All",
     "loadFailed": "Failed to load results. Please try again.",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "scopeTitle": "Search scope",
+    "scopeDesc": "Searches your locally synced catalog and TMDB at the same time and removes duplicates automatically. Any TMDB result can be added to your library in one tap.",
+    "recentSearches": "Recent searches"
   },
   "annotation": {
     "watchStatus": "Watch Status",
