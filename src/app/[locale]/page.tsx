@@ -1,9 +1,9 @@
-import {unstable_cache} from 'next/cache';
-import {setRequestLocale} from 'next-intl/server';
-import {useTranslations} from 'next-intl';
-import {Link} from '@/i18n/navigation';
+import { unstable_cache } from 'next/cache';
+import { setRequestLocale } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import MediaSection from '@/components/media/MediaSection';
-import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
+import { resolveLocalizedTitles } from '@/lib/db/resolve-localized-titles';
 import {
   getTrendingMovies,
   getTrendingTvSeries,
@@ -18,9 +18,7 @@ const SECTION_LIMIT = 20;
 
 export const dynamic = 'force-dynamic';
 
-function toMediaItem(
-  tv: Awaited<ReturnType<typeof getTrendingTvSeries>>[number],
-): MediaItem {
+function toMediaItem(tv: Awaited<ReturnType<typeof getTrendingTvSeries>>[number]): MediaItem {
   return {
     id: tv.id,
     tmdbId: tv.tmdbId,
@@ -31,9 +29,7 @@ function toMediaItem(
   };
 }
 
-function toMovieMediaItem(
-  m: Awaited<ReturnType<typeof getTrendingMovies>>[number],
-): MediaItem {
+function toMovieMediaItem(m: Awaited<ReturnType<typeof getTrendingMovies>>[number]): MediaItem {
   return {
     id: m.id,
     tmdbId: m.tmdbId,
@@ -45,12 +41,8 @@ function toMovieMediaItem(
   };
 }
 
-export default async function HomePage({
-  params,
-}: {
-  params: Promise<{locale: string}>;
-}) {
-  const {locale} = await params;
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   setRequestLocale(locale);
 
   // The page itself stays force-dynamic (no DB available to prerender ISR
@@ -59,17 +51,22 @@ export default async function HomePage({
   // — see media-queries.ts).
   const getCachedHomepageData = unstable_cache(
     async () => {
-      const [trendingMovies, trendingTv, topRatedMovies, topRatedTv] =
-        await Promise.all([
-          getTrendingMovies(SECTION_LIMIT),
-          getTrendingTvSeries(SECTION_LIMIT),
-          getTopRatedMovies(SECTION_LIMIT),
-          getTopRatedTvSeries(SECTION_LIMIT),
-        ]);
+      const [trendingMovies, trendingTv, topRatedMovies, topRatedTv] = await Promise.all([
+        getTrendingMovies(SECTION_LIMIT),
+        getTrendingTvSeries(SECTION_LIMIT),
+        getTopRatedMovies(SECTION_LIMIT),
+        getTopRatedTvSeries(SECTION_LIMIT),
+      ]);
 
       const [popularMovies, popularTv] = await Promise.all([
-        getPopularMovies(SECTION_LIMIT, trendingMovies.map((m) => m.tmdbId)),
-        getPopularTvSeries(SECTION_LIMIT, trendingTv.map((t) => t.tmdbId)),
+        getPopularMovies(
+          SECTION_LIMIT,
+          trendingMovies.map((m) => m.tmdbId),
+        ),
+        getPopularTvSeries(
+          SECTION_LIMIT,
+          trendingTv.map((t) => t.tmdbId),
+        ),
       ]);
 
       // Passing DB ids + base titles lets the resolver skip its
@@ -127,7 +124,7 @@ export default async function HomePage({
       };
     },
     ['homepage-data', locale, String(SECTION_LIMIT)],
-    {tags: ['homepage'], revalidate: 3600},
+    { tags: ['homepage'], revalidate: 3600 },
   );
   const data = await getCachedHomepageData();
 
@@ -168,7 +165,7 @@ function HomePageContent({
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] md:min-h-[calc(100vh-4rem)]">
-      <section className="relative flex flex-col items-center justify-center py-14 md:py-24 px-4 text-center">
+      <section className="relative flex flex-col items-center justify-center py-14 md:py-24 px-4 md:px-6 lg:px-8 text-center">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
         <h1 className="text-3xl md:text-6xl font-bold tracking-tight mb-3 md:mb-4 bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
           {t('title')}

@@ -1,9 +1,9 @@
 'use client';
 
-import {useRef, useCallback} from 'react';
+import { useRef, useCallback } from 'react';
 import TmdbImage from '@/components/ui/TmdbImage';
-import {useTranslations} from 'next-intl';
-import {Link} from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import PersonInfo from './PersonInfo';
 import Filmography from './Filmography';
 import MediaGallery from '@/components/media/MediaGallery';
@@ -110,7 +110,7 @@ export type PersonWithRelations = {
     voteAverage: number | null;
     language: string | null;
   }>;
-  imageCounts?: {total: number; backdrop: number; poster: number};
+  imageCounts?: { total: number; backdrop: number; poster: number };
 };
 
 type PersonDetailProps = {
@@ -132,16 +132,14 @@ function getKnownFor(credits: PersonWithRelations['combinedCredits']) {
     .slice(0, 8);
 }
 
-export default function PersonDetail({person, locale: _locale}: PersonDetailProps) {
+export default function PersonDetail({ person, locale: _locale }: PersonDetailProps) {
   const t = useTranslations('Person');
   const tCommon = useTranslations('Common');
 
   const displayName = person.localized?.name ?? person.name;
   const displayBiography = person.localized?.biography ?? person.biography;
 
-  const profileSrc = person.profilePath
-    ? `${TMDB_IMAGE_BASE}/w500${person.profilePath}`
-    : null;
+  const profileSrc = person.profilePath ? `${TMDB_IMAGE_BASE}/w500${person.profilePath}` : null;
 
   const aliases = person.alsoKnownAs
     ? person.alsoKnownAs
@@ -158,17 +156,17 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
     const el = scrollRef.current;
     if (!el) return;
     const cardWidth = el.querySelector('a')?.offsetWidth ?? 150;
-    el.scrollBy({left: direction * (cardWidth + 12) * 2, behavior: 'smooth'});
+    el.scrollBy({ left: direction * (cardWidth + 12) * 2, behavior: 'smooth' });
   }, []);
 
   return (
     <div className="min-h-screen">
-      <section className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="flex-shrink-0 w-full lg:w-[300px]">
-            <div className="relative aspect-[2/3] w-full max-w-[300px] lg:max-w-none mx-auto lg:mx-0 rounded-lg overflow-hidden shadow-2xl border border-white/10">
+      <section className="max-w-7xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row lg:gap-8">
+          <div className="flex-shrink-0 w-full md:w-[220px] lg:w-[300px]">
+            <div className="relative aspect-[2/3] w-full max-w-[200px] sm:max-w-[240px] md:max-w-none mx-auto md:mx-0 rounded-lg overflow-hidden shadow-2xl border border-white/10">
               {profileSrc ? (
-<TmdbImage 
+                <TmdbImage
                   src={profileSrc}
                   alt={displayName}
                   fill
@@ -226,9 +224,7 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
 
             {displayBiography && (
               <div className="mt-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('biography')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('biography')}</h2>
                 <p className="text-foreground/70 leading-relaxed whitespace-pre-line">
                   {displayBiography}
                 </p>
@@ -238,8 +234,8 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 md:px-8 pb-12">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <section className="max-w-7xl mx-auto px-4 pb-10 md:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row lg:gap-8">
           <div className="flex-1 min-w-0">
             {knownFor.length > 0 && (
               <div className="mb-8">
@@ -253,8 +249,18 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
                     onClick={() => scrollBy(-1)}
                     className="absolute left-0 top-0 bottom-2 w-8 z-10 flex items-center justify-center bg-gradient-to-r from-background via-background/90 to-transparent opacity-0 group-hover/scroll:opacity-100 transition-opacity cursor-pointer"
                   >
-                    <svg className="w-5 h-5 text-foreground/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    <svg
+                      className="w-5 h-5 text-foreground/70"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 19l-7-7 7-7"
+                      />
                     </svg>
                   </button>
                   <button
@@ -263,14 +269,21 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
                     onClick={() => scrollBy(1)}
                     className="absolute right-0 top-0 bottom-2 w-8 z-10 flex items-center justify-center bg-gradient-to-l from-background via-background/90 to-transparent opacity-0 group-hover/scroll:opacity-100 transition-opacity cursor-pointer"
                   >
-                    <svg className="w-5 h-5 text-foreground/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    <svg
+                      className="w-5 h-5 text-foreground/70"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
                     </svg>
                   </button>
-                  <div
-                    ref={scrollRef}
-                    className="overflow-x-auto scrollbar-hide"
-                  >
+                  <div ref={scrollRef} className="overflow-x-auto scrollbar-hide">
                     <div className="flex gap-3 min-w-max pb-2">
                       {knownFor.map((credit) => {
                         const detailHref =
@@ -344,7 +357,7 @@ export default function PersonDetail({person, locale: _locale}: PersonDetailProp
             )}
           </div>
 
-          <aside className="w-full lg:w-80 flex-shrink-0">
+          <aside className="w-full md:w-72 lg:w-80 flex-shrink-0">
             <PersonInfo person={person} />
           </aside>
         </div>

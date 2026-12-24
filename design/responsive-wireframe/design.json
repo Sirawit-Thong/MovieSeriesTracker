@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "title": "MST — ทุกหน้า ทุกขนาดจอ",
+  "kind": "wireframe",
+  "description": "Low-fidelity wireframe ของทุกหน้าหลักใน MovieSeriesTracker แสดงวิธีปรับ layout รองรับมือถือ (390) แท็บเล็ต (834) และคอมพิวเตอร์ (1440) หน้าเดียวกันวางเทียบกันเป็นกลุ่ม: หน้าแรก, ดูทั้งหมด (ภาพยนตร์/ซีรีส์/บุคคล), รายละเอียด, บุคคล, คลังของฉัน, ค้นหา, เข้าสู่ระบบ/สมัครสมาชิก, บัญชี (โปรไฟล์+Watchlists), แอดมิน และบอร์ดสรุประบบ responsive",
+  "artboards": [
+    {
+      "id": "system-overview",
+      "title": "00 · ระบบ Responsive ทั้งแอพ",
+      "file": "system-overview.html",
+      "width": 1440,
+      "height": 900,
+      "group": "system"
+    },
+    {
+      "id": "home-desktop",
+      "title": "หน้าแรก — Desktop 1440",
+      "file": "home-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "home"
+    },
+    {
+      "id": "home-tablet",
+      "title": "หน้าแรก — Tablet 834",
+      "file": "home-tablet.html",
+      "width": 834,
+      "height": 1194,
+      "group": "home"
+    },
+    {
+      "id": "home-mobile",
+      "title": "หน้าแรก — Mobile 390",
+      "file": "home-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "home"
+    },
+    {
+      "id": "browse-desktop",
+      "title": "ดูทั้งหมด ภาพยนตร์/ซีรีส์/บุคคล — Desktop",
+      "file": "browse-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "browse"
+    },
+    {
+      "id": "browse-tablet",
+      "title": "ดูทั้งหมด — Tablet 834",
+      "file": "browse-tablet.html",
+      "width": 834,
+      "height": 1194,
+      "group": "browse"
+    },
+    {
+      "id": "browse-mobile",
+      "title": "ดูทั้งหมด — Mobile 390",
+      "file": "browse-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "browse"
+    },
+    {
+      "id": "detail-desktop",
+      "title": "รายละเอียดภาพยนตร์/ซีรีส์ — Desktop",
+      "file": "detail-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "detail"
+    },
+    {
+      "id": "detail-tablet",
+      "title": "รายละเอียด — Tablet 834",
+      "file": "detail-tablet.html",
+      "width": 834,
+      "height": 1194,
+      "group": "detail"
+    },
+    {
+      "id": "detail-mobile",
+      "title": "รายละเอียด — Mobile 390",
+      "file": "detail-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "detail"
+    },
+    {
+      "id": "person-desktop",
+      "title": "บุคคล — Desktop",
+      "file": "person-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "person"
+    },
+    {
+      "id": "person-mobile",
+      "title": "บุคคล — Mobile 390",
+      "file": "person-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "person"
+    },
+    {
+      "id": "library-desktop",
+      "title": "คลังของฉัน — Desktop",
+      "file": "library-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "library"
+    },
+    {
+      "id": "library-tablet",
+      "title": "คลังของฉัน — Tablet 834",
+      "file": "library-tablet.html",
+      "width": 834,
+      "height": 1194,
+      "group": "library"
+    },
+    {
+      "id": "library-mobile",
+      "title": "คลังของฉัน — Mobile 390",
+      "file": "library-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "library"
+    },
+    {
+      "id": "search-desktop",
+      "title": "ค้นหา — Desktop",
+      "file": "search-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "search"
+    },
+    {
+      "id": "search-mobile",
+      "title": "ค้นหา — Mobile 390",
+      "file": "search-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "search"
+    },
+    {
+      "id": "auth-desktop",
+      "title": "เข้าสู่ระบบ/สมัครสมาชิก — Desktop",
+      "file": "auth-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "auth"
+    },
+    {
+      "id": "auth-mobile",
+      "title": "เข้าสู่ระบบ/สมัครสมาชิก — Mobile",
+      "file": "auth-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "auth"
+    },
+    {
+      "id": "account-desktop",
+      "title": "โปรไฟล์ + Watchlists — Desktop",
+      "file": "account-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "account"
+    },
+    {
+      "id": "account-mobile",
+      "title": "โปรไฟล์ + Watchlists — Mobile",
+      "file": "account-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "account"
+    },
+    {
+      "id": "admin-desktop",
+      "title": "แอดมิน — Desktop",
+      "file": "admin-desktop.html",
+      "width": 1440,
+      "height": 900,
+      "group": "admin"
+    },
+    {
+      "id": "admin-tablet",
+      "title": "แอดมิน — Tablet 834",
+      "file": "admin-tablet.html",
+      "width": 834,
+      "height": 1194,
+      "group": "admin"
+    },
+    {
+      "id": "admin-mobile",
+      "title": "แอดมิน — Mobile 390",
+      "file": "admin-mobile.html",
+      "width": 390,
+      "height": 844,
+      "group": "admin"
+    }
+  ],
+  "tweaks": [
+    {
+      "id": "accent",
+      "label": "Accent (ปุ่มหลัก/โน้ต)",
+      "var": "--accent",
+      "type": "color",
+      "default": "#3f4a5a"
+    },
+    {
+      "id": "gap",
+      "label": "ระยะห่างการ์ด",
+      "var": "--gap",
+      "type": "range",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "id": "radius",
+      "label": "ความโค้ง",
+      "var": "--radius",
+      "type": "range",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "id": "show-notes",
+      "label": "แสดงโน้ต responsive",
+      "var": "--notes-display",
+      "type": "toggle",
+      "on": "flex",
+      "off": "none",
+      "default": true
+    }
+  ]
+}

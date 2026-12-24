@@ -1,5 +1,5 @@
-import {setRequestLocale} from 'next-intl/server';
-import {getTranslations} from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import {
   getTvSeriesList,
   getAllGenres,
@@ -8,7 +8,7 @@ import {
   parseListYear,
   parseListMinRating,
 } from '@/lib/db/media-queries';
-import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
+import { resolveLocalizedTitles } from '@/lib/db/resolve-localized-titles';
 import MediaCard from '@/components/media/MediaCard';
 import MediaFilterBar from '@/components/media/MediaFilterBar';
 import CountryFilterRestore from '@/components/media/CountryFilterRestore';
@@ -19,7 +19,7 @@ export default async function TvSeriesPage({
   params,
   searchParams,
 }: {
-  params: Promise<{locale: string}>;
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     page?: string;
     genre?: string;
@@ -29,26 +29,24 @@ export default async function TvSeriesPage({
     minRating?: string;
   }>;
 }) {
-  const {locale} = await params;
-  const {page, genre, country, sort, year, minRating} = await searchParams;
+  const { locale } = await params;
+  const { page, genre, country, sort, year, minRating } = await searchParams;
   setRequestLocale(locale);
 
-  const tNav = await getTranslations({locale, namespace: 'Navigation'});
-  const tCommon = await getTranslations({locale, namespace: 'Common'});
-  const tTvSeries = await getTranslations({locale, namespace: 'TvSeries'});
+  const tNav = await getTranslations({ locale, namespace: 'Navigation' });
+  const tCommon = await getTranslations({ locale, namespace: 'Common' });
+  const tTvSeries = await getTranslations({ locale, namespace: 'TvSeries' });
 
   const pageSize = 24;
   const currentPage = Math.min(Math.max(1, Number(page) || 1), 500);
   const offset = (currentPage - 1) * pageSize;
   const genreId = genre ? Number(genre) : undefined;
-  const countryCodes = country
-    ? Array.isArray(country) ? country : [country]
-    : undefined;
+  const countryCodes = country ? (Array.isArray(country) ? country : [country]) : undefined;
   const listSort = parseListSort(sort);
   const listYear = parseListYear(year);
   const listMinRating = parseListMinRating(minRating);
 
-  const [{items, total}, genres, countries] = await Promise.all([
+  const [{ items, total }, genres, countries] = await Promise.all([
     getTvSeriesList(pageSize, offset, genreId, countryCodes, {
       sort: listSort,
       year: listYear,
@@ -62,8 +60,8 @@ export default async function TvSeriesPage({
 
   const localizedTitles = await resolveLocalizedTitles(
     locale,
-    items.map((t) => ({id: t.id, tmdbId: t.tmdbId, type: 'tv' as const, name: t.name})),
-    {filterTranslationsByLocale: true},
+    items.map((t) => ({ id: t.id, tmdbId: t.tmdbId, type: 'tv' as const, name: t.name })),
+    { filterTranslationsByLocale: true },
   );
 
   const basePath = `/${locale}/tv-series`;
@@ -90,7 +88,7 @@ export default async function TvSeriesPage({
   );
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-8">
+    <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8">
       <CountryFilterRestore />
       <h1 className="text-3xl font-bold text-white mb-2">
         {activeGenre ? activeGenre.name : tNav('tvSeries')}
@@ -104,7 +102,7 @@ export default async function TvSeriesPage({
         )}
       </p>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1 mb-4 lg:flex-wrap lg:overflow-visible">
         <a
           href={basePath}
           className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
@@ -170,7 +168,7 @@ export default async function TvSeriesPage({
                 </a>
               )}
               <span className="px-4 py-2 text-sm text-foreground/50">
-                {tCommon('pageOf', {current: currentPage, total: totalPages})}
+                {tCommon('pageOf', { current: currentPage, total: totalPages })}
               </span>
               {currentPage < totalPages && (
                 <a

@@ -1,20 +1,21 @@
-import type {Metadata, Viewport} from 'next';
-import {NextIntlClientProvider} from 'next-intl';
-import {getMessages, setRequestLocale} from 'next-intl/server';
-import {hasLocale} from 'next-intl';
-import {routing} from '@/i18n/routing';
-import {notFound} from 'next/navigation';
+import type { Metadata, Viewport } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, setRequestLocale } from 'next-intl/server';
+import { hasLocale } from 'next-intl';
+import { routing } from '@/i18n/routing';
+import { notFound } from 'next/navigation';
 import '../globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import BottomNav from '@/components/layout/BottomNav';
+import MainShell from '@/components/layout/MainShell';
 import SessionProvider from '@/components/providers/SessionProvider';
-import {SerwistProvider} from '@serwist/next/react';
-import {Analytics} from '@vercel/analytics/next';
-import {SpeedInsights} from '@vercel/speed-insights/next';
+import { SerwistProvider } from '@serwist/next/react';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({locale}));
+  return routing.locales.map((locale) => ({ locale }));
 }
 
 export const viewport: Viewport = {
@@ -25,9 +26,9 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(
-  props: Omit<LayoutProps<'/[locale]'>, 'children'>
+  props: Omit<LayoutProps<'/[locale]'>, 'children'>,
 ): Promise<Metadata> {
-  const {locale} = await props.params;
+  const { locale } = await props.params;
 
   const titles: Record<string, string> = {
     en: 'Movie Series Tracker',
@@ -74,9 +75,9 @@ export default async function LocaleLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: Promise<{locale: string}>;
+  params: Promise<{ locale: string }>;
 }) {
-  const {locale} = await params;
+  const { locale } = await params;
 
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -96,11 +97,12 @@ export default async function LocaleLayout({
         <SerwistProvider
           swUrl="/sw.js"
           cacheOnNavigation={false}
-          disable={process.env.NODE_ENV === 'development'}>
+          disable={process.env.NODE_ENV === 'development'}
+        >
           <SessionProvider>
             <NextIntlClientProvider messages={messages}>
               <Header />
-              <main className="flex-1 pt-14 md:pt-16 pb-14 md:pb-0">{children}</main>
+              <MainShell>{children}</MainShell>
               <Footer />
               <BottomNav />
             </NextIntlClientProvider>

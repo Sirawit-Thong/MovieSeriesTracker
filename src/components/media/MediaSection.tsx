@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from 'react';
 import MediaCard from './MediaCard';
-import {useTranslations} from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 type MediaSectionProps = {
   title: string;
@@ -83,7 +83,7 @@ function HorizontalScroll({
         <button
           type="button"
           onClick={() => scroll('left')}
-          className="absolute left-0 top-0 bottom-0 z-10 w-12 hidden md:flex items-center justify-center
+          className="absolute left-0 top-0 bottom-0 z-10 w-12 hidden lg:flex items-center justify-center
             bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
@@ -104,7 +104,7 @@ function HorizontalScroll({
         <button
           type="button"
           onClick={() => scroll('right')}
-          className="absolute right-0 top-0 bottom-0 z-10 w-12 hidden md:flex items-center justify-center
+          className="absolute right-0 top-0 bottom-0 z-10 w-12 hidden lg:flex items-center justify-center
             bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent
             opacity-0 group-hover/scroll:opacity-100 transition-opacity duration-200
             cursor-pointer"
@@ -118,10 +118,13 @@ function HorizontalScroll({
 
       <div
         ref={scrollRef}
-        className="grid grid-cols-2 gap-3 px-4 md:flex md:overflow-x-auto md:scroll-smooth md:snap-x md:snap-mandatory md:pb-4 [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:w-0 [-ms-overflow-style:none] [scrollbar-width:none]"
+        className="grid grid-cols-2 gap-3 px-4 md:px-6 lg:px-8 md:flex md:overflow-x-auto md:scroll-smooth md:snap-x md:snap-mandatory md:pb-4 [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:w-0 [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {items.map((item, index) => (
-          <div key={item.id} className="w-full md:w-[160px] md:flex-shrink-0 md:snap-start">
+          <div
+            key={item.id}
+            className="w-full md:w-[160px] xl:w-[168px] md:flex-shrink-0 md:snap-start"
+          >
             <MediaCard
               tmdbId={item.tmdbId}
               title={localizedTitles[`${type}:${item.tmdbId}`] || item.title || item.name || ''}
@@ -155,7 +158,7 @@ export default function MediaSection({
 
   return (
     <section className="w-full py-6 md:py-8">
-      <div className="max-w-7xl mx-auto px-4 mb-3 md:mb-4">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 mb-3 md:mb-4">
         <h2 className="text-lg md:text-2xl font-bold text-foreground">
           {title}
           <span className="block mt-1 h-0.5 w-10 md:w-12 bg-primary rounded" />
@@ -170,7 +173,7 @@ export default function MediaSection({
           priority={priority}
         />
       ) : (
-        <div className="max-w-7xl mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 md:gap-4">
             {items.map((item, index) => (
               <MediaCard

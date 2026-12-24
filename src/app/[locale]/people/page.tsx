@@ -1,7 +1,7 @@
-import {setRequestLocale} from 'next-intl/server';
-import {getTranslations} from 'next-intl/server';
-import {getPeopleList} from '@/lib/db/media-queries';
-import {Link} from '@/i18n/navigation';
+import { setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
+import { getPeopleList } from '@/lib/db/media-queries';
+import { Link } from '@/i18n/navigation';
 import TmdbImage from '@/components/ui/TmdbImage';
 
 export const dynamic = 'force-dynamic';
@@ -12,26 +12,26 @@ export default async function PeoplePage({
   params,
   searchParams,
 }: {
-  params: Promise<{locale: string}>;
-  searchParams: Promise<{page?: string}>;
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
-  const {locale} = await params;
-  const {page} = await searchParams;
+  const { locale } = await params;
+  const { page } = await searchParams;
   setRequestLocale(locale);
 
-  const tNav = await getTranslations({locale, namespace: 'Navigation'});
-  const tCommon = await getTranslations({locale, namespace: 'Common'});
-  const tPeople = await getTranslations({locale, namespace: 'People'});
+  const tNav = await getTranslations({ locale, namespace: 'Navigation' });
+  const tCommon = await getTranslations({ locale, namespace: 'Common' });
+  const tPeople = await getTranslations({ locale, namespace: 'People' });
 
   const pageSize = 24;
   const currentPage = Math.max(1, Number(page) || 1);
   const offset = (currentPage - 1) * pageSize;
 
-  const {items, total} = await getPeopleList(pageSize, offset);
+  const { items, total } = await getPeopleList(pageSize, offset);
   const totalPages = Math.ceil(total / pageSize);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-8">
+    <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8">
       <h1 className="text-3xl font-bold text-white mb-2">{tNav('people')}</h1>
       <p className="text-foreground/50 mb-8">
         {total} {tNav('people').toLowerCase()}
@@ -72,9 +72,7 @@ export default async function PeoplePage({
                     {person.name}
                   </h3>
                   {person.knownForDepartment && (
-                    <p className="text-xs text-foreground/40 mt-0.5">
-                      {person.knownForDepartment}
-                    </p>
+                    <p className="text-xs text-foreground/40 mt-0.5">{person.knownForDepartment}</p>
                   )}
                 </div>
               </Link>
@@ -92,7 +90,7 @@ export default async function PeoplePage({
                 </a>
               )}
               <span className="px-4 py-2 text-sm text-foreground/50">
-                {tCommon('pageOf', {current: currentPage, total: totalPages})}
+                {tCommon('pageOf', { current: currentPage, total: totalPages })}
               </span>
               {currentPage < totalPages && (
                 <a

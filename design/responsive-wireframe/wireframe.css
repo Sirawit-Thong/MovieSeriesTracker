@@ -1,0 +1,153 @@
+:root{
+  --accent:#3f4a5a;
+  --gap:16px;
+  --radius:10px;
+  --notes-display:flex;
+  --ink:#2b2b30;
+  --ink2:#6b6b72;
+  --line:#9a9aa2;
+  --line2:#c4c4ca;
+  --fill:#e8e8eb;
+  --fill2:#d9d9de;
+  --paper:#f6f6f7;
+  --card:#ffffff;
+  --hatch:repeating-linear-gradient(45deg,#dcdce0 0 8px,#cfcfd5 8px 16px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI",Tahoma,system-ui,sans-serif;
+  color:var(--ink);
+  background:#d8d8dc;
+  font-size:14px;
+  overflow:hidden;
+}
+.wrap{display:flex;flex-direction:column;height:100vh;background:var(--paper)}
+/* แถบข้อมูลอุปกรณ์ — ส่วนประกอบของ wireframe ไม่ใช่ UI จริง */
+.devtag{
+  height:26px;flex:0 0 26px;display:flex;align-items:center;gap:10px;
+  padding:0 12px;background:var(--ink);color:#fff;font-size:11px;letter-spacing:.04em;
+}
+.devtag b{background:#fff;color:var(--ink);padding:1px 7px;border-radius:4px}
+.devtag span{opacity:.85}
+/* Header / BottomNav */
+.topbar{
+  height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:var(--card);border-bottom:2px solid var(--ink);
+  position:relative;z-index:5;
+}
+.logo{font-size:19px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.logo em{font-style:normal;color:var(--accent)}
+.navlink{padding:7px 12px;border-radius:8px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.navlink.on{background:var(--accent);color:#fff;font-weight:600}
+.searchbox{
+  display:flex;align-items:center;gap:7px;border:1.5px dashed var(--line);
+  border-radius:9px;padding:7px 10px;color:var(--ink2);font-size:13px;background:var(--paper);
+  min-width:0;
+}
+.spacer{flex:1}
+.lang{border:1.5px solid var(--line2);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--card)}
+.avatar{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--hatch);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 auto}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;
+}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+.iconbtn{
+  width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink2);
+}
+.bottomnav{
+  height:62px;flex:0 0 62px;display:flex;background:var(--card);
+  border-top:2px solid var(--ink);position:relative;z-index:5;
+}
+.bottomnav a{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;color:var(--ink2);text-decoration:none;
+}
+.bottomnav a.on{color:var(--accent);font-weight:700}
+.bottomnav svg{width:21px;height:21px}
+.main{flex:1;overflow:hidden;position:relative}
+.footer{
+  flex:0 0 auto;border-top:1.5px solid var(--line2);background:var(--card);
+  padding:13px 24px;display:flex;justify-content:space-between;gap:16px;color:var(--ink2);font-size:12.5px;
+}
+.container{max-width:1280px;margin:0 auto;padding:20px 24px 14px;height:100%}
+/* โน้ตอธิบายการปรับ responsive ต่อบอร์ด */
+.notebar{
+  display:var(--notes-display);gap:10px;align-items:flex-start;
+  margin:12px 24px 14px;padding:10px 13px;flex:0 0 auto;
+  border:1.5px dashed var(--accent);border-radius:var(--radius);
+  background:#eceff3;font-size:12.5px;line-height:1.5;color:var(--ink);
+}
+.notebar>b:first-child{background:var(--accent);color:#fff;padding:1px 7px;border-radius:4px;font-size:11px;white-space:nowrap;margin-top:1px}
+/* การ์ดโปสเตอร์ */
+.pcard{display:flex;flex-direction:column;gap:7px;min-width:0}
+.poster{
+  aspect-ratio:2/3;width:100%;border:1.5px dashed var(--line);border-radius:var(--radius);
+  background:var(--hatch);position:relative;display:flex;align-items:center;justify-content:center;
+  color:#55555c;font-size:11px;text-align:center;padding:6px;
+}
+.poster .rate{
+  position:absolute;top:7px;right:7px;background:var(--ink);color:#fff;
+  font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+}
+.poster .ctry{
+  position:absolute;bottom:7px;left:7px;background:#fff;border:1px solid var(--line);
+  font-size:10px;padding:1px 6px;border-radius:5px;color:var(--ink2);
+}
+.pcard .t{font-size:13px;font-weight:600;line-height:1.35}
+.pcard .y{font-size:11.5px;color:var(--ink2)}
+.rail{display:flex;gap:var(--gap);overflow:hidden}
+.rail .pcard{flex:0 0 auto}
+.grid{display:grid;gap:var(--gap)}
+/* แถวข้อความจำลอง */
+.ln{display:block;height:9px;border-radius:5px;background:var(--fill2);margin:0 0 8px}
+.ln.dr{background:#bfbfc6}
+h1.page{font-size:27px;letter-spacing:-.01em}
+h2.sec{font-size:19px;display:flex;align-items:center;gap:12px}
+h2.sec .bar{height:3px;width:44px;background:var(--accent);border-radius:2px}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:5px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line2);
+  background:var(--card);border-radius:999px;padding:6px 12px;font-size:12.5px;white-space:nowrap;
+}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip .n{background:var(--fill2);color:var(--ink);border-radius:999px;padding:0 7px;font-size:11px;font-weight:700}
+.chip.on .n{background:#fff}
+.input{
+  border:1.5px dashed var(--line);border-radius:9px;background:var(--card);
+  padding:9px 12px;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px;min-width:0;
+}
+.select{
+  border:1.5px solid var(--line2);border-radius:9px;background:var(--card);
+  padding:8px 11px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:14px;white-space:nowrap;color:var(--ink);
+}
+.select small{color:var(--ink2)}
+.box{background:var(--card);border:1.5px solid var(--line2);border-radius:var(--radius);padding:15px}
+.box.dash{border-style:dashed}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;background:var(--fill);border:1px solid var(--line2);padding:2px 8px;border-radius:6px;color:var(--ink2)}
+.tag.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.lbl{font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:.05em;text-transform:uppercase;margin-bottom:7px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+.field .input{width:100%}
+/* แสดงนักแสดง */
+.cast{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;flex:0 0 auto}
+.cast .ph{width:78px;height:78px;border-radius:50%;background:var(--hatch);border:1.5px solid var(--line)}
+.cast .nm{font-size:12px;font-weight:600;max-width:96px}
+.cast .ch{font-size:11px;color:var(--ink2);max-width:96px}
+/* ตาราง */
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th{text-align:left;color:var(--ink2);font-size:11.5px;letter-spacing:.03em;padding:8px 10px;border-bottom:2px solid var(--line)}
+table.tb td{padding:9px 10px;border-bottom:1px solid var(--fill);vertical-align:middle}
+.fadeedge{position:relative}
+.fadeedge:after{
+  content:"เลื่อนลงเพื่อดูเนื้อหาที่เหลือ ↓";position:absolute;left:0;right:0;bottom:0;height:44px;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+  font-size:12px;font-weight:700;color:var(--accent);
+  background:linear-gradient(to bottom,rgba(246,246,247,0),var(--paper) 78%);
+}
+svg.ic{width:17px;height:17px;flex:0 0 auto}

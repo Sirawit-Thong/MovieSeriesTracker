@@ -1,8 +1,8 @@
 'use client';
 
-import {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import {useSession} from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 
 type Watchlist = {
   id: number;
@@ -40,8 +40,8 @@ type Props = {
   translations: Translations;
 };
 
-export default function WatchlistContent({locale: _locale, translations: t}: Props) {
-  const {data: session} = useSession();
+export default function WatchlistContent({ locale: _locale, translations: t }: Props) {
+  const { data: session } = useSession();
   const [watchlists, setWatchlists] = useState<Watchlist[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -75,8 +75,8 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
     try {
       const res = await fetch('/api/watchlists', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({name: name.trim(), description: description.trim() || null}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), description: description.trim() || null }),
       });
       if (res.ok) {
         setShowCreateDialog(false);
@@ -95,8 +95,8 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
     try {
       const res = await fetch(`/api/watchlists/${editingWatchlist.id}`, {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({name: name.trim(), description: description.trim() || null}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), description: description.trim() || null }),
       });
       if (res.ok) {
         setEditingWatchlist(null);
@@ -111,7 +111,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
 
   async function handleDelete(id: number) {
     try {
-      const res = await fetch(`/api/watchlists/${id}`, {method: 'DELETE'});
+      const res = await fetch(`/api/watchlists/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setDeleteConfirm(null);
         fetchWatchlists();
@@ -144,7 +144,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] max-w-4xl mx-auto px-4 py-8">
+    <div className="min-h-[calc(100vh-3.5rem)] max-w-4xl mx-auto px-4 py-6 md:min-h-[calc(100vh-4rem)] md:px-6 md:py-8 lg:px-8">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2">{t.title}</h1>
@@ -152,7 +152,12 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
         </div>
         <button
           type="button"
-          onClick={() => { setShowCreateDialog(true); setEditingWatchlist(null); setName(''); setDescription(''); }}
+          onClick={() => {
+            setShowCreateDialog(true);
+            setEditingWatchlist(null);
+            setName('');
+            setDescription('');
+          }}
           className="px-4 py-2 bg-primary hover:bg-primary-hover text-white text-sm font-medium rounded-lg transition-colors"
         >
           + {t.create}
@@ -243,7 +248,7 @@ export default function WatchlistContent({locale: _locale, translations: t}: Pro
 
       {isLoading ? (
         <div className="space-y-3">
-          {Array.from({length: 4}).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="animate-pulse h-20 bg-surface rounded-lg" />
           ))}
         </div>

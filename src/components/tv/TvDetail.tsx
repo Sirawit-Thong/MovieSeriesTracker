@@ -1,9 +1,9 @@
 'use client';
 
-import {useState} from 'react';
+import { useState } from 'react';
 import TmdbImage from '@/components/ui/TmdbImage';
-import {useTranslations} from 'next-intl';
-import {Link} from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import CastList from '@/components/media/CastList';
 import SeasonList from './SeasonList';
 import WatchProviders from '@/components/media/WatchProviders';
@@ -11,7 +11,7 @@ import MediaGallery from '@/components/media/MediaGallery';
 import VideoList from '@/components/media/VideoList';
 import ExternalLinks from '@/components/media/ExternalLinks';
 import RecommendationList from '@/components/media/RecommendationList';
-import {translateJob, translateDepartment, translateStatus} from '@/lib/crew-translations';
+import { translateJob, translateDepartment, translateStatus } from '@/lib/crew-translations';
 import AddToLibraryButton from '@/components/library/AddToLibraryButton';
 import AddToWatchlistButton from '@/components/watchlist/AddToWatchlistButton';
 import ShareButton from '@/components/shared/ShareButton';
@@ -21,7 +21,7 @@ import AnnotationPanel from '@/components/user/AnnotationPanel';
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
 /** Deduplicate an array of credits by person.id, keeping the first occurrence. */
-function deduplicateByPersonId<T extends {person: {id: number}}>(items: T[]): T[] {
+function deduplicateByPersonId<T extends { person: { id: number } }>(items: T[]): T[] {
   const seen = new Set<number>();
   return items.filter((item) => {
     if (seen.has(item.person.id)) return false;
@@ -82,14 +82,16 @@ export type TvSeriesWithRelations = {
       voteAverage: number | null;
     }>;
   }>;
-  genres: Array<{genre: {id: number; name: string}}>;
-  networks: Array<{network: {id: number; name: string; logoPath: string; originCountry: string}}>;
-  productionCompanies: Array<{
-    company: {id: number; name: string; logoPath: string; originCountry: string};
+  genres: Array<{ genre: { id: number; name: string } }>;
+  networks: Array<{
+    network: { id: number; name: string; logoPath: string; originCountry: string };
   }>;
-  productionCountries: Array<{country: {iso31661: string; name: string}}>;
+  productionCompanies: Array<{
+    company: { id: number; name: string; logoPath: string; originCountry: string };
+  }>;
+  productionCountries: Array<{ country: { iso31661: string; name: string } }>;
   spokenLanguages: Array<{
-    language: {englishName: string; iso6391: string; name: string};
+    language: { englishName: string; iso6391: string; name: string };
   }>;
   nextEpisodeToAir: {
     id: number;
@@ -111,18 +113,23 @@ export type TvSeriesWithRelations = {
     id: number;
     character: string | null;
     order: number | null;
-    person: {id: number; tmdbId: number; name: string; profilePath: string | null};
+    person: { id: number; tmdbId: number; name: string; profilePath: string | null };
   }>;
   crewCredits: Array<{
     id: number;
     department: string | null;
     job: string | null;
-    person: {id: number; tmdbId: number; name: string; profilePath: string | null};
+    person: { id: number; tmdbId: number; name: string; profilePath: string | null };
   }>;
   watchProviders: Array<{
     providerId: number;
     providerType: string | null;
-    provider: {providerId: number; providerName: string; logoPath: string; displayPriority: number};
+    provider: {
+      providerId: number;
+      providerName: string;
+      logoPath: string;
+      displayPriority: number;
+    };
   }>;
   contentRatings: Array<{
     id: number;
@@ -163,7 +170,7 @@ export type TvSeriesWithRelations = {
     wikidataId: string | null;
     tvdbId: number | null;
   } | null;
-  imageCounts?: {total: number; backdrop: number; poster: number};
+  imageCounts?: { total: number; backdrop: number; poster: number };
   recommendations: Array<{
     id: number;
     tmdbId: number;
@@ -201,7 +208,7 @@ function formatDate(dateStr: string | null, locale: string = 'en'): string {
   }
 }
 
-function InfoRow({label, value}: {label: string; value: string}) {
+function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <span className="block text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-1">
@@ -212,19 +219,20 @@ function InfoRow({label, value}: {label: string; value: string}) {
   );
 }
 
-export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn = false}: TvDetailProps) {
+export default function TvDetail({
+  series,
+  locale,
+  watchedKeys = [],
+  isLoggedIn = false,
+}: TvDetailProps) {
   const t = useTranslations('Tv');
 
   const displayName = series.localized?.name ?? series.name;
   const displayOverview = series.localized?.overview ?? series.overview;
   const displayTagline = series.localized?.tagline ?? series.tagline;
 
-  const backdropSrc = series.backdropPath
-    ? `${TMDB_IMAGE_BASE}/w1280${series.backdropPath}`
-    : null;
-  const posterSrc = series.posterPath
-    ? `${TMDB_IMAGE_BASE}/w342${series.posterPath}`
-    : null;
+  const backdropSrc = series.backdropPath ? `${TMDB_IMAGE_BASE}/w1280${series.backdropPath}` : null;
+  const posterSrc = series.posterPath ? `${TMDB_IMAGE_BASE}/w342${series.posterPath}` : null;
   const rating = series.voteAverage !== null ? series.voteAverage.toFixed(1) : null;
 
   const genres = series.genres.map((g) => g.genre);
@@ -241,9 +249,9 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
   return (
     <div className="min-h-screen">
-      <section className="relative w-full h-[50vh] md:h-[70vh] overflow-hidden">
+      <section className="relative w-full h-[44vh] sm:h-[52vh] md:h-[64vh] lg:h-[70vh] overflow-hidden">
         {backdropSrc ? (
-<TmdbImage 
+          <TmdbImage
             src={backdropSrc}
             alt={displayName}
             fill
@@ -261,8 +269,8 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
         <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex gap-4 md:gap-8 max-w-7xl mx-auto">
           {posterSrc && (
-            <div className="relative flex-shrink-0 w-[120px] md:w-[200px] aspect-[2/3] rounded-lg overflow-hidden shadow-2xl border border-white/10">
-    <TmdbImage 
+            <div className="relative flex-shrink-0 w-[104px] sm:w-[120px] md:w-[180px] lg:w-[200px] aspect-[2/3] rounded-lg overflow-hidden shadow-2xl border border-white/10">
+              <TmdbImage
                 src={posterSrc}
                 alt={displayName}
                 fill
@@ -278,9 +286,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
               {displayName}
             </h1>
             {series.originalName !== displayName && (
-              <p className="text-sm md:text-base text-foreground/50 mt-1">
-                {series.originalName}
-              </p>
+              <p className="text-sm md:text-base text-foreground/50 mt-1">{series.originalName}</p>
             )}
             {displayTagline && (
               <p className="text-sm md:text-base italic text-foreground/60 mt-2">
@@ -302,9 +308,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                   )}
                 </span>
               )}
-              {series.firstAirDate && (
-                <span>{formatDate(series.firstAirDate, locale)}</span>
-              )}
+              {series.firstAirDate && <span>{formatDate(series.firstAirDate, locale)}</span>}
               {series.status && (
                 <span className="px-2 py-0.5 text-xs bg-primary/20 text-primary rounded-full">
                   {translateStatus(series.status, locale)}
@@ -327,9 +331,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
           <div className="flex-1 min-w-0">
             {displayOverview && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('overview')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('overview')}</h2>
                 <p className="text-foreground/70 leading-relaxed whitespace-pre-line">
                   {displayOverview}
                 </p>
@@ -353,7 +355,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                 <div className="flex gap-4">
                   {series.nextEpisodeToAir.stillPath && (
                     <div className="relative flex-shrink-0 w-[160px] aspect-video rounded overflow-hidden bg-muted">
-            <TmdbImage 
+                      <TmdbImage
                         src={`${TMDB_IMAGE_BASE}/w300${series.nextEpisodeToAir.stillPath}`}
                         alt={series.nextEpisodeToAir.name}
                         fill
@@ -364,7 +366,8 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                   )}
                   <div className="min-w-0">
                     <p className="text-xs text-foreground/50">
-                      S{series.nextEpisodeToAir.seasonNumber} E{series.nextEpisodeToAir.episodeNumber}
+                      S{series.nextEpisodeToAir.seasonNumber} E
+                      {series.nextEpisodeToAir.episodeNumber}
                     </p>
                     <h3 className="text-sm font-medium text-foreground/90">
                       {series.nextEpisodeToAir.name}
@@ -391,9 +394,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                     <span className="text-2xl font-bold text-foreground/90">
                       {series.numberOfSeasons}
                     </span>
-                    <p className="text-xs text-foreground/50 mt-1">
-                      {t('seasons')}
-                    </p>
+                    <p className="text-xs text-foreground/50 mt-1">{t('seasons')}</p>
                   </div>
                 )}
                 {series.numberOfEpisodes !== null && (
@@ -401,9 +402,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                     <span className="text-2xl font-bold text-foreground/90">
                       {series.numberOfEpisodes}
                     </span>
-                    <p className="text-xs text-foreground/50 mt-1">
-                      {t('episodes')}
-                    </p>
+                    <p className="text-xs text-foreground/50 mt-1">{t('episodes')}</p>
                   </div>
                 )}
                 {series.inProduction !== null && (
@@ -415,9 +414,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                     >
                       {series.inProduction ? '●' : '○'}
                     </span>
-                    <p className="text-xs text-foreground/50 mt-1">
-                      {t('inProduction')}
-                    </p>
+                    <p className="text-xs text-foreground/50 mt-1">{t('inProduction')}</p>
                   </div>
                 )}
               </div>
@@ -425,9 +422,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
             {genres.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('genres')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('genres')}</h2>
                 <div className="flex flex-wrap gap-2">
                   {genres.map((genre) => (
                     <Link
@@ -444,18 +439,14 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
             {series.videos.length > 0 && (
               <div className="mb-8 overflow-hidden">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('videos')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('videos')}</h2>
                 <VideoList videos={series.videos} />
               </div>
             )}
 
             {series.createdBy.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('createdBy')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('createdBy')}</h2>
                 <div className="flex flex-wrap gap-3">
                   {series.createdBy.map((person) => (
                     <Link
@@ -465,7 +456,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                     >
                       <div className="relative w-10 h-10 flex-shrink-0 rounded-full overflow-hidden bg-muted">
                         {person.profilePath ? (
-                <TmdbImage 
+                          <TmdbImage
                             src={`${TMDB_IMAGE_BASE}/w185${person.profilePath}`}
                             alt={person.name}
                             fill
@@ -489,9 +480,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
             {networks.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('networks')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('networks')}</h2>
                 <div className="flex flex-wrap gap-4">
                   {networks.map((network) => (
                     <div
@@ -499,7 +488,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                       className="flex items-center gap-3 bg-surface rounded-lg px-4 py-3 border border-border"
                     >
                       {network.logoPath && (
-              <TmdbImage 
+                        <TmdbImage
                           src={`${TMDB_IMAGE_BASE}/w92${network.logoPath}`}
                           alt={network.name}
                           width={40}
@@ -507,9 +496,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                           className="object-contain"
                         />
                       )}
-                      <span className="text-sm text-foreground/80">
-                        {network.name}
-                      </span>
+                      <span className="text-sm text-foreground/80">{network.name}</span>
                     </div>
                   ))}
                 </div>
@@ -545,9 +532,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                       <span className="text-xs font-semibold text-foreground/50">
                         {cr.countryCode}
                       </span>
-                      <span className="text-sm font-medium text-foreground/90">
-                        {cr.rating}
-                      </span>
+                      <span className="text-sm font-medium text-foreground/90">{cr.rating}</span>
                     </div>
                   ))}
                 </div>
@@ -562,13 +547,8 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                 <div className="bg-surface rounded-lg border border-border overflow-hidden">
                   <div className="divide-y divide-border max-h-[300px] overflow-y-auto">
                     {series.altTitles.map((at) => (
-                      <div
-                        key={at.id}
-                        className="flex items-center justify-between px-4 py-2.5"
-                      >
-                        <span className="text-sm text-foreground/80">
-                          {at.title}
-                        </span>
+                      <div key={at.id} className="flex items-center justify-between px-4 py-2.5">
+                        <span className="text-sm text-foreground/80">{at.title}</span>
                         <span className="text-xs font-mono text-foreground/50 bg-background px-1.5 py-0.5 rounded">
                           {at.countryCode}
                         </span>
@@ -591,7 +571,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                       className="flex items-center gap-3 bg-surface rounded-lg px-4 py-3 border border-border"
                     >
                       {company.logoPath && (
-              <TmdbImage 
+                        <TmdbImage
                           src={`${TMDB_IMAGE_BASE}/w92${company.logoPath}`}
                           alt={company.name}
                           width={40}
@@ -599,9 +579,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                           className="object-contain"
                         />
                       )}
-                      <span className="text-sm text-foreground/80">
-                        {company.name}
-                      </span>
+                      <span className="text-sm text-foreground/80">{company.name}</span>
                     </div>
                   ))}
                 </div>
@@ -637,10 +615,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                       key={lang.englishName}
                       className="px-3 py-1.5 text-sm bg-surface border border-border rounded-full text-foreground/70"
                     >
-                      {lang.name}{' '}
-                      <span className="text-foreground/40">
-                        ({lang.englishName})
-                      </span>
+                      {lang.name} <span className="text-foreground/40">({lang.englishName})</span>
                     </span>
                   ))}
                 </div>
@@ -658,9 +633,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
             {series.castCredits.length > 0 && (
               <div className="mb-8 overflow-hidden">
-                <h2 className="text-lg font-semibold text-foreground mb-4">
-                  {t('cast')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-4">{t('cast')}</h2>
                 <CastList
                   items={cast.map((c) => ({
                     id: c.person.id,
@@ -677,9 +650,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
 
             {crew.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-4">
-                  {t('crew')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-4">{t('crew')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {visibleCrew.map((credit) => (
                     <Link
@@ -689,7 +660,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                     >
                       <div className="relative w-10 h-10 flex-shrink-0 rounded-full overflow-hidden bg-muted">
                         {credit.person.profilePath ? (
-                <TmdbImage 
+                          <TmdbImage
                             src={`${TMDB_IMAGE_BASE}/w185${credit.person.profilePath}`}
                             alt={credit.person.name}
                             fill
@@ -708,7 +679,9 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                         </p>
                         <p className="text-xs text-foreground/50 truncate">
                           {translateJob(credit.job, locale)}
-                          {credit.department ? ` · ${translateDepartment(credit.department, locale)}` : ''}
+                          {credit.department
+                            ? ` · ${translateDepartment(credit.department, locale)}`
+                            : ''}
                         </p>
                       </div>
                     </Link>
@@ -736,10 +709,10 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
             )}
           </div>
 
-          <aside className="w-full lg:w-80 flex-shrink-0 space-y-5">
+          <aside className="grid w-full content-start gap-5 md:grid-cols-2 lg:w-80 lg:grid-cols-1">
             <AnnotationPanel entityType="TV" entityId={series.id} />
 
-            <div className="bg-surface rounded-lg border border-border p-6 space-y-5 sticky top-24">
+            <div className="bg-surface rounded-lg border border-border p-6 space-y-5 lg:sticky lg:top-24">
               <InfoRow label={t('status')} value={translateStatus(series.status, locale)} />
 
               <InfoRow label={t('type')} value={series.type ?? '—'} />
@@ -762,10 +735,7 @@ export default function TvDetail({series, locale, watchedKeys = [], isLoggedIn =
                 value={series.originalLanguage.toUpperCase()}
               />
 
-              <InfoRow
-                label={t('originCountry')}
-                value={series.originCountry ?? '—'}
-              />
+              <InfoRow label={t('originCountry')} value={series.originCountry ?? '—'} />
 
               <div className="pt-3 border-t border-border">
                 <h3 className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-3">

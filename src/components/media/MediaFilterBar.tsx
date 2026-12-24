@@ -1,11 +1,11 @@
 'use client';
 
-import {useRouter, usePathname} from '@/i18n/navigation';
-import {useSearchParams} from 'next/navigation';
-import {useLocale, useTranslations} from 'next-intl';
+import { useRouter, usePathname } from '@/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import CountryFilter from '@/components/media/CountryFilter';
-import {getDisplayName} from '@/lib/i18n/country-names';
-import {useMemo} from 'react';
+import { getDisplayName } from '@/lib/i18n/country-names';
+import { useMemo, useState } from 'react';
 
 type Country = {
   iso31661: string;
@@ -20,13 +20,14 @@ type MediaFilterBarProps = {
   basePath: string;
 };
 
-export default function MediaFilterBar({countries, basePath: _basePath}: MediaFilterBarProps) {
+export default function MediaFilterBar({ countries, basePath: _basePath }: MediaFilterBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const locale = useLocale();
   const tCountry = useTranslations('CountryFilter');
   const tCommon = useTranslations('Common');
+  const tLibrary = useTranslations('Library');
 
   const selectedCountries = searchParams.getAll('country');
   const rawSort = searchParams.get('sort');
@@ -44,7 +45,7 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
     selectedMinRating && !['6', '7', '8'].includes(selectedMinRating) ? selectedMinRating : null;
   const yearOptions = useMemo(() => {
     const currentYear = new Date().getFullYear();
-    return Array.from({length: 61}, (_, i) => currentYear - i);
+    return Array.from({ length: 61 }, (_, i) => currentYear - i);
   }, []);
 
   const updateListParams = (updates: Record<string, string>) => {
@@ -73,10 +74,13 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
     const qs = params.toString();
     router.push(`${pathname}${qs ? `?${qs}` : ''}`);
     try {
-      localStorage.setItem('media-country-filter', JSON.stringify({
-        codes,
-        path: pathname,
-      }));
+      localStorage.setItem(
+        'media-country-filter',
+        JSON.stringify({
+          codes,
+          path: pathname,
+        }),
+      );
     } catch {}
   };
 
@@ -90,109 +94,140 @@ export default function MediaFilterBar({countries, basePath: _basePath}: MediaFi
 
   const countryMap = new Map(countries.map((c: Country) => [c.iso31661, c.name]));
 
+  // Filters collapse behind a toggle below lg (mobile/tablet); on lg the
+  // panel is always visible regardless of toggle state.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount =
+    selectedCountries.length +
+    (selectedSort !== 'popularity' ? 1 : 0) +
+    (selectedYear ? 1 : 0) +
+    (selectedMinRating ? 1 : 0);
+
   const selectClassName =
     'px-3 py-1.5 text-sm rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:border-primary/50 transition-colors';
 
   return (
     <div className="mb-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <CountryFilter
-          countries={countries}
-          value={selectedCountries}
-          onChange={updateCountries}
-          label={tCountry('label')}
-        />
-        {selectedCountries.map((code) => {
-          const englishName = countryMap.get(code) ?? code;
-          return (
-            <button
-              key={code}
-              type="button"
-              onClick={() => removeCountry(code)}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-full bg-primary/20 text-primary border border-primary/30 hover:bg-primary/30 transition-colors"
+      <button
+        type="button"
+        onClick={() => setFiltersOpen((v) => !v)}
+        aria-expanded={filtersOpen}
+        className="flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-surface-hover lg:hidden"
+      >
+        {tLibrary('filters')}
+        {activeFilterCount > 0 && (
+          <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">
+            {activeFilterCount}
+          </span>
+        )}
+      </button>
+      <div className={filtersOpen ? 'mt-3 block lg:mt-0' : 'mt-3 hidden lg:mt-0 lg:block'}>
+        <div className="flex flex-wrap items-center gap-2">
+          <CountryFilter
+            countries={countries}
+            value={selectedCountries}
+            onChange={updateCountries}
+            label={tCountry('label')}
+          />
+          {selectedCountries.map((code) => {
+            const englishName = countryMap.get(code) ?? code;
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => removeCountry(code)}
+                className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-full bg-primary/20 text-primary border border-primary/30 hover:bg-primary/30 transition-colors"
+              >
+                {getDisplayName(code, englishName, locale)}
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 mt-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor="listing-sort-filter" className="text-sm text-foreground/70">
+              {tCommon('sortBy')}
+            </label>
+            <select
+              id="listing-sort-filter"
+              value={selectedSort}
+              onChange={(e) =>
+                updateListParams({ sort: e.target.value === 'popularity' ? '' : e.target.value })
+              }
+              className={selectClassName}
             >
-              {getDisplayName(code, englishName, locale)}
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex flex-wrap items-center gap-3 mt-3">
-        <div className="flex items-center gap-2">
-          <label htmlFor="listing-sort-filter" className="text-sm text-foreground/70">
-            {tCommon('sortBy')}
-          </label>
-          <select
-            id="listing-sort-filter"
-            value={selectedSort}
-            onChange={(e) => updateListParams({sort: e.target.value === 'popularity' ? '' : e.target.value})}
-            className={selectClassName}
-          >
-            <option value="popularity">{tCommon('sortPopularity')}</option>
-            <option value="rating">{tCommon('sortRating')}</option>
-            <option value="year">{tCommon('sortYear')}</option>
-            <option value="title">{tCommon('sortTitle')}</option>
-          </select>
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="listing-year-filter" className="text-sm text-foreground/70">
-            {tCommon('year')}
-          </label>
-          <select
-            id="listing-year-filter"
-            value={selectedYear}
-            onChange={(e) => updateListParams({year: e.target.value})}
-            className={selectClassName}
-          >
-            <option value="">{tCommon('allYears')}</option>
-            {selectedYear && !yearOptions.includes(Number(selectedYear)) && (
-              <option value={selectedYear}>{selectedYear}</option>
-            )}
-            {yearOptions.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="listing-min-rating-filter" className="text-sm text-foreground/70">
-            {tCommon('minRating')}
-          </label>
-          <select
-            id="listing-min-rating-filter"
-            value={selectedMinRating}
-            onChange={(e) => updateListParams({minRating: e.target.value})}
-            className={selectClassName}
-          >
-            <option value="">{tCommon('anyRating')}</option>
-            {extraMinRatingOption && (
-              <option value={extraMinRatingOption}>{extraMinRatingOption}+</option>
-            )}
-            {[6, 7, 8].map((value) => (
-              <option key={value} value={value}>
-                {value}+
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      {topCountries.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-2">
-          {topCountries.map((c) => (
-            <button
-              key={c.iso31661}
-              type="button"
-              onClick={() => addCountry(c.iso31661)}
-              className="px-2 py-0.5 text-[11px] rounded-full border border-border text-foreground/50 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-colors"
+              <option value="popularity">{tCommon('sortPopularity')}</option>
+              <option value="rating">{tCommon('sortRating')}</option>
+              <option value="year">{tCommon('sortYear')}</option>
+              <option value="title">{tCommon('sortTitle')}</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="listing-year-filter" className="text-sm text-foreground/70">
+              {tCommon('year')}
+            </label>
+            <select
+              id="listing-year-filter"
+              value={selectedYear}
+              onChange={(e) => updateListParams({ year: e.target.value })}
+              className={selectClassName}
             >
-              + {getDisplayName(c.iso31661, c.name, locale)}
-            </button>
-          ))}
+              <option value="">{tCommon('allYears')}</option>
+              {selectedYear && !yearOptions.includes(Number(selectedYear)) && (
+                <option value={selectedYear}>{selectedYear}</option>
+              )}
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="listing-min-rating-filter" className="text-sm text-foreground/70">
+              {tCommon('minRating')}
+            </label>
+            <select
+              id="listing-min-rating-filter"
+              value={selectedMinRating}
+              onChange={(e) => updateListParams({ minRating: e.target.value })}
+              className={selectClassName}
+            >
+              <option value="">{tCommon('anyRating')}</option>
+              {extraMinRatingOption && (
+                <option value={extraMinRatingOption}>{extraMinRatingOption}+</option>
+              )}
+              {[6, 7, 8].map((value) => (
+                <option key={value} value={value}>
+                  {value}+
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      )}
+        {topCountries.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {topCountries.map((c) => (
+              <button
+                key={c.iso31661}
+                type="button"
+                onClick={() => addCountry(c.iso31661)}
+                className="px-2 py-0.5 text-[11px] rounded-full border border-border text-foreground/50 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-colors"
+              >
+                + {getDisplayName(c.iso31661, c.name, locale)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

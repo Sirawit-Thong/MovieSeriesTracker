@@ -1,5 +1,5 @@
-import {setRequestLocale} from 'next-intl/server';
-import {getTranslations} from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import {
   getMoviesList,
   getAllGenres,
@@ -8,7 +8,7 @@ import {
   parseListYear,
   parseListMinRating,
 } from '@/lib/db/media-queries';
-import {resolveLocalizedTitles} from '@/lib/db/resolve-localized-titles';
+import { resolveLocalizedTitles } from '@/lib/db/resolve-localized-titles';
 import MediaCard from '@/components/media/MediaCard';
 import MediaFilterBar from '@/components/media/MediaFilterBar';
 import CountryFilterRestore from '@/components/media/CountryFilterRestore';
@@ -19,7 +19,7 @@ export default async function MoviesPage({
   params,
   searchParams,
 }: {
-  params: Promise<{locale: string}>;
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     page?: string;
     genre?: string;
@@ -30,27 +30,25 @@ export default async function MoviesPage({
     minRating?: string;
   }>;
 }) {
-  const {locale} = await params;
-  const {page, genre, country, collection, sort, year, minRating} = await searchParams;
+  const { locale } = await params;
+  const { page, genre, country, collection, sort, year, minRating } = await searchParams;
   setRequestLocale(locale);
 
-  const tNav = await getTranslations({locale, namespace: 'Navigation'});
-  const tCommon = await getTranslations({locale, namespace: 'Common'});
-  const tMovies = await getTranslations({locale, namespace: 'Movies'});
+  const tNav = await getTranslations({ locale, namespace: 'Navigation' });
+  const tCommon = await getTranslations({ locale, namespace: 'Common' });
+  const tMovies = await getTranslations({ locale, namespace: 'Movies' });
 
   const pageSize = 24;
   const currentPage = Math.min(Math.max(1, Number(page) || 1), 500);
   const offset = (currentPage - 1) * pageSize;
   const genreId = genre ? Number(genre) : undefined;
   const collectionId = collection ? Number(collection) : undefined;
-  const countryCodes = country
-    ? Array.isArray(country) ? country : [country]
-    : undefined;
+  const countryCodes = country ? (Array.isArray(country) ? country : [country]) : undefined;
   const listSort = parseListSort(sort);
   const listYear = parseListYear(year);
   const listMinRating = parseListMinRating(minRating);
 
-  const [{items, total}, genres, countries] = await Promise.all([
+  const [{ items, total }, genres, countries] = await Promise.all([
     getMoviesList(pageSize, offset, genreId, countryCodes, collectionId, {
       sort: listSort,
       year: listYear,
@@ -64,8 +62,8 @@ export default async function MoviesPage({
 
   const localizedTitles = await resolveLocalizedTitles(
     locale,
-    items.map((m) => ({id: m.id, tmdbId: m.tmdbId, type: 'movie' as const, title: m.title})),
-    {filterTranslationsByLocale: true},
+    items.map((m) => ({ id: m.id, tmdbId: m.tmdbId, type: 'movie' as const, title: m.title })),
+    { filterTranslationsByLocale: true },
   );
 
   const basePath = `/${locale}/movies`;
@@ -90,11 +88,15 @@ export default async function MoviesPage({
     listMinRating != null ? `&minRating=${listMinRating}` : '',
   ].join('');
   const hasActiveListFilters = Boolean(
-    activeGenre || collectionId || countryCodes?.length || listYear != null || listMinRating != null,
+    activeGenre ||
+    collectionId ||
+    countryCodes?.length ||
+    listYear != null ||
+    listMinRating != null,
   );
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-8">
+    <div className="min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8">
       <CountryFilterRestore />
       <h1 className="text-3xl font-bold text-white mb-2">
         {activeGenre ? activeGenre.name : tNav('movies')}
@@ -108,7 +110,7 @@ export default async function MoviesPage({
         )}
       </p>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1 mb-4 lg:flex-wrap lg:overflow-visible">
         <a
           href={basePath}
           className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
@@ -174,7 +176,7 @@ export default async function MoviesPage({
                 </a>
               )}
               <span className="px-4 py-2 text-sm text-foreground/50">
-                {tCommon('pageOf', {current: currentPage, total: totalPages})}
+                {tCommon('pageOf', { current: currentPage, total: totalPages })}
               </span>
               {currentPage < totalPages && (
                 <a

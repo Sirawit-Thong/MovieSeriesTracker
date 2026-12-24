@@ -1,9 +1,9 @@
 'use client';
 
-import {useEffect, useState, useCallback} from 'react';
-import {Link} from '@/i18n/navigation';
-import {useLocale, useTranslations} from 'next-intl';
-import {formatDate} from '@/lib/format-date';
+import { useEffect, useState, useCallback } from 'react';
+import { Link } from '@/i18n/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDate } from '@/lib/format-date';
 import AdminPagination from '@/components/admin/AdminPagination';
 import AdminSpinner from '@/components/admin/AdminSpinner';
 import AdminEmptyState from '@/components/admin/AdminEmptyState';
@@ -48,7 +48,7 @@ export default function AdminUsersPage() {
   const fetchUsers = useCallback(
     async (p: number, searchQuery: string, roleFilter: string, bannedFilter: string) => {
       try {
-        const params = new URLSearchParams({page: String(p)});
+        const params = new URLSearchParams({ page: String(p) });
         if (searchQuery) params.set('search', searchQuery);
         if (roleFilter) params.set('role', roleFilter);
         if (bannedFilter) params.set('banned', bannedFilter);
@@ -117,8 +117,8 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch('/api/admin/users', {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({userId, role: newRole}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, role: newRole }),
       });
 
       if (res.ok) {
@@ -145,8 +145,8 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch('/api/admin/users', {
         method: 'PATCH',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({userId, banned: !currentBanned}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, banned: !currentBanned }),
       });
 
       if (res.ok) {
@@ -202,16 +202,8 @@ export default function AdminUsersPage() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Link
-            href="/admin"
-            className="text-foreground/60 hover:text-white transition-colors"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <Link href="/admin" className="text-foreground/60 hover:text-white transition-colors">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -222,9 +214,7 @@ export default function AdminUsersPage() {
           </Link>
           <h1 className="text-3xl font-bold text-white">{t('usersPage.title')}</h1>
         </div>
-        <p className="mt-1 text-foreground/60">
-          {t('usersPage.subtitle')}
-        </p>
+        <p className="mt-1 text-foreground/60">{t('usersPage.subtitle')}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -272,18 +262,12 @@ export default function AdminUsersPage() {
 
       <div className="bg-surface border border-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left px-6 py-3 text-foreground/50 font-medium">
-                  {t('name')}
-                </th>
-                <th className="text-left px-6 py-3 text-foreground/50 font-medium">
-                  {t('email')}
-                </th>
-                <th className="text-left px-6 py-3 text-foreground/50 font-medium">
-                  {t('role')}
-                </th>
+                <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('name')}</th>
+                <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('email')}</th>
+                <th className="text-left px-6 py-3 text-foreground/50 font-medium">{t('role')}</th>
                 <th className="text-left px-6 py-3 text-foreground/50 font-medium">
                   {t('status')}
                 </th>
@@ -313,27 +297,16 @@ export default function AdminUsersPage() {
                 </tr>
               )}
               {data?.users.map((user) => (
-                <tr
-                  key={user.id}
-                  className="border-b border-border last:border-0"
-                >
-                  <td className="px-6 py-3 text-foreground">
-                    {user.name ?? '—'}
-                  </td>
-                  <td className="px-6 py-3 text-foreground/70">
-                    {user.email}
-                  </td>
+                <tr key={user.id} className="border-b border-border last:border-0">
+                  <td className="px-6 py-3 text-foreground">{user.name ?? '—'}</td>
+                  <td className="px-6 py-3 text-foreground/70">{user.email}</td>
                   <td className="px-6 py-3">
                     <select
                       value={user.role}
-                      onChange={(e) =>
-                        handleRoleChange(user.id, e.target.value)
-                      }
+                      onChange={(e) => handleRoleChange(user.id, e.target.value)}
                       disabled={updatingId === user.id}
                       className={`px-2.5 py-1 text-xs font-medium rounded-lg bg-background border border-border text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-50 ${
-                        user.role === 'ADMIN'
-                          ? 'text-primary'
-                          : 'text-foreground/60'
+                        user.role === 'ADMIN' ? 'text-primary' : 'text-foreground/60'
                       }`}
                     >
                       <option value="USER">{t('user')}</option>
@@ -367,9 +340,7 @@ export default function AdminUsersPage() {
                     <div className="flex items-center justify-end gap-2">
                       {deleteConfirmId === user.id ? (
                         <>
-                          <span className="text-xs text-foreground/50 mr-2">
-                            {t('delete')}?
-                          </span>
+                          <span className="text-xs text-foreground/50 mr-2">{t('delete')}?</span>
                           <button
                             type="button"
                             onClick={() => handleDelete(user.id)}

@@ -1,9 +1,9 @@
 'use client';
 
-import {useState} from 'react';
+import { useState } from 'react';
 import TmdbImage from '@/components/ui/TmdbImage';
-import {useTranslations} from 'next-intl';
-import {Link} from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import MovieInfo from './MovieInfo';
 import CastList from '@/components/media/CastList';
 import WatchProviders from '@/components/media/WatchProviders';
@@ -11,7 +11,7 @@ import MediaGallery from '@/components/media/MediaGallery';
 import VideoList from '@/components/media/VideoList';
 import ExternalLinks from '@/components/media/ExternalLinks';
 import RecommendationList from '@/components/media/RecommendationList';
-import {translateJob, translateDepartment, translateStatus} from '@/lib/crew-translations';
+import { translateJob, translateDepartment, translateStatus } from '@/lib/crew-translations';
 import AddToLibraryButton from '@/components/library/AddToLibraryButton';
 import AddToWatchlistButton from '@/components/watchlist/AddToWatchlistButton';
 import ShareButton from '@/components/shared/ShareButton';
@@ -21,16 +21,16 @@ import AnnotationPanel from '@/components/user/AnnotationPanel';
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
 const RELEASE_TYPE_LABELS: Record<number, Record<string, string>> = {
-  1: {en: 'Premiere', th: 'รอบปฐมทัศน์'},
-  2: {en: 'Theatrical (limited)', th: 'เข้าฉาย (จำกัด)'},
-  3: {en: 'Theatrical', th: 'เข้าฉาย'},
-  4: {en: 'Digital', th: 'ดิจิทัล'},
-  5: {en: 'Physical', th: 'สื่อกาย'},
-  6: {en: 'TV', th: 'โทรทัศน์'},
+  1: { en: 'Premiere', th: 'รอบปฐมทัศน์' },
+  2: { en: 'Theatrical (limited)', th: 'เข้าฉาย (จำกัด)' },
+  3: { en: 'Theatrical', th: 'เข้าฉาย' },
+  4: { en: 'Digital', th: 'ดิจิทัล' },
+  5: { en: 'Physical', th: 'สื่อกาย' },
+  6: { en: 'TV', th: 'โทรทัศน์' },
 };
 
 /** Deduplicate an array of credits by person.id, keeping the first occurrence. */
-function deduplicateByPersonId<T extends {person: {id: number}}>(items: T[]): T[] {
+function deduplicateByPersonId<T extends { person: { id: number } }>(items: T[]): T[] {
   const seen = new Set<number>();
   return items.filter((item) => {
     if (seen.has(item.person.id)) return false;
@@ -61,31 +61,41 @@ type MovieWithRelations = {
   originalLanguage: string;
   video: boolean;
   adult: boolean;
-  genres: Array<{genre: {id: number; name: string}}>;
+  genres: Array<{ genre: { id: number; name: string } }>;
   productionCompanies: Array<{
-    company: {id: number; name: string; logoPath: string; originCountry: string};
+    company: { id: number; name: string; logoPath: string; originCountry: string };
   }>;
-  productionCountries: Array<{country: {iso31661: string; name: string}}>;
+  productionCountries: Array<{ country: { iso31661: string; name: string } }>;
   spokenLanguages: Array<{
-    language: {englishName: string; iso6391: string; name: string};
+    language: { englishName: string; iso6391: string; name: string };
   }>;
-  collection: {id: number; name: string; posterPath: string | null; backdropPath: string | null} | null;
+  collection: {
+    id: number;
+    name: string;
+    posterPath: string | null;
+    backdropPath: string | null;
+  } | null;
   castCredits: Array<{
     id: number;
     character: string | null;
     order: number | null;
-    person: {id: number; tmdbId: number; name: string; profilePath: string | null};
+    person: { id: number; tmdbId: number; name: string; profilePath: string | null };
   }>;
   crewCredits: Array<{
     id: number;
     department: string | null;
     job: string | null;
-    person: {id: number; tmdbId: number; name: string; profilePath: string | null};
+    person: { id: number; tmdbId: number; name: string; profilePath: string | null };
   }>;
   watchProviders: Array<{
     providerId: number;
     providerType: string | null;
-    provider: {providerId: number; providerName: string; logoPath: string; displayPriority: number};
+    provider: {
+      providerId: number;
+      providerName: string;
+      logoPath: string;
+      displayPriority: number;
+    };
   }>;
   releaseDates: Array<{
     id: number;
@@ -141,7 +151,7 @@ type MovieWithRelations = {
     name: string;
     englishName: string | null;
   }>;
-  imageCounts?: {total: number; backdrop: number; poster: number};
+  imageCounts?: { total: number; backdrop: number; poster: number };
   recommendations: Array<{
     id: number;
     tmdbId: number;
@@ -188,19 +198,15 @@ function formatDate(date: Date | null, locale: string = 'en'): string {
   }).format(date);
 }
 
-export default function MovieDetail({movie, locale}: MovieDetailProps) {
+export default function MovieDetail({ movie, locale }: MovieDetailProps) {
   const t = useTranslations('Movie');
 
   const displayTitle = movie.localized?.title ?? movie.title;
   const displayOverview = movie.localized?.overview ?? movie.overview;
   const displayTagline = movie.localized?.tagline ?? movie.tagline;
 
-  const backdropSrc = movie.backdropPath
-    ? `${TMDB_IMAGE_BASE}/w1280${movie.backdropPath}`
-    : null;
-  const posterSrc = movie.posterPath
-    ? `${TMDB_IMAGE_BASE}/w342${movie.posterPath}`
-    : null;
+  const backdropSrc = movie.backdropPath ? `${TMDB_IMAGE_BASE}/w1280${movie.backdropPath}` : null;
+  const posterSrc = movie.posterPath ? `${TMDB_IMAGE_BASE}/w342${movie.posterPath}` : null;
   const rating = movie.voteAverage !== null ? movie.voteAverage.toFixed(1) : null;
 
   const genres = movie.genres.map((g) => g.genre);
@@ -214,20 +220,19 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
   const CREW_COLLAPSE_LIMIT = 20;
   const visibleCrew = showAllCrew ? crew : crew.slice(0, CREW_COLLAPSE_LIMIT);
 
-  const releaseDatesByCountry = movie.releaseDates.reduce<Record<string, typeof movie.releaseDates>>(
-    (acc, rd) => {
-      if (!acc[rd.countryCode]) acc[rd.countryCode] = [];
-      acc[rd.countryCode].push(rd);
-      return acc;
-    },
-    {}
-  );
+  const releaseDatesByCountry = movie.releaseDates.reduce<
+    Record<string, typeof movie.releaseDates>
+  >((acc, rd) => {
+    if (!acc[rd.countryCode]) acc[rd.countryCode] = [];
+    acc[rd.countryCode].push(rd);
+    return acc;
+  }, {});
 
   return (
     <div className="min-h-screen">
-      <section className="relative w-full h-[50vh] md:h-[70vh] overflow-hidden">
+      <section className="relative w-full h-[44vh] sm:h-[52vh] md:h-[64vh] lg:h-[70vh] overflow-hidden">
         {backdropSrc ? (
-<TmdbImage 
+          <TmdbImage
             src={backdropSrc}
             alt={displayTitle}
             fill
@@ -245,8 +250,8 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
         <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 flex gap-4 md:gap-8 max-w-7xl mx-auto">
           {posterSrc && (
-            <div className="relative flex-shrink-0 w-[120px] md:w-[200px] aspect-[2/3] rounded-lg overflow-hidden shadow-2xl border border-white/10">
-    <TmdbImage 
+            <div className="relative flex-shrink-0 w-[104px] sm:w-[120px] md:w-[180px] lg:w-[200px] aspect-[2/3] rounded-lg overflow-hidden shadow-2xl border border-white/10">
+              <TmdbImage
                 src={posterSrc}
                 alt={displayTitle}
                 fill
@@ -262,9 +267,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               {displayTitle}
             </h1>
             {movie.originalTitle !== displayTitle && (
-              <p className="text-sm md:text-base text-foreground/50 mt-1">
-                {movie.originalTitle}
-              </p>
+              <p className="text-sm md:text-base text-foreground/50 mt-1">{movie.originalTitle}</p>
             )}
             {displayTagline && (
               <p className="text-sm md:text-base italic text-foreground/60 mt-2">
@@ -286,9 +289,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                   )}
                 </span>
               )}
-              {movie.releaseDate && (
-                <span>{formatDate(movie.releaseDate, locale)}</span>
-              )}
+              {movie.releaseDate && <span>{formatDate(movie.releaseDate, locale)}</span>}
               {movie.runtime && <span>{formatRuntime(movie.runtime)}</span>}
               {movie.status && (
                 <span className="px-2 py-0.5 text-xs bg-primary/20 text-primary rounded-full">
@@ -312,9 +313,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
           <div className="flex-1 min-w-0">
             {displayOverview && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('overview')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('overview')}</h2>
                 <p className="text-foreground/70 leading-relaxed whitespace-pre-line">
                   {displayOverview}
                 </p>
@@ -332,9 +331,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
             {genres.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('genres')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('genres')}</h2>
                 <div className="flex flex-wrap gap-2">
                   {genres.map((genre) => (
                     <Link
@@ -351,18 +348,14 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
             {movie.videos.length > 0 && (
               <div className="mb-8 overflow-hidden">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('videos')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('videos')}</h2>
                 <VideoList videos={movie.videos} />
               </div>
             )}
 
             {movie.releaseDates.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('releaseDates')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('releaseDates')}</h2>
                 <div className="bg-surface rounded-lg border border-border overflow-hidden">
                   <div className="divide-y divide-border">
                     {Object.entries(releaseDatesByCountry).map(([country, dates]) => (
@@ -383,7 +376,11 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                               )}
                               <span>{rd.releaseDate}</span>
                               <span className="text-foreground/40">
-                                ({RELEASE_TYPE_LABELS[rd.type]?.[locale] ?? RELEASE_TYPE_LABELS[rd.type]?.en ?? `Type ${rd.type}`})
+                                (
+                                {RELEASE_TYPE_LABELS[rd.type]?.[locale] ??
+                                  RELEASE_TYPE_LABELS[rd.type]?.en ??
+                                  `Type ${rd.type}`}
+                                )
                               </span>
                             </span>
                           ))}
@@ -409,9 +406,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                       <span className="text-xs font-semibold text-foreground/50">
                         {cr.countryCode}
                       </span>
-                      <span className="text-sm font-medium text-foreground/90">
-                        {cr.rating}
-                      </span>
+                      <span className="text-sm font-medium text-foreground/90">{cr.rating}</span>
                     </div>
                   ))}
                 </div>
@@ -426,18 +421,11 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                 <div className="bg-surface rounded-lg border border-border overflow-hidden">
                   <div className="divide-y divide-border max-h-[300px] overflow-y-auto">
                     {movie.altTitles.map((at) => (
-                      <div
-                        key={at.id}
-                        className="flex items-center justify-between px-4 py-2.5"
-                      >
-                        <span className="text-sm text-foreground/80">
-                          {at.title}
-                        </span>
+                      <div key={at.id} className="flex items-center justify-between px-4 py-2.5">
+                        <span className="text-sm text-foreground/80">{at.title}</span>
                         <div className="flex items-center gap-2">
                           {at.type && (
-                            <span className="text-[10px] text-foreground/40">
-                              {at.type}
-                            </span>
+                            <span className="text-[10px] text-foreground/40">{at.type}</span>
                           )}
                           <span className="text-xs font-mono text-foreground/50 bg-background px-1.5 py-0.5 rounded">
                             {at.countryCode}
@@ -452,9 +440,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
             {movie.translations.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('translations')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('translations')}</h2>
                 <div className="flex flex-wrap gap-2">
                   {movie.translations.map((tr) => (
                     <div
@@ -462,9 +448,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                       className="px-3 py-1.5 text-sm bg-surface border border-border rounded-full text-foreground/70"
                     >
                       {tr.englishName ?? tr.name}
-                      <span className="text-foreground/40 ml-1">
-                        ({tr.iso6391})
-                      </span>
+                      <span className="text-foreground/40 ml-1">({tr.iso6391})</span>
                     </div>
                   ))}
                 </div>
@@ -480,12 +464,9 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
               </div>
             )}
 
-            {(movie.budget && movie.budget > 0) ||
-            (movie.revenue && movie.revenue > 0) ? (
+            {(movie.budget && movie.budget > 0) || (movie.revenue && movie.revenue > 0) ? (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('financial')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('financial')}</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-surface rounded-lg p-4 border border-border">
                     <span className="text-xs text-foreground/50 uppercase tracking-wider">
@@ -519,7 +500,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                       className="flex items-center gap-3 bg-surface rounded-lg px-4 py-3 border border-border"
                     >
                       {company.logoPath && (
-              <TmdbImage 
+                        <TmdbImage
                           src={`${TMDB_IMAGE_BASE}/w92${company.logoPath}`}
                           alt={company.name}
                           width={40}
@@ -527,9 +508,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                           className="object-contain"
                         />
                       )}
-                      <span className="text-sm text-foreground/80">
-                        {company.name}
-                      </span>
+                      <span className="text-sm text-foreground/80">{company.name}</span>
                     </div>
                   ))}
                 </div>
@@ -565,10 +544,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                       key={lang.englishName}
                       className="px-3 py-1.5 text-sm bg-surface border border-border rounded-full text-foreground/70"
                     >
-                      {lang.name}{' '}
-                      <span className="text-foreground/40">
-                        ({lang.englishName})
-                      </span>
+                      {lang.name} <span className="text-foreground/40">({lang.englishName})</span>
                     </span>
                   ))}
                 </div>
@@ -577,16 +553,14 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
             {movie.collection && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-3">
-                  {t('collection')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-3">{t('collection')}</h2>
                 <Link
                   href={`/movies?collection=${movie.collection.id}`}
                   className="flex items-center gap-4 bg-surface hover:bg-surface-hover rounded-lg p-4 border border-border transition-colors group"
                 >
                   {movie.collection.posterPath && (
                     <div className="relative w-16 h-24 flex-shrink-0 rounded overflow-hidden">
-            <TmdbImage 
+                      <TmdbImage
                         src={`${TMDB_IMAGE_BASE}/w154${movie.collection.posterPath}`}
                         alt={movie.collection.name}
                         fill
@@ -604,9 +578,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
             {cast.length > 0 && (
               <div className="mb-8 overflow-hidden">
-                <h2 className="text-lg font-semibold text-foreground mb-4">
-                  {t('cast')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-4">{t('cast')}</h2>
                 <CastList
                   items={cast.map((c) => ({
                     id: c.person.id,
@@ -623,9 +595,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
 
             {crew.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-4">
-                  {t('crew')}
-                </h2>
+                <h2 className="text-lg font-semibold text-foreground mb-4">{t('crew')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {visibleCrew.map((credit) => (
                     <Link
@@ -635,7 +605,7 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                     >
                       <div className="relative w-10 h-10 flex-shrink-0 rounded-full overflow-hidden bg-muted">
                         {credit.person.profilePath ? (
-                <TmdbImage 
+                          <TmdbImage
                             src={`${TMDB_IMAGE_BASE}/w185${credit.person.profilePath}`}
                             alt={credit.person.name}
                             fill
@@ -654,7 +624,9 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
                         </p>
                         <p className="text-xs text-foreground/50 truncate">
                           {translateJob(credit.job, locale)}
-                          {credit.department ? ` · ${translateDepartment(credit.department, locale)}` : ''}
+                          {credit.department
+                            ? ` · ${translateDepartment(credit.department, locale)}`
+                            : ''}
                         </p>
                       </div>
                     </Link>
@@ -682,12 +654,12 @@ export default function MovieDetail({movie, locale}: MovieDetailProps) {
             )}
           </div>
 
-          <aside className="w-full lg:w-80 flex-shrink-0 space-y-5">
+          <aside className="grid w-full content-start gap-5 md:grid-cols-2 lg:w-80 lg:grid-cols-1">
             <AnnotationPanel entityType="MOVIE" entityId={movie.id} />
 
             <MovieInfo movie={movie} />
 
-            <div className="bg-surface rounded-lg border border-border p-6">
+            <div className="bg-surface rounded-lg border border-border p-6 md:col-span-2 lg:col-span-1">
               <h3 className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-3">
                 {t('externalLinks')}
               </h3>

@@ -1,10 +1,13 @@
 'use client';
 
-import {useCallback, useEffect, useRef, useState} from 'react';
-import {useTranslations} from 'next-intl';
-import {useSearchParams} from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import SearchBar from '@/components/search/SearchBar';
-import SearchResults, {type SearchResultsData, type SearchTypeFilter} from '@/components/search/SearchResults';
+import SearchResults, {
+  type SearchResultsData,
+  type SearchTypeFilter,
+} from '@/components/search/SearchResults';
 
 /**
  * Client-side search content with debounced input, URL sync,
@@ -80,7 +83,7 @@ export default function SearchContent() {
         return null;
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -139,7 +142,7 @@ export default function SearchContent() {
       }
       setResults((prev) => {
         if (!prev) return data;
-        const appendDeduped = <T extends {tmdbId: number}>(existing: T[], incoming: T[]) => {
+        const appendDeduped = <T extends { tmdbId: number }>(existing: T[], incoming: T[]) => {
           const seen = new Set(existing.map((i) => i.tmdbId));
           return [...existing, ...incoming.filter((i) => !seen.has(i.tmdbId))];
         };
@@ -161,35 +164,33 @@ export default function SearchContent() {
     }
   }
 
-  const typeTabs: Array<{value: SearchTypeFilter; label: string; count: number}> = results
+  const typeTabs: Array<{ value: SearchTypeFilter; label: string; count: number }> = results
     ? [
         {
           value: 'all',
           label: t('all'),
           count: results.movies.length + results.tvSeries.length + results.persons.length,
         },
-        {value: 'movie', label: t('movies'), count: results.movies.length},
-        {value: 'tv', label: t('tvSeries'), count: results.tvSeries.length},
-        {value: 'person', label: t('people'), count: results.persons.length},
+        { value: 'movie', label: t('movies'), count: results.movies.length },
+        { value: 'tv', label: t('tvSeries'), count: results.tvSeries.length },
+        { value: 'person', label: t('people'), count: results.persons.length },
       ]
     : [];
 
   return (
     <div className="min-h-[calc(100vh-4rem)]">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-          {t('title')}
-        </h1>
+      <div className="max-w-5xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8">
+        <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6">{t('title')}</h1>
 
-        <SearchBar
-          value={query}
-          onSearch={handleSearch}
-          isLoading={isLoading}
-        />
+        <div className="sticky top-14 z-30 -mx-4 bg-background/95 px-4 py-3 backdrop-blur-sm md:top-16 md:mx-0 md:px-0">
+          <SearchBar value={query} onSearch={handleSearch} isLoading={isLoading} />
+        </div>
 
         {loadError && query && !isLoading ? (
           <div className="mt-8 text-center py-20">
-            <p role="alert" className="text-foreground/70 text-lg mb-4">{t('loadFailed')}</p>
+            <p role="alert" className="text-foreground/70 text-lg mb-4">
+              {t('loadFailed')}
+            </p>
             <button
               type="button"
               onClick={handleRetry}
@@ -201,15 +202,21 @@ export default function SearchContent() {
         ) : (
           <>
             {results && query && !isLoading && (
-              <div className="mt-8 flex flex-wrap gap-1 bg-surface border border-border rounded-lg p-1 w-fit max-w-full" role="group" aria-label={t('title')}>
+              <div
+                className="mt-8 flex gap-1 overflow-x-auto scrollbar-hide bg-surface border border-border rounded-lg p-1 max-w-full"
+                role="group"
+                aria-label={t('title')}
+              >
                 {typeTabs.map((tab) => (
                   <button
                     key={tab.value}
                     type="button"
                     aria-pressed={typeFilter === tab.value}
                     onClick={() => setTypeFilter(tab.value)}
-                    className={`min-h-11 px-3 rounded-md text-xs font-medium transition-colors ${
-                      typeFilter === tab.value ? 'bg-primary text-white' : 'text-foreground/60 hover:text-white'
+                    className={`min-h-11 shrink-0 whitespace-nowrap px-3 rounded-md text-xs font-medium transition-colors ${
+                      typeFilter === tab.value
+                        ? 'bg-primary text-white'
+                        : 'text-foreground/60 hover:text-white'
                     }`}
                   >
                     {tab.label} ({tab.count})
@@ -231,7 +238,9 @@ export default function SearchContent() {
               <div className="mt-8 text-center">
                 {loadMoreError ? (
                   <>
-                    <p role="alert" className="text-sm text-red-400 mb-3">{t('loadFailed')}</p>
+                    <p role="alert" className="text-sm text-red-400 mb-3">
+                      {t('loadFailed')}
+                    </p>
                     <button
                       type="button"
                       onClick={handleLoadMore}
